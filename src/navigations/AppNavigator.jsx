@@ -3,7 +3,8 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { useSelector } from "react-redux";
 import BottomNavigator from "./BottomNavigator";
 import AuthStackNavigator from "./AuthStackNavigator";
-
+import PaymentScreen from "../screens/PaymentScreen";
+import { AppColors, AppSizes, AppFonts } from "../constants/theme";
 const Stack = createNativeStackNavigator();
 
 export const AppStackNavigator = () => {
@@ -20,7 +21,23 @@ export const AppStackNavigator = () => {
         }}
       >
         {token ? (
-          <Stack.Screen name="BottomNavigator" component={BottomNavigator} />
+          <>
+            <Stack.Screen name="BottomNavigator" component={BottomNavigator} />
+            <Stack.Screen
+              name="Payment"
+              component={PaymentScreen}
+              options={{
+                title: "Thanh toán",
+                headerShown: true,
+                headerStyle: { backgroundColor: AppColors.primary },
+                headerTitleStyle: {
+                  color: AppColors.white,
+                  fontSize: AppSizes.fontLarge,
+                },
+                headerTintColor: AppColors.white,
+              }}
+            />
+          </>
         ) : (
           <Stack.Screen
             name="AuthStackNavigator"
