@@ -14,11 +14,10 @@ export const AppStackNavigator = () => {
       <Stack.Navigator
         screenOptions={{
           headerShown: false,
-          cardStyle: {
-            backgroundColor: "transparent", // NGUYÊN NHÂN SỐ 2 (Phần 1)
-          },
+          contentStyle: { backgroundColor: "transparent" }, // THAY cardStyle
         }}
       >
+
         {token ? (
           <Stack.Screen name="BottomNavigator" component={BottomNavigator} />
         ) : (

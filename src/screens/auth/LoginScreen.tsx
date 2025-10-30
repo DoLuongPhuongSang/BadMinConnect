@@ -1,47 +1,67 @@
-import { Alert, Image, StyleSheet, Text, View } from "react-native";
-import React, { useState } from "react";
-import { s, vs } from "react-native-size-matters";
-import { useNavigation } from "@react-navigation/native";
-import AppSafeView from "../../components/AppSafeView";
-import AppButton from "../../components/AppButton";
-import { useDispatch } from "react-redux";
-import { changeToken } from "../../../store/reducers/authReducer";
+import { View, TouchableOpacity, ImageBackground } from 'react-native';
+import React, { useState } from 'react';
+import { Typography } from '../../components/ui/Typography';
+import { Button } from '../../components/ui/Button';
+import { Input } from '../../components/ui/Input';
+import { useNavigation } from '@react-navigation/native';
+import { styles } from '../../styles/authStyles';
 
-const LoginScreen = () => {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const dispatch = useDispatch();
-
+export default function LoginScreen() {
   const navigation = useNavigation();
-
-  const handleLogin = () => {
-    dispatch(changeToken(true));
-  };
+  const [rememberMe, setRememberMe] = useState(false);
 
   return (
-    <AppSafeView style={styles.container}>
-      <AppButton title={"Login"} onPress={handleLogin} />
-    </AppSafeView>
+    <ImageBackground
+      source={require('../../images/background1.png')}
+      style={styles.container}  
+      resizeMode="cover"
+    >
+      <Typography variant="heading1" style={{ textAlign: 'center', marginBottom: 45 }}>
+        ĐĂNG NHẬP
+      </Typography>
+
+      <Input label="Địa chỉ email" placeholder="Nhập email..." />
+      <Input label="Mật khẩu" placeholder="Nhập mật khẩu" secureTextEntry />
+
+      <View style={styles.actionsContainer}>
+        <View style={styles.rememberMeContainer}>
+          <TouchableOpacity
+            style={[
+              styles.rememberMeToggle,
+              { backgroundColor: rememberMe ? '#5F8F3C' : '#D1D5DB' },
+            ]}
+            onPress={() => setRememberMe(!rememberMe)}
+          >
+            <View
+              style={[
+                styles.rememberMeToggleInner,
+                { transform: [{ translateX: rememberMe ? 24 : 0 }] },
+              ]}
+            />
+          </TouchableOpacity>
+          <Typography variant="regularText" style={styles.rememberMeText}>Ghi nhớ</Typography>
+        </View>
+
+        <Typography
+          variant="link"
+          onPress={() => navigation.navigate("ForgotPasswordScreen")}
+        >
+          Quên mật khẩu?
+        </Typography>
+      </View>
+
+      <Button title="Đăng nhập" onPress={() => navigation.navigate("HomeScreen")} />
+
+      <Typography variant="smallText" style={{ textAlign: 'center', marginTop: 20 }}>
+        Bạn chưa có tài khoản?
+        <Typography
+          variant="link"
+          onPress={() => navigation.navigate("RegisterScreen")}
+          style={{ fontSize: 14, color: '#FE814B' }}
+        >
+          {' '}Đăng ký
+        </Typography>
+      </Typography>
+    </ImageBackground>
   );
-};
-
-export default LoginScreen;
-
-const styles = StyleSheet.create({
-  container: {
-    alignItems: "center",
-    paddingHorizontal: s(12),
-    // backgroundColor: "yellow",
-  },
-  appLogo: {
-    height: vs(150),
-    width: s(150),
-  },
-  appName: {
-    marginBottom: vs(10),
-  },
-  signUpButton: {
-    borderWidth: 1,
-    marginTop: vs(15),
-  },
-});
+}
