@@ -1,47 +1,14 @@
 {
   "expo": {
-    "name": "IE307Q12NEW",
-    "slug": "IE307Q12NEW",
-    "version": "1.0.0",
-    "orientation": "portrait",
-    "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
-    "newArchEnabled": true,
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
-    },
-    "ios": {
-      "supportsTablet": true
-    },
-    "android": {
-      "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
-      },
-      "edgeToEdgeEnabled": true,
-      "package": "com.anonymous.IE307Q12NEW"
-    },
-    "web": {
-      "favicon": "./assets/favicon.png"
-    },
-    "plugins": [
-      "expo-font"
-    ]
-  }
-}
-{
-  "expo": {
-    "name": "IE307.Q12",
-    "slug": "IE307.Q12",
+    "name": "BadMinConnect",
+    "slug": "badminconnect",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "ie307q12",
+    "scheme": "badminconnect",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
-    "assets": ["./assets/fonts"],
+    "assets": ["./src/assets/fonts"],
     "ios": {
       "supportsTablet": true
     },
@@ -53,7 +20,8 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.badminconnect.ie307q12"
     },
     "web": {
       "output": "static",

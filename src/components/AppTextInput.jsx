@@ -3,16 +3,9 @@ import React, { FC } from "react";
 import { s, vs } from "react-native-size-matters";
 import { AppColors } from "../styles/colors";
 
-interface IAppTextInput {
-	value: string;
-	onChangeText: (text: string) => void;
-	placeholder?: string;
-	keyboardType?: "default" | "email-address" | "numeric";
-	secureTextEntry?: boolean;
-	style?: TextStyle;
-}
+// Legacy component - use Input from @/src/components/common/Input instead
 
-const AppTextInput: FC<IAppTextInput> = ({
+const AppTextInput = ({
 	value,
 	onChangeText,
 	placeholder,

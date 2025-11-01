@@ -1,11 +1,11 @@
 // 🚪 Auth Gate Component - Route protection and authentication flow
 // Checks Redux auth state and routes to appropriate screens
 
-import React, { useEffect } from 'react';
-import { View, ActivityIndicator } from 'react-native';
-import { useSegments, useRouter } from 'expo-router';
 import { useAppSelector } from '@/src/store/hooks';
 import { COLORS } from '@/src/styles';
+import { useRootNavigationState, useRouter, useSegments } from 'expo-router';
+import React, { useEffect } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 
 interface AuthGateProps {
   children: React.ReactNode;
@@ -14,6 +14,7 @@ interface AuthGateProps {
 export const AuthGate: React.FC<AuthGateProps> = ({ children }) => {
   const router = useRouter();
   const segments = useSegments();
+  const rootNavigationState = useRootNavigationState();
 
   // Get auth state from Redux
   const { token, isAuthenticated, isLoading } = useAppSelector((state) => state.auth);
@@ -22,6 +23,9 @@ export const AuthGate: React.FC<AuthGateProps> = ({ children }) => {
   const inAuthGroup = segments[0] === '(auth)';
 
   useEffect(() => {
+    // Don't do anything while router is not ready
+    if (!rootNavigationState?.key) return;
+
     // Don't do anything while auth is loading
     if (isLoading) return;
 
@@ -47,10 +51,10 @@ export const AuthGate: React.FC<AuthGateProps> = ({ children }) => {
       inAuthGroup,
     });
 
-  }, [isAuthenticated, token, inAuthGroup, isLoading, router]);
+  }, [isAuthenticated, token, inAuthGroup, isLoading, router, rootNavigationState?.key]);
 
-  // Show loading while checking auth state
-  if (isLoading) {
+  // Show loading while checking auth state or router is not ready
+  if (isLoading || !rootNavigationState?.key) {
     return (
       <View
         style={{

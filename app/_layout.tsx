@@ -1,8 +1,10 @@
-import { Slot } from 'expo-router';
-import { useFonts } from 'expo-font';
-import { View, ActivityIndicator } from 'react-native';
 import { FONTS } from '@/src/assets/fonts';
+import { store } from '@/src/store/store';
 import { COLORS } from '@/src/styles';
+import { useFonts } from 'expo-font';
+import { Slot } from 'expo-router';
+import { ActivityIndicator, View } from 'react-native';
+import { Provider } from 'react-redux';
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(FONTS);
@@ -28,5 +30,9 @@ export default function RootLayout() {
     console.warn('Font loading error:', fontError);
   }
 
-  return <Slot />;
+  return (
+    <Provider store={store}>
+      <Slot />
+    </Provider>
+  );
 }

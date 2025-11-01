@@ -4,6 +4,8 @@ import { s, vs } from "react-native-size-matters";
 import AppText from "./AppText";
 import { AppColors } from "../styles/colors";
 
+// Legacy component - use Button from @/src/components/common/Button instead
+
 const AppButton = ({
   onPress,
   title,
@@ -11,7 +13,7 @@ const AppButton = ({
   textColor = AppColors.white,
   style,
   textStyle,
-}: any) => {
+}) => {
   return (
     <Pressable
       onPress={onPress}

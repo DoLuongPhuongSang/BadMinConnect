@@ -1,112 +1,273 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { Input, SafeView } from '@/src/components';
+import { Ionicons } from '@expo/vector-icons';
+import { useState } from 'react';
+import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-import { Collapsible } from '@/components/ui/collapsible';
-import { ExternalLink } from '@/components/external-link';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Fonts } from '@/constants/theme';
+interface Court {
+  id: string;
+  name: string;
+  location: string;
+  rating: number;
+  price: string;
+  distance: string;
+  image: string;
+}
 
-export default function TabTwoScreen() {
+const mockCourts: Court[] = [
+  {
+    id: '1',
+    name: 'Sân cầu lông ABC',
+    location: 'Quận 1, TP.HCM',
+    rating: 4.5,
+    price: '150.000đ/giờ',
+    distance: '2.1 km',
+    image: '🏓'
+  },
+  {
+    id: '2',
+    name: 'Badminton Center XYZ',
+    location: 'Quận 7, TP.HCM',
+    rating: 4.2,
+    price: '120.000đ/giờ',
+    distance: '3.5 km',
+    image: '🏸'
+  },
+  {
+    id: '3',
+    name: 'Sân Thể Thao DEF',
+    location: 'Quận Bình Thạnh',
+    rating: 4.8,
+    price: '180.000đ/giờ',
+    distance: '1.8 km',
+    image: '🏓'
+  },
+];
+
+export default function ExploreScreen() {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedFilter, setSelectedFilter] = useState('all');
+
+  const renderStars = (rating: number) => {
+    const stars = [];
+    const fullStars = Math.floor(rating);
+    const hasHalfStar = rating % 1 !== 0;
+
+    for (let i = 0; i < fullStars; i++) {
+      stars.push(<Ionicons key={i} name="star" size={16} color="#FFD700" />);
+    }
+    if (hasHalfStar) {
+      stars.push(<Ionicons key="half" name="star-half" size={16} color="#FFD700" />);
+    }
+    const emptyStars = 5 - Math.ceil(rating);
+    for (let i = 0; i < emptyStars; i++) {
+      stars.push(<Ionicons key={`empty-${i}`} name="star-outline" size={16} color="#FFD700" />);
+    }
+
+    return stars;
+  };
+
+  const renderCourtItem = (court: Court) => (
+    <TouchableOpacity key={court.id} style={styles.courtCard}>
+      <View style={styles.courtImage}>
+        <Text style={styles.emoji}>{court.image}</Text>
+      </View>
+      <View style={styles.courtInfo}>
+        <Text style={styles.courtName}>{court.name}</Text>
+        <Text style={styles.courtLocation}>{court.location}</Text>
+        <View style={styles.ratingContainer}>
+          {renderStars(court.rating)}
+          <Text style={styles.ratingText}>{court.rating}</Text>
+        </View>
+        <View style={styles.priceDistance}>
+          <Text style={styles.price}>{court.price}</Text>
+          <Text style={styles.distance}>{court.distance}</Text>
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
-      headerImage={
-        <IconSymbol
-          size={310}
-          color="#808080"
-          name="chevron.left.forwardslash.chevron.right"
-          style={styles.headerImage}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText
-          type="title"
-          style={{
-            fontFamily: Fonts.rounded,
-          }}>
-          Explore
-        </ThemedText>
-      </ThemedView>
-      <ThemedText>This app includes example code to help you get started.</ThemedText>
-      <Collapsible title="File-based routing">
-        <ThemedText>
-          This app has two screens:{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/explore.tsx</ThemedText>
-        </ThemedText>
-        <ThemedText>
-          The layout file in <ThemedText type="defaultSemiBold">app/(tabs)/_layout.tsx</ThemedText>{' '}
-          sets up the tab navigator.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/router/introduction">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Android, iOS, and web support">
-        <ThemedText>
-          You can open this project on Android, iOS, and the web. To open the web version, press{' '}
-          <ThemedText type="defaultSemiBold">w</ThemedText> in the terminal running this project.
-        </ThemedText>
-      </Collapsible>
-      <Collapsible title="Images">
-        <ThemedText>
-          For static images, you can use the <ThemedText type="defaultSemiBold">@2x</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">@3x</ThemedText> suffixes to provide files for
-          different screen densities
-        </ThemedText>
-        <Image
-          source={require('@/assets/images/react-logo.png')}
-          style={{ width: 100, height: 100, alignSelf: 'center' }}
-        />
-        <ExternalLink href="https://reactnative.dev/docs/images">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Light and dark mode components">
-        <ThemedText>
-          This template has light and dark mode support. The{' '}
-          <ThemedText type="defaultSemiBold">useColorScheme()</ThemedText> hook lets you inspect
-          what the user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Animations">
-        <ThemedText>
-          This template includes an example of an animated component. The{' '}
-          <ThemedText type="defaultSemiBold">components/HelloWave.tsx</ThemedText> component uses
-          the powerful{' '}
-          <ThemedText type="defaultSemiBold" style={{ fontFamily: Fonts.mono }}>
-            react-native-reanimated
-          </ThemedText>{' '}
-          library to create a waving hand animation.
-        </ThemedText>
-        {Platform.select({
-          ios: (
-            <ThemedText>
-              The <ThemedText type="defaultSemiBold">components/ParallaxScrollView.tsx</ThemedText>{' '}
-              component provides a parallax effect for the header image.
-            </ThemedText>
-          ),
-        })}
-      </Collapsible>
-    </ParallaxScrollView>
+    <SafeView style={styles.container}>
+      <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
+        {/* Search Header */}
+        <View style={styles.header}>
+          <Text style={styles.title}>Tìm kiếm sân cầu</Text>
+          <Text style={styles.subtitle}>Khám phá sân cầu lông gần bạn</Text>
+        </View>
+
+        {/* Search Input */}
+        <View style={styles.searchContainer}>
+          <Input
+            placeholder="Tìm kiếm theo tên, địa điểm..."
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            leftIcon="search"
+          />
+        </View>
+
+        {/* Filters */}
+        <View style={styles.filtersContainer}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filtersScroll}>
+            {['Tất cả', 'Gần nhất', 'Giá rẻ', 'Đánh giá cao', 'VIP'].map((filter) => (
+              <TouchableOpacity
+                key={filter}
+                style={[
+                  styles.filterChip,
+                  selectedFilter === filter.toLowerCase() && styles.filterChipActive
+                ]}
+                onPress={() => setSelectedFilter(filter.toLowerCase())}
+              >
+                <Text style={[
+                  styles.filterText,
+                  selectedFilter === filter.toLowerCase() && styles.filterTextActive
+                ]}>
+                  {filter}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+
+        {/* Results */}
+        <View style={styles.resultsContainer}>
+          <Text style={styles.resultsTitle}>Sân cầu lông ({mockCourts.length})</Text>
+          {mockCourts.map(renderCourtItem)}
+        </View>
+      </ScrollView>
+    </SafeView>
   );
 }
 
 const styles = StyleSheet.create({
-  headerImage: {
-    color: '#808080',
-    bottom: -90,
-    left: -35,
-    position: 'absolute',
+  container: {
+    flex: 1,
+    backgroundColor: '#F5F7FA',
   },
-  titleContainer: {
+  scrollView: {
+    flex: 1,
+  },
+  header: {
+    padding: 20,
+    backgroundColor: '#FFF',
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#1A202C',
+    marginBottom: 4,
+  },
+  subtitle: {
+    fontSize: 16,
+    color: '#666',
+  },
+  searchContainer: {
+    padding: 20,
+    backgroundColor: '#FFF',
+  },
+  filtersContainer: {
+    backgroundColor: '#FFF',
+    paddingVertical: 16,
+  },
+  filtersScroll: {
+    paddingHorizontal: 20,
+  },
+  filterChip: {
+    backgroundColor: '#F5F7FA',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
+    marginRight: 12,
+  },
+  filterChipActive: {
+    backgroundColor: '#0066FF',
+  },
+  filterText: {
+    fontSize: 14,
+    color: '#666',
+    fontWeight: '500',
+  },
+  filterTextActive: {
+    color: '#FFF',
+  },
+  resultsContainer: {
+    padding: 20,
+  },
+  resultsTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#1A202C',
+    marginBottom: 16,
+  },
+  courtCard: Platform.select({
+    web: {
+      backgroundColor: '#FFF',
+      borderRadius: 12,
+      padding: 16,
+      marginBottom: 12,
+      flexDirection: 'row',
+      boxShadow: '0 1px 2px rgba(0, 0, 0, 0.1)',
+    },
+    default: {
+      backgroundColor: '#FFF',
+      borderRadius: 12,
+      padding: 16,
+      marginBottom: 12,
+      flexDirection: 'row',
+      elevation: 2,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 1 },
+      shadowOpacity: 0.1,
+      shadowRadius: 2,
+    },
+  }) as any,
+  courtImage: {
+    width: 60,
+    height: 60,
+    borderRadius: 8,
+    backgroundColor: '#F5F7FA',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  emoji: {
+    fontSize: 30,
+  },
+  courtInfo: {
+    flex: 1,
+  },
+  courtName: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#1A202C',
+    marginBottom: 4,
+  },
+  courtLocation: {
+    fontSize: 14,
+    color: '#666',
+    marginBottom: 8,
+  },
+  ratingContainer: {
     flexDirection: 'row',
-    gap: 8,
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  ratingText: {
+    fontSize: 14,
+    color: '#1A202C',
+    marginLeft: 4,
+  },
+  priceDistance: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  price: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#0066FF',
+  },
+  distance: {
+    fontSize: 12,
+    color: '#666',
   },
 });
