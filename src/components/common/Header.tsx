@@ -2,10 +2,11 @@
 // Migrated from BadMinConnect with theme integration
 
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, TYPOGRAPHY, SPACING } from '@/src/styles';
+import { IMAGES } from '@/constants/images';
 
 export interface HeaderProps {
   notificationCount?: number;
@@ -37,9 +38,11 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Left Section - Logo */}
         {showLogo && (
           <View style={styles.logoSection}>
-            <View style={styles.logoPlaceholder}>
-              <Ionicons name="football" size={32} color={COLORS.white} />
-            </View>
+            <Image
+              source={IMAGES.logo}
+              style={styles.logoImage}
+              resizeMode="contain"
+            />
           </View>
         )}
 
@@ -104,11 +107,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  logoPlaceholder: {
-    width: 36,
-    height: 36,
-    justifyContent: 'center',
-    alignItems: 'center',
+  logoImage: {
+    width: 40,
+    height: 40,
   },
   titleSection: {
     flex: 1,

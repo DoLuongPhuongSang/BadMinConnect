@@ -3,11 +3,12 @@
 
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View, Image } from 'react-native';
 import { Button, Input, SafeView, Text } from '@/src/components';
 import { Ionicons } from '@expo/vector-icons';
 import { loginUser } from '@/src/store/slices/auth.slice';
 import { useAppDispatch, useAppSelector } from '@/src/store/hooks';
+import { IMAGES } from '@/constants/images';
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -48,7 +49,11 @@ export default function LoginScreen() {
       >
         {/* Logo Section */}
         <View style={styles.logoContainer}>
-          <Ionicons name="football" size={80} color="#0066FF" />
+          <Image
+            source={IMAGES.appLogo}
+            style={styles.logoImage}
+            resizeMode="contain"
+          />
           <Text variant="h1" style={styles.title}>
             BadMinConnect
           </Text>
@@ -156,8 +161,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 40,
   },
+  logoImage: {
+    width: 120,
+    height: 120,
+    marginBottom: 16,
+  },
   title: {
-    marginTop: 16,
+    marginTop: 8,
     marginBottom: 8,
     fontSize: 28,
     fontWeight: 'bold',
