@@ -1,16 +1,13 @@
 import { Slot } from 'expo-router';
 import { useFonts } from 'expo-font';
 import { View, ActivityIndicator } from 'react-native';
+import { FONTS } from '@/src/assets/fonts';
+import { COLORS } from '@/src/styles';
 
 export default function RootLayout() {
-  const [fontsLoaded] = useFonts({
-    'Montserrat-Regular': require('@/assets/fonts/Montserrat-Regular.ttf'),
-    'Montserrat-Medium': require('@/assets/fonts/Montserrat-Medium.ttf'),
-    'Montserrat-SemiBold': require('@/assets/fonts/Montserrat-SemiBold.ttf'),
-    'Montserrat-Bold': require('@/assets/fonts/Montserrat-Bold.ttf'),
-    'Montserrat-ExtraBold': require('@/assets/fonts/Montserrat-ExtraBold.ttf'),
-  });
+  const [fontsLoaded, fontError] = useFonts(FONTS);
 
+  // Show loading screen while fonts are loading
   if (!fontsLoaded) {
     return (
       <View
@@ -18,12 +15,17 @@ export default function RootLayout() {
           flex: 1,
           justifyContent: 'center',
           alignItems: 'center',
-          backgroundColor: '#dcfce4',
+          backgroundColor: COLORS.background,
         }}
       >
-        <ActivityIndicator size="large" color="#004528" />
+        <ActivityIndicator size="large" color={COLORS.primary} />
       </View>
     );
+  }
+
+  // Handle font loading error (optional)
+  if (fontError) {
+    console.warn('Font loading error:', fontError);
   }
 
   return <Slot />;
