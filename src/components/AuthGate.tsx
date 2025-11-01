@@ -32,7 +32,7 @@ export const AuthGate: React.FC<AuthGateProps> = ({ children }) => {
     // If user is authenticated and in auth flow, redirect to main app
     if (isAuthenticated && token && inAuthGroup) {
       console.log('🔐 AuthGate: User authenticated, redirecting to main app');
-      router.replace('/(tabs)/index');
+      router.replace('/(tabs)');
       return;
     }
 
