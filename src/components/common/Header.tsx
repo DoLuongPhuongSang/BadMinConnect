@@ -38,7 +38,7 @@ export const Header: React.FC<HeaderProps> = ({
         {showLogo && (
           <View style={styles.logoSection}>
             <View style={styles.logoPlaceholder}>
-              <Ionicons name="badminton" size={32} color={COLORS.white} />
+              <Ionicons name="football" size={32} color={COLORS.white} />
             </View>
           </View>
         )}

@@ -160,7 +160,8 @@ const authSlice = createSlice({
 // Export actions
 export const { setToken, setUser, clearError, logout } = authSlice.actions;
 
-// Export reducer
+// Export slice and reducer
+export { authSlice };
 export default authSlice.reducer;
 
 // Selectors

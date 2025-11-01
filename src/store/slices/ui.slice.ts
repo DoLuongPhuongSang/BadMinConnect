@@ -158,7 +158,8 @@ export const {
   setSafeAreaInsets,
 } = uiSlice.actions;
 
-// Export reducer
+// Export slice and reducer
+export { uiSlice };
 export default uiSlice.reducer;
 
 // Selectors

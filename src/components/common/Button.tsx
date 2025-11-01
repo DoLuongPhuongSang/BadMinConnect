@@ -37,7 +37,7 @@ export const Button: React.FC<ButtonProps> = ({
   leftIcon,
   rightIcon,
 }) => {
-  const getButtonStyle = () => {
+  const getButtonStyle = (): any[] => {
     const baseStyle = [styles.button, styles[size]];
 
     // Variant styles
@@ -69,7 +69,7 @@ export const Button: React.FC<ButtonProps> = ({
     return baseStyle;
   };
 
-  const getTextStyle = () => {
+  const getTextStyle = (): any[] => {
     const baseTextStyle = [styles.text, styles[`${size}Text`]];
 
     // Variant text colors

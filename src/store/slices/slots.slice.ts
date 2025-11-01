@@ -190,7 +190,8 @@ export const {
   updateSlotStatus,
 } = slotsSlice.actions;
 
-// Export reducer
+// Export slice and reducer
+export { slotsSlice };
 export default slotsSlice.reducer;
 
 // Selectors

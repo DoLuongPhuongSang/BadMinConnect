@@ -16,7 +16,7 @@ export const useAuth = () => {
   return {
     ...auth,
     dispatch,
-  };
+  } as const;
 };
 
 // UI hooks
@@ -27,7 +27,7 @@ export const useUI = () => {
   return {
     ...ui,
     dispatch,
-  };
+  } as const;
 };
 
 // Slots hooks
@@ -38,7 +38,7 @@ export const useSlots = () => {
   return {
     ...slots,
     dispatch,
-  };
+  } as const;
 };
 
 // Combined hooks for common use cases
@@ -53,7 +53,7 @@ export const useAppState = () => {
     ui,
     slots,
     dispatch,
-    isAuthenticated: auth.isAuthenticated,
-    isLoading: auth.isLoading || ui.globalLoading || slots.isLoading,
-  };
+    isAuthenticated: auth.isAuthenticated ?? false,
+    isLoading: (auth.isLoading ?? false) || (ui.globalLoading ?? false) || (slots.isLoading ?? false),
+  } as const;
 };
