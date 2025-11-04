@@ -1,8 +1,6 @@
 export const IMAGES = {
   // Main logos
-  logo: require('../assets/Logo.png'),
   appLogo: require('../assets/App_Logo.png'),
-  logoSvg: require('../assets/images/Logo.svg'),
   
   // Backgrounds
   background: require('../assets/background.png'),

@@ -1,12 +1,12 @@
 // 🎨 Unified Header Component - TypeScript + Theme-aware
 // Migrated from BadMinConnect with theme integration
 
-import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons } from '@expo/vector-icons';
-import { COLORS, TYPOGRAPHY, SPACING } from '@/src/styles';
 import { IMAGES } from '@/constants/images';
+import { COLORS, SPACING, TYPOGRAPHY } from '@/src/styles';
+import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import React from 'react';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 export interface HeaderProps {
   notificationCount?: number;
@@ -39,7 +39,7 @@ export const Header: React.FC<HeaderProps> = ({
         {showLogo && (
           <View style={styles.logoSection}>
             <Image
-              source={IMAGES.logo}
+              source={IMAGES.appLogo}
               style={styles.logoImage}
               resizeMode="contain"
             />
