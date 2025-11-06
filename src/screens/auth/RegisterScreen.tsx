@@ -1,11 +1,20 @@
 import React, { useState } from 'react';
-import { View, ScrollView, TouchableOpacity, Platform, StyleSheet, ImageBackground } from 'react-native';
+import { 
+  View, 
+  ScrollView, 
+  TouchableOpacity, 
+  ImageBackground, 
+  KeyboardAvoidingView, 
+  Platform, 
+  Image 
+} from 'react-native';
 import { Typography } from '../../components/ui/Typography';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useNavigation } from '@react-navigation/native';
 import { styles } from '../../styles/authStyles';
+import Logo from '../../images/Logo_dk_dn_qmk.svg';
 
 export default function RegisterScreen() {
   const navigation = useNavigation();
@@ -14,6 +23,8 @@ export default function RegisterScreen() {
   const [gender, setGender] = useState('');
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState('');
+
+  const [showPassword, setShowPassword] = useState(false);
 
   const onChangeDate = (_: any, selectedDate?: Date) => {
     if (selectedDate) {
@@ -33,109 +44,111 @@ export default function RegisterScreen() {
 
   const handleEmailChange = (text: string) => {
     setEmail(text);
-    if (!validateEmail(text)) {
-      setEmailError('Email không hợp lệ');
-    } else {
-      setEmailError('');
-    }
+    if (!validateEmail(text)) setEmailError('Email không hợp lệ');
+    else setEmailError('');
   };
 
   return (
-    <ImageBackground
-      source={require('../../images/background1.png')}
-      style={{ flex: 1 }} 
-      resizeMode="cover"
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <ScrollView contentContainerStyle={[styles.container, { paddingTop: 130 }]} >
-        <Typography variant="heading1" style={{ textAlign: 'center', marginBottom: 4 }}>
-          ĐĂNG KÝ
-        </Typography>
+      <ImageBackground
+        source={require('../../images/background1.png')}
+        style={styles.background} 
+        resizeMode="cover"
+      >
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+        >
+          {/* Logo */}
+          <View style={styles.logoContainer}>
+            <Logo width={120} height={120} />
+          </View>
 
-        <Input label="Tên người dùng" placeholder="Nhập tên người dùng của bạn" />
-        <Input 
-          label="Địa chỉ email" 
-          placeholder="Nhập email ..." 
-          value={email}
-          onChangeText={handleEmailChange} 
-        />
-        {emailError ? (
-          <Typography variant="smallText" style={{ color: 'red', marginBottom: 8 }}>
-            {emailError}
+          {/* Title */}
+          <Typography variant="heading1" style={styles.headingCenter}>
+            ĐĂNG KÝ
           </Typography>
-        ) : null}
-        
-        <Input label="Mật khẩu" placeholder="Nhập mật khẩu" secureTextEntry />
-        <Input label="Số điện thoại" placeholder="+84" />
 
-        <TouchableOpacity onPress={() => setShowPicker(true)}>
-          <Input label="Ngày sinh" defaultValue={formatDate(date)} editable={false} />
-        </TouchableOpacity>
+          {/* Inputs */}
+          <Input label="Tên người dùng" placeholder="Nhập tên người dùng của bạn" />
 
-        {showPicker && (
-          <DateTimePicker value={date} mode="date" display="default" onChange={onChangeDate} />
-        )}
+          {/* Email */}
+          <Input 
+            label="Địa chỉ email" 
+            placeholder="Nhập email ..." 
+            value={email}
+            onChangeText={handleEmailChange} 
+          />
+          {emailError ? (
+            <Typography variant="smallText" style={styles.errorText}>
+              {emailError}
+            </Typography>
+          ) : null}
 
-        <Typography variant="label" style={{ marginBottom: 8 }}>Giới tính</Typography>
-        <View style={localStyles.genderContainer}>
-          {['Nam','Nữ','Khác'].map((option) => (
-            <TouchableOpacity key={option} style={localStyles.genderOption} onPress={() => setGender(option)}>
-              <View style={localStyles.radioOuter}>
-                {gender === option && <View style={localStyles.radioInner} />}
-              </View>
-              <Typography variant="mediumText">{option}</Typography>
+          <View style={styles.passwordContainer}>
+            <Input 
+              label="Mật khẩu" 
+              placeholder="Nhập mật khẩu" 
+              secureTextEntry={!showPassword} 
+            />
+            <TouchableOpacity
+              style={styles.eyeIcon}
+              onPress={() => setShowPassword(!showPassword)}
+            >
+              <Image
+                source={
+                  showPassword
+                    ? require('../../images/eye.png')
+                    : require('../../images/eye-off.png')
+                }
+                style={styles.eyeIconImage}
+              />
             </TouchableOpacity>
-          ))}
-        </View>
+          </View>
 
-        <Button 
-          title="Đăng ký" 
-          onPress={() => {
-            if (!emailError) {
-              navigation.navigate("HomeScreen");
-            }
-          }} 
-          style={{ marginTop: 0 }} 
-        />
+          <Input label="Số điện thoại" placeholder="+84" />
 
-        <Typography variant="smallText" style={{ marginTop: 8, textAlign: 'center' }}>
-          Đã có tài khoản rồi?
-          <Typography
-            variant="link"
-            onPress={() => navigation.navigate("LoginScreen")}
-            style={{ fontSize: 14, color: '#FE814B' }}
-          >
-            {' '}Đăng nhập
+          <TouchableOpacity onPress={() => setShowPicker(true)}>
+            <Input label="Ngày sinh" defaultValue={formatDate(date)} editable={false} />
+          </TouchableOpacity>
+
+          {showPicker && (
+            <DateTimePicker value={date} mode="date" display="default" onChange={onChangeDate} />
+          )}
+
+          {/* Gender */}
+          <Typography variant="label" style={styles.label}>
+            Giới tính
           </Typography>
-        </Typography>
-      </ScrollView>
-    </ImageBackground>
+          <View style={styles.genderContainer}>
+            {['Nam','Nữ','Khác'].map(option => (
+              <TouchableOpacity key={option} style={styles.genderOption} onPress={() => setGender(option)}>
+                <View style={styles.radioOuter}>
+                  {gender === option && <View style={styles.radioInner} />}
+                </View>
+                <Typography variant="mediumText">{option}</Typography>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          {/* Register button */}
+          <Button 
+            title="Đăng ký" 
+            onPress={() => { if(!emailError) navigation.navigate("HomeScreen"); }} 
+          />
+
+          {/* Login link */}
+          <Typography variant="smallText" style={styles.smallTextCenter}>
+            Đã có tài khoản rồi?
+            <Typography variant="link" onPress={() => navigation.navigate("LoginScreen")} style={styles.registerLink}>
+              {' '}Đăng nhập
+            </Typography>
+          </Typography>
+        </ScrollView>
+      </ImageBackground>
+    </KeyboardAvoidingView>
   );
 }
-
-const localStyles = StyleSheet.create({
-  genderContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    marginBottom: 20,
-  },
-  genderOption: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  radioOuter: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    borderWidth: 2,
-    borderColor: '#000',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 6,
-  },
-  radioInner: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: '#000',
-  },
-});

@@ -1,61 +1,62 @@
-import { StatusBar } from "expo-status-bar";
+import React from "react";
 import {
   ActivityIndicator,
-  Button,
-  FlatList,
-  Image,
   ImageBackground,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
-import axios from "axios";
-import { useState } from "react";
-import AppSafeView from "./src/components/AppSafeView";
-import AppText from "./src/components/AppText";
-import AppButton from "./src/components/AppButton";
-import { AppColors } from "./src/styles/colors";
-import AppTextInput from "./src/components/AppTextInput";
-import LoginScreen from "./src/screens/auth/LoginScreen";
 import { Provider } from "react-redux";
+import { useFonts } from "expo-font";
 import { AppStackNavigator } from "./src/navigations/AppNavigator";
 import { rootStoreReduxToolkit } from "./store/store";
-import { useFonts } from "expo-font";
+import { StatusBar } from "expo-status-bar";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function App() {
-  const [fontsLoaded, error] = useFonts({
+  const [fontsLoaded] = useFonts({
     "Roboto-Bold": require("./src/assets/fonts/static/Roboto-Bold.ttf"),
     "Roboto-Medium": require("./src/assets/fonts/static/Roboto-Medium.ttf"),
     "Roboto-Light": require("./src/assets/fonts/static/Roboto-Light.ttf"),
+    "Montserrat-Regular": require("./src/assets/fonts/static/Montserrat-Regular.ttf"),
+    "Montserrat-Medium": require("./src/assets/fonts/static/Montserrat-Medium.ttf"),
+    "Montserrat-SemiBold": require("./src/assets/fonts/static/Montserrat-SemiBold.ttf"),
+    "Montserrat-Bold": require("./src/assets/fonts/static/Montserrat-Bold.ttf"),
+    "Montserrat-ExtraBold": require("./src/assets/fonts/static/Montserrat-ExtraBold.ttf"),
   });
 
   if (!fontsLoaded) {
-    return <ActivityIndicator size={"large"} />;
+    return <ActivityIndicator size="large" />;
   }
 
   return (
-    <ImageBackground
-      source={require("./assets/background.png")}
-      style={{ flex: 1 }}
-      resizeMode="cover"
-    >
-      <Provider store={rootStoreReduxToolkit}>
-        <AppStackNavigator></AppStackNavigator>
-      </Provider>
-    </ImageBackground>
+    <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
+      <StatusBar style="light" />
+
+      <ImageBackground
+        source={require("./src/images/background.png")}
+        style={styles.background}
+        resizeMode="cover"
+      >
+        <View style={styles.contentContainer}>
+          <Provider store={rootStoreReduxToolkit}>
+            <AppStackNavigator />
+          </Provider>
+        </View>
+      </ImageBackground>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  safeArea: {
     flex: 1,
-    marginTop: 50,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "transparent",
+    backgroundColor: "#000", // màu nền viền trên
   },
-  textStyle: {
-    fontSize: 20,
-    fontWeight: "bold",
+  background: {
+    flex: 1,
+  },
+  contentContainer: {
+    flex: 1,
+    justifyContent: "center",
   },
 });

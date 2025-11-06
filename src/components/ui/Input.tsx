@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, TextInput, StyleSheet, TextInputProps } from 'react-native';
 import { Typography } from './Typography';
-import { COLORS } from '../../constants/theme';
+import {AppColors} from '../../constants/theme';
 
 interface InputProps extends TextInputProps {
   label?: string;              // không bắt buộc
@@ -22,7 +22,7 @@ export const Input: React.FC<InputProps> = ({
       {label && <Typography variant="label">{label}</Typography>}
       <TextInput
         placeholder={placeholder}
-        placeholderTextColor={COLORS.textMuted}
+        placeholderTextColor={AppColors.textMuted}
         style={[styles.input, style]}
         secureTextEntry={secureTextEntry}
         value={value}
@@ -40,11 +40,11 @@ const styles = StyleSheet.create({
   input: {
     backgroundColor: 'white',
     borderRadius: 10,
-    padding: 12,
-    marginTop: 6,
+    padding: 10,
+    marginTop: 2,
     fontFamily: 'Montserrat-Regular',
-    fontSize: 16,
-    color: COLORS.text,
+    fontSize: 14,
+    color: AppColors.text,
     borderWidth: 0.5,      // thêm viền
     borderColor: '#000000', // màu đen
   },

@@ -14,6 +14,7 @@ export const FONT_FAMILY = {
 export type TypographyVariant =
   | 'heading1'
   | 'label'
+  | 'labelgg'
   | 'placeholder'
   | 'regularText'
   | 'link'
@@ -24,37 +25,42 @@ export type TypographyVariant =
 export const FONTS: Record<TypographyVariant, TextStyle> = {
   heading1: {
     fontFamily: FONT_FAMILY.extrabold,
-    fontSize: 24,
+    fontSize: 22,
     color: '#004528',
   },
   label: {
     fontFamily: FONT_FAMILY.extrabold,
-    fontSize: 16,
+    fontSize: 14,
+    color: '#004528',
+  },
+  labelgg: {
+    fontFamily: FONT_FAMILY.regular,
+    fontSize: 14,
     color: '#004528',
   },
   placeholder: {
     fontFamily: FONT_FAMILY.bold,
-    fontSize: 16,
+    fontSize: 14,
     color: 'rgba(31,22,15,0.64)',
   },
   regularText: {
     fontFamily: FONT_FAMILY.regular,
-    fontSize: 16,
+    fontSize: 14,
     color: '#000000',
   },
   link: {
     fontFamily: FONT_FAMILY.semibold,
-    fontSize: 16,
+    fontSize: 14,
     color: '#5F8F3C',
   },
   smallText: {
     fontFamily: FONT_FAMILY.medium,
-    fontSize: 14,
+    fontSize: 12,
     color: '#000000',
   },
   mediumText: {
     fontFamily: FONT_FAMILY.medium,
-    fontSize: 16,
+    fontSize: 14,
     color: '#000000',
   },
 };
