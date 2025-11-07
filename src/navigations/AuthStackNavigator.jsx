@@ -7,6 +7,9 @@ import ChatScreen from "../screens/ChatScreen";
 import PaymentScreen from "../screens/PaymentScreen";
 import ProfileScreen from "../screens/ProfileScreen";
 import SearchScreen from "../screens/SearchScreen";
+import PostSlotScreen from "../screens/PostSlotScreen";
+import PlayerList from "../screens/PlayerList";
+import ChatDetail from "../components/ChatDetail";
 
 const Stack = createNativeStackNavigator();
 
@@ -28,7 +31,9 @@ const AuthStackNavigator = () => {
       <Stack.Screen name="PaymentScreen" component={PaymentScreen} />
       <Stack.Screen name="ProfileScreen" component={ProfileScreen} />
       <Stack.Screen name="SearchScreen" component={SearchScreen} />
-
+      <Stack.Screen name="PostSlotScreen" component={PostSlotScreen} />
+      <Stack.Screen name="PlayerList" component={PlayerList} />
+      <Stack.Screen name="ChatDetail" component={ChatDetail} />
 
     </Stack.Navigator>
   );

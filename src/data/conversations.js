@@ -1,3 +1,21 @@
+import { requireNativeComponent } from "react-native";
+
+/**
+ * @typedef {Object} Conversation
+ * @property {string} id
+ * @property {string} name
+ * @property {any} avatar
+ * @property {string} lastMessage
+ * @property {string} timestamp
+ * @property {number} unreadCount
+ * @property {boolean} isOnline
+ * @property {"personal" | "group" | "court"} type
+ * @property {string} [area]
+ * @property {string} [level]
+ * @property {number} [rating]
+ */
+
+/** @type {Conversation[]} */
 export const conversations = [
   {
     id: "1",
@@ -8,6 +26,9 @@ export const conversations = [
     unreadCount: 2,
     isOnline: true,
     type: "personal",
+    area: "Hà Nội",
+    level: "Trung bình",
+    rating: 4.5,
   },
   {
     id: "2",
@@ -18,6 +39,7 @@ export const conversations = [
     unreadCount: 5,
     isOnline: false,
     type: "group",
+    // area/level/rating không cần
   },
   {
     id: "3",
@@ -28,6 +50,8 @@ export const conversations = [
     unreadCount: 0,
     isOnline: true,
     type: "court",
+    area: "Hà Nội",
+    rating: 4.2,
   },
   {
     id: "4",

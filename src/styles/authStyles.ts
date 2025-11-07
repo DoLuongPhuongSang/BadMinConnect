@@ -15,7 +15,6 @@ export const styles = StyleSheet.create({
 
   container: {
     flex: 1,
-    justifyContent: 'center',
     padding: 24,
     position: 'relative',
     marginTop: -10,
