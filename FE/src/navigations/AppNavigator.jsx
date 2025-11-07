@@ -18,8 +18,10 @@ export const AppStackNavigator = () => {
           cardStyle: {
             backgroundColor: "transparent",
           },
+          contentStyle: { backgroundColor: "transparent" }, // THAY cardStyle
         }}
       >
+
         {token ? (
           <>
             <Stack.Screen name="BottomNavigator" component={BottomNavigator} />

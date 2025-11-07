@@ -9,7 +9,7 @@
     "skipLibCheck": true, // Bỏ qua check type lib ngoài
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["**/*.ts", "**/*.tsx", "**/*.js", "**/*.jsx"],
+  "include": ["**/*.ts", "**/*.tsx", "**/*.js", "**/*.jsx", "src", "declarations.d.ts"],
   "exclude": [
     "node_modules",
     "babel.config.js",
