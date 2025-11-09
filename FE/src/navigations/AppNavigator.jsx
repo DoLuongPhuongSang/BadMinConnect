@@ -45,7 +45,7 @@ export const AppStackNavigator = () => {
 
             {/* Màn hình có header riêng */}
             <Stack.Screen
-              name="Payment"
+              name="PaymentScreen"
               component={PaymentScreen}
               options={{
                 title: "Thanh toán",
