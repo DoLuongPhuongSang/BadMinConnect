@@ -23,6 +23,7 @@ import { authService } from "../../services/authService";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useDispatch } from "react-redux";
 import { changeToken } from "../../../store/reducers/authReducer";
+import { testConnection } from "../../services/testAPI"; // import service test API
 
 export default function LoginScreen() {
   const navigation = useNavigation();
@@ -33,7 +34,7 @@ export default function LoginScreen() {
 
   // Form với custom hook
   const validateLogin = (values) => {
-  const newErrors = {};
+    const newErrors = {};
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!values.email.trim()) {
@@ -83,12 +84,7 @@ export default function LoginScreen() {
       }
 
       Alert.alert("Thành công", "Đăng nhập thành công!", [
-        {
-          text: "OK",
-          onPress: () => {
-            handleLogin();
-          },
-        },
+        { text: "OK", onPress: handleLogin },
       ]);
     } catch (error) {
       console.error("Login error:", error);
@@ -101,9 +97,7 @@ export default function LoginScreen() {
         errorMessage = error.message;
       }
 
-      setErrors({
-        email: errorMessage,
-      });
+      setErrors({ email: errorMessage });
     } finally {
       setIsLoading(false);
     }
@@ -111,7 +105,20 @@ export default function LoginScreen() {
 
   const handleGoogleSignIn = async () => {
     // sau này thêm OAuth thật
-    handleLoginSuccess();
+    handleLogin();
+  };
+
+  // Logic test API
+  const handleTestAPI = async () => {
+    try {
+      const result = await testConnection();
+      Alert.alert(
+        result.success ? "Success" : "Failed",
+        result.success ? "API connected!" : result.error
+      );
+    } catch (err) {
+      Alert.alert("Error", "Không thể kết nối API");
+    }
   };
 
   return (
@@ -134,6 +141,9 @@ export default function LoginScreen() {
             ĐĂNG NHẬP
           </Typography>
 
+          {/* Nút test API */}
+          <Button title="Test API Connection" onPress={handleTestAPI} />
+
           {/* Email input */}
           <Input
             ref={inputRefs.email}
@@ -144,11 +154,11 @@ export default function LoginScreen() {
             keyboardType="email-address"
             autoCapitalize="none"
           />
-          {errors.email ? (
+          {errors.email && (
             <Typography variant="smallText" style={styles.errorText}>
               {errors.email}
             </Typography>
-          ) : null}
+          )}
 
           {/* Password input */}
           <View style={styles.passwordContainer}>
@@ -174,11 +184,11 @@ export default function LoginScreen() {
               />
             </TouchableOpacity>
           </View>
-          {errors.password ? (
+          {errors.password && (
             <Typography variant="smallText" style={styles.errorText}>
               {errors.password}
             </Typography>
-          ) : null}
+          )}
 
           {/* Remember me + Forgot password */}
           <View style={styles.actionsContainer}>
@@ -224,7 +234,10 @@ export default function LoginScreen() {
           </View>
 
           {/* Google login */}
-          <TouchableOpacity style={styles.googleButton} onPress={handleGoogleSignIn}>
+          <TouchableOpacity
+            style={styles.googleButton}
+            onPress={handleGoogleSignIn}
+          >
             <Image
               source={require("../../images/Google.png")}
               style={styles.googleIcon}
@@ -242,7 +255,8 @@ export default function LoginScreen() {
               onPress={() => navigation.navigate("RegisterScreen")}
               style={styles.registerLink}
             >
-              {" "}Đăng ký
+              {" "}
+              Đăng ký
             </Typography>
           </Typography>
         </ScrollView>
