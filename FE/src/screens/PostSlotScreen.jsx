@@ -7,6 +7,9 @@ import { Input } from "../components/ui/Input";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { FONT_FAMILY } from "../components/ui/Typography";
 import { styles as authStyles } from "../styles/authStyles";
+import { useNavigation } from "@react-navigation/native";
+import MapView, { Marker } from 'react-native-maps';
+import * as ImagePicker from 'expo-image-picker';
 
 export default function PostSlotScreen() {
   const [title, setTitle] = useState("");
@@ -17,8 +20,9 @@ export default function PostSlotScreen() {
   const [price, setPrice] = useState("");
   const [description, setDescription] = useState("");
 
-  const [startTime, setStartTime] = useState<Date | null>(null);
-  const [endTime, setEndTime] = useState<Date | null>(null);
+  const [startTime, setStartTime] = useState(null);
+  const [endTime, setEndTime] = useState(null);
+
   const [showStartPicker, setShowStartPicker] = useState(false);
   const [showEndPicker, setShowEndPicker] = useState(false);
 
@@ -27,11 +31,38 @@ export default function PostSlotScreen() {
   const [selectedShuttle, setSelectedShuttle] = useState("");
   const [showLevelModal, setShowLevelModal] = useState(false);
   const [showShuttleModal, setShowShuttleModal] = useState(false);
+
+  // Chọn bản đồ
+  const [showMap, setShowMap] = useState(false);
+  const [marker, setMarker] = useState(null);
+
+  const navigation = useNavigation();
+  const [images, setImages] = useState([]); // Lưu nhiều ảnh
+  const pickImage = async () => {
+    const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permissionResult.granted) {
+      alert("Cần quyền truy cập ảnh!");
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaType.Images, 
+      allowsMultipleSelection: true, // Chọn nhiều ảnh
+      quality: 1,
+    });
+
+    if (!result.canceled) {
+      const selected = result.assets.map(asset => asset.uri);
+      setImages(prev => [...prev, ...selected].slice(0, 5)); // Giới hạn tối đa 5 ảnh
+    }
+  };
+
+
   return (
     <View style={styles.wrapper}>
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity>
+        <TouchableOpacity onPress={() => navigation.goBack()}>
           <Ionicons name="chevron-back" size={24} />
         </TouchableOpacity>
         <Typography variant="heading2" style={styles.headerTitle}>
@@ -167,7 +198,10 @@ export default function PostSlotScreen() {
           onChangeText={setAddress}
         />
 
-        <TouchableOpacity style={styles.mapBtn}>
+        <TouchableOpacity
+          style={styles.mapBtn}
+          onPress={() => setShowMap(true)}
+        >
           <View style={styles.labelWithIconContainer}>
             <Image
               source={require("../images/slot/bando.png")}
@@ -177,8 +211,45 @@ export default function PostSlotScreen() {
               Chọn trên bản đồ
             </Typography>
           </View>
-
         </TouchableOpacity>
+
+        {showMap && (
+          <Modal visible={showMap} animationType="slide">
+            <View style={{ flex: 1 }}>
+              <MapView
+                style={{ flex: 1 }}
+                initialRegion={{
+                  latitude: 10.762622, // ví dụ trung tâm TP.HCM
+                  longitude: 106.660172,
+                  latitudeDelta: 0.05,
+                  longitudeDelta: 0.05,
+                }}
+                onPress={(e) => setMarker(e.nativeEvent.coordinate)}
+              >
+                {marker && <Marker coordinate={marker} />}
+              </MapView>
+
+              <View style={{ flexDirection: "row", padding: 10 }}>
+                <Button
+                  title="Hủy"
+                  variant="outline"
+                  onPress={() => setShowMap(false)}
+                  style={{ flex: 1, marginRight: 10 }}
+                />
+                <Button
+                  title="Chọn vị trí"
+                  onPress={() => {
+                    if (marker) {
+                      setAddress(`Lat: ${marker.latitude.toFixed(5)}, Lng: ${marker.longitude.toFixed(5)}`);
+                    }
+                    setShowMap(false);
+                  }}
+                  style={{ flex: 1, marginLeft: 10 }}
+                />
+              </View>
+            </View>
+          </Modal>
+        )}
 
         {/* Trình độ & Loại cầu */}
         <View style={styles.row}>
@@ -305,7 +376,6 @@ export default function PostSlotScreen() {
           </View>
         </View>
 
-
         {/* Mô tả */}
         <Input
           label="Mô tả thêm"
@@ -333,7 +403,7 @@ export default function PostSlotScreen() {
           </View>
         </View>
 
-        <TouchableOpacity style={styles.uploadBox}>
+        <TouchableOpacity style={styles.uploadBox} onPress={pickImage}>
           <Feather name="camera" size={26} color="#004528" />
           <Typography variant="mediumText" style={{ marginTop: 5 }}>
             Chọn ảnh từ thư viện
@@ -341,6 +411,16 @@ export default function PostSlotScreen() {
           <Typography variant="smallText" style={styles.subText}>
             Tối đa 5 ảnh
           </Typography>
+
+          <View style={{ flexDirection: "row", flexWrap: "wrap", marginTop: 10 }}>
+            {images.map((uri, index) => (
+              <Image
+                key={index}
+                source={{ uri }}
+                style={{ width: 60, height: 60, marginRight: 5, marginBottom: 5, borderRadius: 8 }}
+              />
+            ))}
+          </View>
         </TouchableOpacity>
 
         {/* Mẹo */}
