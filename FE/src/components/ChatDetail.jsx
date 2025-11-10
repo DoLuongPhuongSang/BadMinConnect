@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import {
   View,
   Image,
@@ -9,101 +9,112 @@ import {
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
+  ActivityIndicator,
 } from "react-native";
 import { Ionicons, Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import { AppColors, AppSizes, AppFonts } from "../constants/theme.js";
 import { useNavigation } from "@react-navigation/native";
+import { useMessages, useTypingIndicator } from "../hooks/useChat";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
-const mockMessages = [
-  {
-    id: "1",
-    content: "Chào bạn! Mình có thể hẹn bạn đánh cầu không?",
-    timestamp: "09:30",
-    isSent: false,
-    isRead: true,
-  },
-  {
-    id: "2",
-    content: "Được chứ, bạn muốn đánh lúc nào?",
-    timestamp: "09:32",
-    isSent: true,
-    isRead: true,
-  },
-  {
-    id: "3",
-    content: "Chiều nay bạn có rảnh không? Khoảng 5 giờ?",
-    timestamp: "09:35",
-    isSent: false,
-    isRead: true,
-  },
-  {
-    id: "4",
-    content: "Chiều nay mình được. Mình đánh ở đâu nhé?",
-    timestamp: "09:40",
-    isSent: true,
-    isRead: true,
-  },
-  {
-    id: "5",
-    content: "Chúng ta gặp nhau ở sân cầu gần công viên nhé!",
-    timestamp: "09:45",
-    isSent: false,
-    isRead: true,
-  },
-  {
-    id: "6",
-    type: "court_share", // Special message type
-    courtName: "Sân Cầu Lông Thành Công",
-    courtImage: require("../images/img-1.png"),
-    timestamp: "09:50",
-    isSent: false,
-    isRead: true,
-  },
-];
-
-export default function ChatDetail({ name, isOnline, onBack }) {
+export default function ChatDetail({ chatId, name, isOnline, onBack }) {
   const navigation = useNavigation();
-  const [messages, setMessages] = useState(mockMessages);
   const [inputMessage, setInputMessage] = useState("");
+  const [currentUserId, setCurrentUserId] = useState(null);
   const flatListRef = useRef(null);
+  const typingTimeoutRef = useRef(null);
+  const { messages, loading, sendMessage, markAsRead } = useMessages(chatId);
+  const { typingUsers, startTyping, stopTyping } = useTypingIndicator(chatId);
 
-  const handleSendMessage = () => {
+  useEffect(() => {
+    AsyncStorage.getItem("userId").then(setCurrentUserId);
+  }, []);
+
+  useEffect(() => {
+    if (messages.length > 0 && currentUserId) {
+      const unreadMessages = messages
+        .filter((msg) => msg.sender._id !== currentUserId)
+        .filter((msg) => !msg.readBy?.some((r) => r.user === currentUserId))
+        .map((msg) => msg._id);
+
+      if (unreadMessages.length > 0) {
+        markAsRead(unreadMessages);
+      }
+    }
+  }, [messages, currentUserId, markAsRead]);
+
+  useEffect(() => {
+    if (messages.length > 0) {
+      setTimeout(
+        () => flatListRef.current?.scrollToEnd({ animated: true }),
+        100
+      );
+    }
+  }, [messages.length]);
+
+  const handleTextChange = useCallback(
+    (text) => {
+      setInputMessage(text);
+      if (text.length > 0) {
+        startTyping();
+        if (typingTimeoutRef.current) {
+          clearTimeout(typingTimeoutRef.current);
+        }
+        typingTimeoutRef.current = setTimeout(() => {
+          stopTyping();
+        }, 2000);
+      } else {
+        stopTyping();
+      }
+    },
+    [startTyping, stopTyping]
+  );
+
+  const handleSendMessage = useCallback(() => {
     if (inputMessage.trim() === "") return;
-
-    const newMessage = {
-      id: Date.now().toString(),
-      content: inputMessage,
-      timestamp: new Date().toLocaleTimeString("vi-VN", {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-      isSent: true,
-      isRead: false,
-    };
-
-    setMessages([...messages, newMessage]);
+    sendMessage(inputMessage.trim());
     setInputMessage("");
-    setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 100);
+    stopTyping();
+    if (typingTimeoutRef.current) {
+      clearTimeout(typingTimeoutRef.current);
+    }
+  }, [inputMessage, sendMessage, stopTyping]);
+
+  const getMessageTime = (date) => {
+    return new Date(date).toLocaleTimeString("vi-VN", {
+      hour: "2-digit",
+
+      minute: "2-digit",
+    });
   };
 
   const renderMessage = ({ item }) => {
-    // Court Share Message (Special)
+    const isSent = item.sender._id === currentUserId;
+    const isRead = item.readBy?.length > 1;
+
     if (item.type === "court_share") {
       return (
         <View
           style={[
             styles.messageBubble,
-            item.isSent ? styles.sent : styles.received,
+            isSent ? styles.sent : styles.received,
             styles.courtShareBubble,
           ]}
         >
-          <Image source={item.courtImage} style={styles.courtImage} />
+          <Image
+            source={
+              item.courtInfo?.courtImage
+                ? { uri: item.courtInfo.courtImage }
+                : require("../images/img-1.png")
+            }
+            style={styles.courtImage}
+          />
 
           <View style={styles.courtInfo}>
             <View style={styles.courtHeader}>
               <Ionicons name="location" size={16} color={AppColors.primary} />
               <Text style={styles.courtName} numberOfLines={1}>
-                {item.courtName}
+                {item.courtInfo?.courtName || "Court"}
               </Text>
             </View>
 
@@ -124,22 +135,18 @@ export default function ChatDetail({ name, isOnline, onBack }) {
       );
     }
 
-    // Regular Text Message
     return (
       <View
-        style={[
-          styles.messageBubble,
-          item.isSent ? styles.sent : styles.received,
-        ]}
+        style={[styles.messageBubble, isSent ? styles.sent : styles.received]}
       >
         <Text style={styles.messageText}>{item.content}</Text>
         <View style={styles.messageFooter}>
-          <Text style={styles.timestamp}>{item.timestamp}</Text>
-          {item.isSent && (
+          <Text style={styles.timestamp}>{getMessageTime(item.createdAt)}</Text>
+          {isSent && (
             <Ionicons
-              name={item.isRead ? "checkmark-done" : "checkmark"}
+              name={isRead ? "checkmark-done" : "checkmark"}
               size={14}
-              color={item.isRead ? AppColors.info : AppColors.gray500}
+              color={isRead ? AppColors.info : AppColors.gray500}
               style={{ marginLeft: 4 }}
             />
           )}
@@ -194,17 +201,30 @@ export default function ChatDetail({ name, isOnline, onBack }) {
       </View>
 
       {/* Messages */}
-      <FlatList
-        ref={flatListRef}
-        data={messages}
-        renderItem={renderMessage}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.chatContainer}
-        showsVerticalScrollIndicator={false}
-        onContentSizeChange={() =>
-          flatListRef.current?.scrollToEnd({ animated: true })
-        }
-      />
+      {loading ? (
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color={AppColors.primary} />
+        </View>
+      ) : (
+        <>
+          <FlatList
+            ref={flatListRef}
+            data={messages}
+            renderItem={renderMessage}
+            keyExtractor={(item) => item._id}
+            contentContainerStyle={styles.chatContainer}
+            showsVerticalScrollIndicator={false}
+            onContentSizeChange={() =>
+              flatListRef.current?.scrollToEnd({ animated: true })
+            }
+          />
+          {typingUsers.length > 0 && (
+            <View style={styles.typingIndicator}>
+              <Text style={styles.typingText}>đang nhập...</Text>
+            </View>
+          )}
+        </>
+      )}
 
       {/* Input */}
       <View style={styles.inputContainer}>
@@ -220,7 +240,7 @@ export default function ChatDetail({ name, isOnline, onBack }) {
           placeholder="Nhập tin nhắn..."
           placeholderTextColor={AppColors.gray500}
           value={inputMessage}
-          onChangeText={setInputMessage}
+          onChangeText={handleTextChange}
           multiline
           maxLength={500}
         />
@@ -406,5 +426,21 @@ const styles = StyleSheet.create({
   },
   sendButtonDisabled: {
     backgroundColor: AppColors.gray400,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  typingIndicator: {
+    paddingHorizontal: AppSizes.lg,
+    paddingVertical: AppSizes.xs,
+  },
+
+  typingText: {
+    fontSize: AppFonts.sm,
+    color: AppColors.gray600,
+    fontStyle: "italic",
   },
 });

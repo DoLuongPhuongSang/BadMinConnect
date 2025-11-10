@@ -21,6 +21,8 @@ import { Provider } from "react-redux";
 import { AppStackNavigator } from "./src/navigations/AppNavigator";
 import { rootStoreReduxToolkit } from "./store/store";
 import { useFonts } from "expo-font";
+import { useSocket } from "./src/hooks/useSocket";
+import { SocketProvider } from "./src/contexts/SocketContext";
 
 export default function App() {
   const [fontsLoaded, error] = useFonts({
@@ -40,7 +42,9 @@ export default function App() {
       resizeMode="cover"
     >
       <Provider store={rootStoreReduxToolkit}>
-        <AppStackNavigator></AppStackNavigator>
+        <SocketProvider>
+          <AppStackNavigator />
+        </SocketProvider>
       </Provider>
     </ImageBackground>
   );

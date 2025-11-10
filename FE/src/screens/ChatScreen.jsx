@@ -17,7 +17,6 @@ const ChatScreen = () => {
           <ChatDetail
             chatId={selectedChat.id}
             name={selectedChat.name}
-            avatar={selectedChat.avatar}
             isOnline={selectedChat.isOnline || false}
             onBack={() => setSelectedChat(null)}
           />

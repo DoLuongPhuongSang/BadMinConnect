@@ -17,12 +17,14 @@ import useForm from "../../hooks/useForm";
 import { testConnection } from "../../services/testAPI";
 import { useDispatch } from "react-redux";
 import { changeToken } from "../../../store/reducers/authReducer";
+import { useSocketContext } from "../../contexts/SocketContext";
 
 export default function LoginScreen() {
   const navigation = useNavigation();
   const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const dispatch = useDispatch();
+  const { connect } = useSocketContext();
   // Validation function
   const validateLogin = (values) => {
     const newErrors = {};
@@ -70,14 +72,12 @@ export default function LoginScreen() {
 
       const response = await authService.login(loginData);
 
-      // Lưu token vào AsyncStorage
       if (response.token) {
         await AsyncStorage.setItem("token", response.token);
-
-        // Nếu "Ghi nhớ" được chọn, lưu thông tin đăng nhập
         if (rememberMe) {
           await AsyncStorage.setItem("rememberedEmail", formData.email);
         }
+        await connect();
       }
 
       Alert.alert("Thành công", "Đăng nhập thành công!", [
