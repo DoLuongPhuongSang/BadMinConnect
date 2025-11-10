@@ -32,6 +32,8 @@ const protect = async (req, res, next) => {
       });
     }
     req.user = user;
+    req.user.userId = user._id;
+    req.user.id = user._id.toString();
     next();
   } catch (error) {
     console.error("Auth middleware error:", error);

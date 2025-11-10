@@ -1,9 +1,15 @@
 require("dotenv").config();
 const express = require("express");
+const http = require("http");
 const cors = require("cors");
 const connectDB = require("./src/config/database");
 const authRoutes = require("./src/routes/authRoutes");
+const chatRoutes = require("./src/routes/chatRoutes");
+const { initializeSocket } = require("./src/config/socket");
+
 const app = express();
+const server = http.createServer(app);
+
 connectDB();
 
 // Middleware
@@ -28,6 +34,7 @@ if (process.env.NODE_ENV === "development") {
 
 // Routes
 app.use("/api/auth", authRoutes);
+app.use("/api/chat", chatRoutes);
 
 // Health check endpoint
 app.get("/api/health", (req, res) => {
@@ -58,9 +65,11 @@ app.use((err, req, res, next) => {
 });
 
 // Start server
+const io = initializeSocket(server);
+app.set("io", io);
 const PORT = process.env.PORT || 3000;
-
-app.listen(PORT, "0.0.0.0", () => {
+server.listen(PORT, "0.0.0.0", () => {
   console.log("Server is running!");
   console.log(`Local: http://localhost:${PORT}`);
+  console.log("Socket.io initialized");
 });
