@@ -1,11 +1,15 @@
 import React from 'react';
-import { View, TextInput, StyleSheet, TextInputProps } from 'react-native';
+import { View, TextInput, StyleSheet, TextInputProps, TouchableOpacity, TextStyle } from 'react-native';
 import { Typography } from './Typography';
-import { COLORS } from '../../constants/theme';
+import { AppColors } from '../../constants/theme';
 
 interface InputProps extends TextInputProps {
-  label?: string;              // không bắt buộc
-  secureTextEntry?: boolean;   
+  label?: string | React.ReactNode;
+  secureTextEntry?: boolean;
+  leftIcon?: React.ReactNode;   // icon bên trái
+  rightIcon?: React.ReactNode;  // icon bên phải
+  onPressIn?: () => void;       // sự kiện nhấn vào input
+  labelStyle?: TextStyle;       
 }
 
 export const Input: React.FC<InputProps> = ({
@@ -15,20 +19,41 @@ export const Input: React.FC<InputProps> = ({
   value,
   editable = true,
   style,
+  leftIcon,
+  rightIcon,
+  onPressIn,
+  labelStyle, 
   ...props
 }) => {
   return (
     <View style={styles.container}>
-      {label && <Typography variant="label">{label}</Typography>}
-      <TextInput
-        placeholder={placeholder}
-        placeholderTextColor={COLORS.textMuted}
-        style={[styles.input, style]}
-        secureTextEntry={secureTextEntry}
-        value={value}
-        editable={editable}
-        {...props}
-      />
+      {label && (
+        <Typography variant="label" style={[styles.label, labelStyle]}>
+          {label}
+        </Typography>
+      )}
+
+      <View style={styles.inputWrapper}>
+        {leftIcon && <View style={styles.leftIcon}>{leftIcon}</View>}
+
+        <TextInput
+          placeholder={placeholder}
+          placeholderTextColor={AppColors.textMuted}
+          style={[
+            styles.input,
+            leftIcon ? { paddingLeft: 8 } : {},
+            rightIcon ? { paddingRight: 8 } : {},
+            style,
+          ]}
+          secureTextEntry={secureTextEntry}
+          value={value}
+          editable={editable}
+          onPressIn={onPressIn}
+          {...props}
+        />
+
+        {rightIcon && <View style={styles.rightIcon}>{rightIcon}</View>}
+      </View>
     </View>
   );
 };
@@ -37,15 +62,30 @@ const styles = StyleSheet.create({
   container: {
     marginVertical: 8,
   },
-  input: {
+  label: {
+    color: AppColors.text,
+  },
+  inputWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: 'white',
     borderRadius: 10,
-    padding: 12,
-    marginTop: 6,
+    borderWidth: 0.5,
+    borderColor: '#000',
+    marginTop: 2,
+    paddingHorizontal: 10,
+  },
+  leftIcon: {
+    marginRight: 6,
+  },
+  rightIcon: {
+    marginLeft: 6,
+  },
+  input: {
+    flex: 1,
+    paddingVertical: 10,
     fontFamily: 'Montserrat-Regular',
-    fontSize: 16,
-    color: COLORS.text,
-    borderWidth: 0.5,      // thêm viền
-    borderColor: '#000000', // màu đen
+    fontSize: 14,
+    color: AppColors.text,
   },
 });

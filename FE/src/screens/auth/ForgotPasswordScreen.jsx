@@ -1,5 +1,5 @@
-import { View, ImageBackground, Alert, StyleSheet } from "react-native";
 import React, { useState } from "react";
+import { View, ImageBackground, ScrollView, StyleSheet, Alert } from "react-native";
 import { Typography } from "../../components/ui/Typography";
 import { Button } from "../../components/ui/Button";
 import { Input } from "../../components/ui/Input";
@@ -7,6 +7,7 @@ import { useNavigation } from "@react-navigation/native";
 import { styles as authStyles } from "../../styles/authStyles";
 import { authService } from "../../services/authService";
 import useForm from "../../hooks/useForm";
+import Logo from "../../images/Logo_dk_dn_qmk.svg";
 
 export default function ForgotPasswordScreen() {
   const navigation = useNavigation();
@@ -14,7 +15,6 @@ export default function ForgotPasswordScreen() {
 
   const validateForgotPassword = (values) => {
     const newErrors = {};
-
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!values.email.trim()) {
       newErrors.email = "Email là bắt buộc";
@@ -24,7 +24,6 @@ export default function ForgotPasswordScreen() {
     return newErrors;
   };
 
-  // Use custom hook
   const { values, errors, inputRefs, handleChange, handleSubmit, setErrors } =
     useForm(
       {
@@ -33,23 +32,15 @@ export default function ForgotPasswordScreen() {
       validateForgotPassword
     );
 
-  // Submit callback
   const onSubmit = async (formData) => {
     setIsLoading(true);
-
     try {
-      const data = {
-        email: formData.email.trim().toLowerCase(),
-      };
+      const data = { email: formData.email.trim().toLowerCase() };
       await authService.requestOTP(data);
-      navigation.navigate("OTPVerificationScreen", {
-        email: data.email,
-      });
+      navigation.navigate("OTPVerificationScreen", { email: data.email });
     } catch (error) {
       console.error("Forgot password error:", error);
-
       let errorMessage = "Gửi yêu cầu thất bại. Vui lòng thử lại.";
-
       if (error.response?.status === 404) {
         errorMessage = "Email không tồn tại trong hệ thống";
       } else if (error.response?.data?.message) {
@@ -57,9 +48,7 @@ export default function ForgotPasswordScreen() {
       } else if (error.message) {
         errorMessage = error.message;
       }
-      setErrors({
-        email: errorMessage,
-      });
+      setErrors({ email: errorMessage });
     } finally {
       setIsLoading(false);
     }
@@ -67,21 +56,27 @@ export default function ForgotPasswordScreen() {
 
   return (
     <ImageBackground
-      source={require("../../assets/images/background1.png")}
-      style={styles.background}
+      source={require("../../images/background1.png")}
+      style={authStyles.background}
       resizeMode="cover"
     >
-      <View style={authStyles.container}>
-        <Typography variant="heading1" style={styles.heading}>
+      <ScrollView contentContainerStyle={authStyles.scrollContent}>
+        {/* Logo */}
+        <View style={authStyles.logoContainer}>
+          <Logo width={120} height={120} />
+        </View>
+
+        {/* Title */}
+        <Typography variant="heading1" style={authStyles.headingCenter}>
           QUÊN MẬT KHẨU
         </Typography>
 
-        <Typography variant="regularText" style={styles.descriptionText}>
-          Để tiếp tục quá trình thiết lập lại mật khẩu, vui lòng nhập email của
-          bạn
+        {/* Description */}
+        <Typography variant="regularText" style={authStyles.smallTextCenter}>
+          Để tiếp tục quá trình thiết lập lại mật khẩu, vui lòng nhập email của bạn
         </Typography>
 
-        {/* Email */}
+        {/* Email Input */}
         <Input
           ref={inputRefs.email}
           placeholder="Nhập email ..."
@@ -103,39 +98,25 @@ export default function ForgotPasswordScreen() {
           disabled={isLoading}
         />
 
-        <Typography variant="smallText" style={styles.footerText}>
+        {/* Login link */}
+        <Typography variant="smallText" style={authStyles.smallTextCenter}>
           Quay trở lại?
           <Typography
             variant="link"
             onPress={() => navigation.navigate("LoginScreen")}
+            style={authStyles.registerLink}
           >
-            {" "}
-            Đăng nhập
+            {" "}Đăng nhập
           </Typography>
         </Typography>
-      </View>
+      </ScrollView>
     </ImageBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  background: {
-    flex: 1,
-  },
-  heading: {
-    textAlign: "center",
-    marginBottom: 45,
-  },
-  descriptionText: {
-    textAlign: "center",
-    marginBottom: 16,
-  },
   errorText: {
     color: "red",
     marginBottom: 8,
-  },
-  footerText: {
-    marginTop: 20,
-    textAlign: "center",
   },
 });

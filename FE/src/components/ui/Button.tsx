@@ -1,6 +1,6 @@
 import React from 'react';
 import { TouchableOpacity, Text, StyleSheet, ViewStyle } from 'react-native';
-import { COLORS } from '../../constants/theme';
+import {AppColors} from "../../constants/theme";
 
 interface ButtonProps {
   title: string;
@@ -41,23 +41,23 @@ export const Button: React.FC<ButtonProps> = ({
 
 const styles = StyleSheet.create({
   button: {
-    backgroundColor: COLORS.primary,
+    backgroundColor: AppColors.primary,
     borderRadius: 30,
     paddingVertical: 14,
     alignItems: "center",
-    marginTop: 16,
+    marginTop: 10,
   },
   outlineButton: {
     backgroundColor: "transparent",
     borderWidth: 2,
-    borderColor: COLORS.primary,
+    borderColor: AppColors.primary,
   },
   text: {
     fontFamily: "Montserrat-Bold",
-    fontSize: 16,
+    fontSize: 14,
     color: "white",
   },
   outlineText: {
-    color: COLORS.primary,
+    color: AppColors.primary,
   },
 });

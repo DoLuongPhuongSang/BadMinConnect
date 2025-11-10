@@ -1,5 +1,5 @@
-import { View, ImageBackground, Alert, StyleSheet } from "react-native";
 import React, { useState, useEffect } from "react";
+import { View, ImageBackground, ScrollView, StyleSheet, Alert } from "react-native";
 import { Typography } from "../../components/ui/Typography";
 import { Button } from "../../components/ui/Button";
 import { Input } from "../../components/ui/Input";
@@ -7,6 +7,7 @@ import { useNavigation, useRoute } from "@react-navigation/native";
 import { styles as authStyles } from "../../styles/authStyles";
 import { authService } from "../../services/authService";
 import useForm from "../../hooks/useForm";
+import Logo from "../../images/Logo_dk_dn_qmk.svg";
 
 export default function OTPVerificationScreen() {
   const navigation = useNavigation();
@@ -14,10 +15,9 @@ export default function OTPVerificationScreen() {
   const { email } = route.params;
 
   const [isLoading, setIsLoading] = useState(false);
-  const [countdown, setCountdown] = useState(300); //300 giây
+  const [countdown, setCountdown] = useState(300);
   const [canResend, setCanResend] = useState(false);
 
-  // Countdown timer
   useEffect(() => {
     if (countdown > 0) {
       const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
@@ -27,58 +27,42 @@ export default function OTPVerificationScreen() {
     }
   }, [countdown]);
 
-  // Format thời gian còn lại
   const formatTime = (seconds) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
     return `${mins}:${secs.toString().padStart(2, "0")}`;
   };
 
-  // Validation
   const validateOTP = (values) => {
     const newErrors = {};
-
     if (!values.otp.trim()) {
       newErrors.otp = "Vui lòng nhập mã OTP";
     } else if (!/^\d{6}$/.test(values.otp)) {
       newErrors.otp = "Mã OTP phải là 6 chữ số";
     }
-
     return newErrors;
   };
 
   const { values, errors, inputRefs, handleChange, handleSubmit, setErrors } =
-    useForm(
-      {
-        otp: "",
-      },
-      validateOTP
-    );
+    useForm({ otp: "" }, validateOTP);
 
-  // Verify OTP
   const onSubmit = async (formData) => {
     setIsLoading(true);
-
     try {
-      const response = await authService.verifyOTP({
-        email: email,
-        otp: formData.otp,
-      });
+      const response = await authService.verifyOTP({ email, otp: formData.otp });
       Alert.alert("Thành công", "Xác thực OTP thành công!", [
         {
           text: "OK",
           onPress: () =>
             navigation.navigate("ResetPasswordScreen", {
-              email: email,
+              email,
               resetToken: response.resetToken,
             }),
         },
       ]);
     } catch (error) {
       console.error("Verify OTP error:", error);
-
       let errorMessage = "Xác thực OTP thất bại. Vui lòng thử lại.";
-
       if (error.response?.status === 400) {
         errorMessage = "Mã OTP không đúng hoặc đã hết hạn";
       } else if (error.response?.data?.message) {
@@ -86,19 +70,15 @@ export default function OTPVerificationScreen() {
       } else if (error.message) {
         errorMessage = error.message;
       }
-
-      setErrors({
-        otp: errorMessage,
-      });
+      setErrors({ otp: errorMessage });
     } finally {
       setIsLoading(false);
     }
   };
 
-  // Gửi lại OTP
   const handleResendOTP = async () => {
     try {
-      await authService.requestOTP({ email: email });
+      await authService.requestOTP({ email });
       Alert.alert("Thành công", "Mã OTP mới đã được gửi đến email của bạn");
       setCountdown(300);
       setCanResend(false);
@@ -110,19 +90,25 @@ export default function OTPVerificationScreen() {
 
   return (
     <ImageBackground
-      source={require("../../assets/images/background1.png")}
-      style={styles.background}
+      source={require("../../images/background1.png")}
+      style={authStyles.background}
       resizeMode="cover"
     >
-      <View style={authStyles.container}>
-        <Typography variant="heading1" style={styles.heading}>
+      <ScrollView contentContainerStyle={authStyles.scrollContent}>
+        {/* Logo */}
+        <View style={authStyles.logoContainer}>
+          <Logo width={120} height={120} />
+        </View>
+
+        {/* Title */}
+        <Typography variant="heading1" style={authStyles.headingCenter}>
           XÁC THỰC OTP
         </Typography>
 
-        <Typography variant="regularText" style={styles.descriptionText}>
+        {/* Description */}
+        <Typography variant="regularText" style={authStyles.smallTextCenter}>
           Chúng tôi đã gửi mã OTP gồm 6 chữ số đến email:
         </Typography>
-
         <Typography variant="mediumText" style={styles.emailText}>
           {email}
         </Typography>
@@ -172,33 +158,22 @@ export default function OTPVerificationScreen() {
         )}
 
         {/* Back to Login */}
-        <Typography variant="smallText" style={styles.footerText}>
+        <Typography variant="smallText" style={authStyles.smallTextCenter}>
           Quay trở lại?
           <Typography
             variant="link"
             onPress={() => navigation.navigate("LoginScreen")}
+            style={authStyles.registerLink}
           >
-            {" "}
-            Đăng nhập
+            {" "}Đăng nhập
           </Typography>
         </Typography>
-      </View>
+      </ScrollView>
     </ImageBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  background: {
-    flex: 1,
-  },
-  heading: {
-    textAlign: "center",
-    marginBottom: 20,
-  },
-  descriptionText: {
-    textAlign: "center",
-    marginBottom: 8,
-  },
   emailText: {
     textAlign: "center",
     marginBottom: 24,
@@ -223,9 +198,5 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginTop: 16,
     color: "#999",
-  },
-  footerText: {
-    marginTop: 24,
-    textAlign: "center",
   },
 });

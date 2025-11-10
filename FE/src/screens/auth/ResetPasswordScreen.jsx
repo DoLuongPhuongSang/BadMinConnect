@@ -1,5 +1,5 @@
-import { View, ImageBackground, Alert, StyleSheet } from "react-native";
 import React, { useState } from "react";
+import { View, ImageBackground, ScrollView, StyleSheet, Alert } from "react-native";
 import { Typography } from "../../components/ui/Typography";
 import { Button } from "../../components/ui/Button";
 import { Input } from "../../components/ui/Input";
@@ -7,6 +7,7 @@ import { useNavigation, useRoute } from "@react-navigation/native";
 import { styles as authStyles } from "../../styles/authStyles";
 import { authService } from "../../services/authService";
 import useForm from "../../hooks/useForm";
+import Logo from "../../images/Logo_dk_dn_qmk.svg";
 
 export default function ResetPasswordScreen() {
   const navigation = useNavigation();
@@ -15,11 +16,9 @@ export default function ResetPasswordScreen() {
 
   const [isLoading, setIsLoading] = useState(false);
 
-  // Validation
   const validateResetPassword = (values) => {
     const newErrors = {};
 
-    // New password validation
     if (!values.newPassword) {
       newErrors.newPassword = "Mật khẩu mới là bắt buộc";
     } else if (values.newPassword.length < 6) {
@@ -36,7 +35,6 @@ export default function ResetPasswordScreen() {
       }
     }
 
-    // Confirm password validation
     if (!values.confirmPassword) {
       newErrors.confirmPassword = "Vui lòng xác nhận mật khẩu";
     } else if (values.newPassword !== values.confirmPassword) {
@@ -47,40 +45,25 @@ export default function ResetPasswordScreen() {
   };
 
   const { values, errors, inputRefs, handleChange, handleSubmit, setErrors } =
-    useForm(
-      {
-        newPassword: "",
-        confirmPassword: "",
-      },
-      validateResetPassword
-    );
+    useForm({ newPassword: "", confirmPassword: "" }, validateResetPassword);
 
-  // Submit callback
   const onSubmit = async (formData) => {
     setIsLoading(true);
-
     try {
       await authService.resetPassword({
-        email: email,
-        resetToken: resetToken,
+        email,
+        resetToken,
         newPassword: formData.newPassword,
       });
 
       Alert.alert(
         "Thành công",
         "Mật khẩu đã được đặt lại thành công! Vui lòng đăng nhập lại.",
-        [
-          {
-            text: "OK",
-            onPress: () => navigation.navigate("LoginScreen"),
-          },
-        ]
+        [{ text: "OK", onPress: () => navigation.navigate("LoginScreen") }]
       );
     } catch (error) {
       console.error("Reset password error:", error);
-
       let errorMessage = "Đặt lại mật khẩu thất bại. Vui lòng thử lại.";
-
       if (error.response?.status === 400) {
         errorMessage = "Token không hợp lệ hoặc đã hết hạn";
       } else if (error.response?.data?.message) {
@@ -88,10 +71,7 @@ export default function ResetPasswordScreen() {
       } else if (error.message) {
         errorMessage = error.message;
       }
-
-      setErrors({
-        newPassword: errorMessage,
-      });
+      setErrors({ newPassword: errorMessage });
     } finally {
       setIsLoading(false);
     }
@@ -99,16 +79,22 @@ export default function ResetPasswordScreen() {
 
   return (
     <ImageBackground
-      source={require("../../assets/images/background1.png")}
-      style={styles.background}
+      source={require("../../images/background1.png")}
+      style={authStyles.background}
       resizeMode="cover"
     >
-      <View style={authStyles.container}>
-        <Typography variant="heading1" style={styles.heading}>
+      <ScrollView contentContainerStyle={authStyles.scrollContent}>
+        {/* Logo */}
+        <View style={authStyles.logoContainer}>
+          <Logo width={120} height={120} />
+        </View>
+
+        {/* Heading */}
+        <Typography variant="heading1" style={authStyles.headingCenter}>
           ĐẶT LẠI MẬT KHẨU
         </Typography>
 
-        <Typography variant="regularText" style={styles.descriptionText}>
+        <Typography variant="regularText" style={authStyles.smallTextCenter}>
           Vui lòng nhập mật khẩu mới cho tài khoản của bạn
         </Typography>
 
@@ -173,33 +159,23 @@ export default function ResetPasswordScreen() {
           disabled={isLoading}
         />
 
-        <Typography variant="smallText" style={styles.footerText}>
+        {/* Back to Login */}
+        <Typography variant="smallText" style={authStyles.smallTextCenter}>
           Quay trở lại?
           <Typography
             variant="link"
             onPress={() => navigation.navigate("LoginScreen")}
+            style={authStyles.registerLink}
           >
-            {" "}
-            Đăng nhập
+            {" "}Đăng nhập
           </Typography>
         </Typography>
-      </View>
+      </ScrollView>
     </ImageBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  background: {
-    flex: 1,
-  },
-  heading: {
-    textAlign: "center",
-    marginBottom: 20,
-  },
-  descriptionText: {
-    textAlign: "center",
-    marginBottom: 8,
-  },
   emailText: {
     textAlign: "center",
     marginBottom: 24,
@@ -224,9 +200,5 @@ const styles = StyleSheet.create({
   requirementText: {
     color: "#666",
     marginBottom: 4,
-  },
-  footerText: {
-    marginTop: 20,
-    textAlign: "center",
   },
 });

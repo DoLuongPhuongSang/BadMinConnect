@@ -3,8 +3,19 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { useSelector } from "react-redux";
 import BottomNavigator from "./BottomNavigator";
 import AuthStackNavigator from "./AuthStackNavigator";
+
+// Các màn hình chính
+import HomeScreen from "../screens/HomeScreen";
+import ChatScreen from "../screens/ChatScreen";
 import PaymentScreen from "../screens/PaymentScreen";
-import { AppColors, AppSizes, AppFonts } from "../constants/theme.js";
+import ProfileScreen from "../screens/ProfileScreen";
+import SearchScreen from "../screens/SearchScreen";
+import PostSlotScreen from "../screens/PostSlotScreen";
+import PlayerList from "../screens/PlayerList";
+import ChatDetail from "../components/ChatDetail";
+
+import { AppColors, AppSizes } from "../constants/theme";
+
 const Stack = createNativeStackNavigator();
 
 export const AppStackNavigator = () => {
@@ -15,16 +26,26 @@ export const AppStackNavigator = () => {
       <Stack.Navigator
         screenOptions={{
           headerShown: false,
-          cardStyle: {
-            backgroundColor: "transparent",
-          },
+          contentStyle: { backgroundColor: "transparent" },
         }}
       >
         {token ? (
           <>
+            {/* Trang chính sau khi đăng nhập */}
             <Stack.Screen name="BottomNavigator" component={BottomNavigator} />
+
+            {/* Các màn hình riêng lẻ */}
+            <Stack.Screen name="HomeScreen" component={HomeScreen} />
+            <Stack.Screen name="ChatScreen" component={ChatScreen} />
+            <Stack.Screen name="PlayerList" component={PlayerList} />
+            <Stack.Screen name="ProfileScreen" component={ProfileScreen} />
+            <Stack.Screen name="SearchScreen" component={SearchScreen} />
+            <Stack.Screen name="PostSlotScreen" component={PostSlotScreen} />
+            <Stack.Screen name="ChatDetail" component={ChatDetail} />
+
+            {/* Màn hình có header riêng */}
             <Stack.Screen
-              name="Payment"
+              name="PaymentScreen"
               component={PaymentScreen}
               options={{
                 title: "Thanh toán",
@@ -39,10 +60,8 @@ export const AppStackNavigator = () => {
             />
           </>
         ) : (
-          <Stack.Screen
-            name="AuthStackNavigator"
-            component={AuthStackNavigator}
-          />
+          // Chưa đăng nhập → vào stack đăng nhập
+          <Stack.Screen name="AuthStackNavigator" component={AuthStackNavigator} />
         )}
       </Stack.Navigator>
     </NavigationContainer>
