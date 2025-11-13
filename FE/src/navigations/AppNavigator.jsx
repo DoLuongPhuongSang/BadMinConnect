@@ -11,7 +11,7 @@ import PaymentScreen from "../screens/PaymentScreen";
 import ProfileScreen from "../screens/ProfileScreen";
 import SearchScreen from "../screens/SearchScreen";
 import PostSlotScreen from "../screens/PostSlotScreen";
-import PlayerList from "../screens/PlayerList";
+import PlayerListScreen from "../screens/PlayerListScreen";
 import ChatDetail from "../components/ChatDetail";
 
 import { AppColors, AppSizes } from "../constants/theme";
@@ -37,7 +37,10 @@ export const AppStackNavigator = () => {
             {/* Các màn hình riêng lẻ */}
             <Stack.Screen name="HomeScreen" component={HomeScreen} />
             <Stack.Screen name="ChatScreen" component={ChatScreen} />
-            <Stack.Screen name="PlayerList" component={PlayerList} />
+            <Stack.Screen
+              name="PlayerListScreen"
+              component={PlayerListScreen}
+            />
             <Stack.Screen name="ProfileScreen" component={ProfileScreen} />
             <Stack.Screen name="SearchScreen" component={SearchScreen} />
             <Stack.Screen name="PostSlotScreen" component={PostSlotScreen} />
@@ -61,7 +64,10 @@ export const AppStackNavigator = () => {
           </>
         ) : (
           // Chưa đăng nhập → vào stack đăng nhập
-          <Stack.Screen name="AuthStackNavigator" component={AuthStackNavigator} />
+          <Stack.Screen
+            name="AuthStackNavigator"
+            component={AuthStackNavigator}
+          />
         )}
       </Stack.Navigator>
     </NavigationContainer>

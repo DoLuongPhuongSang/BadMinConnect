@@ -5,6 +5,8 @@ const cors = require("cors");
 const connectDB = require("./src/config/database");
 const authRoutes = require("./src/routes/authRoutes");
 const chatRoutes = require("./src/routes/chatRoutes");
+const userRoutes = require("./src/routes/userRoutes");
+
 const { initializeSocket } = require("./src/config/socket");
 
 const app = express();
@@ -35,6 +37,7 @@ if (process.env.NODE_ENV === "development") {
 // Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/chat", chatRoutes);
+app.use("/api/users", userRoutes);
 
 // Health check endpoint
 app.get("/api/health", (req, res) => {

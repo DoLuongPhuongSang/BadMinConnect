@@ -32,6 +32,50 @@ const userSchema = new mongoose.Schema(
       required: true,
       enum: ["Nam", "Nữ", "Khác"],
     },
+    avatar: {
+      type: String,
+
+      default: null,
+    },
+
+    area: {
+      type: String,
+
+      default: "Không xác định",
+    },
+
+    level: {
+      type: String,
+
+      enum: [
+        "Mới bắt đầu",
+        "Trung bình",
+        "Khá",
+        "Giỏi",
+        "Chuyên nghiệp",
+        "Chưa xếp loại",
+      ],
+
+      default: "Chưa xếp loại",
+    },
+
+    rating: {
+      type: Number,
+
+      min: 0,
+
+      max: 5,
+
+      default: null,
+    },
+
+    bio: {
+      type: String,
+
+      default: "",
+
+      maxlength: 500,
+    },
   },
   {
     timestamps: true,
