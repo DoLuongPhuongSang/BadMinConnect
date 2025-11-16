@@ -10,6 +10,7 @@ import { styles as authStyles } from "../styles/authStyles";
 import { useNavigation } from "@react-navigation/native";
 import MapView, { Marker } from 'react-native-maps';
 import * as ImagePicker from 'expo-image-picker';
+import { AppColors } from "../constants/theme";
 
 export default function PostSlotScreen() {
   const [title, setTitle] = useState("");
@@ -76,6 +77,7 @@ export default function PostSlotScreen() {
         contentContainerStyle={{ paddingBottom: 150 }}
         keyboardShouldPersistTaps="handled"
       >
+        <View style={styles.card}>
         {/* Tên Slot */}
         <Input
           label={
@@ -423,6 +425,8 @@ export default function PostSlotScreen() {
           </View>
         </TouchableOpacity>
 
+        </View>
+
         {/* Mẹo */}
         <View style={styles.tipBox}>
           <Typography variant="regularText" style={styles.tipText}>
@@ -610,6 +614,61 @@ export const styles = StyleSheet.create({
     padding: 10,
     backgroundColor: "#fff",
     borderTopWidth: 1,
-    borderTopColor: "#eee",
+    borderTopColor: "rgba(0,0,0,0.08)",
+  },
+  card: {
+    backgroundColor: AppColors.white,
+    borderRadius: 14,
+    padding: 16,
+    marginHorizontal: 0,
+    marginBottom: 16,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.06,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  // soften borders to match design
+  timeBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    borderWidth: 1,
+    borderColor: "rgba(0,0,0,0.08)",
+    borderRadius: 10,
+    padding: 10,
+    backgroundColor: "#fff",
+    marginTop: 2,
+  },
+  inputWrapper: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "rgba(0,0,0,0.08)",
+    borderRadius: 10,
+    backgroundColor: "white",
+    paddingHorizontal: 10,
+    marginTop: 10,
+    height: 44,
+  },
+  mapBtn: {
+    flexDirection: "row",
+    justifyContent: "center",
+    padding: 10,
+    borderWidth: 1,
+    borderColor: "rgba(0,0,0,0.08)",
+    borderRadius: 10,
+    marginBottom: 12,
+    backgroundColor: "#fff",
+  },
+  uploadBox: {
+    height: 150,
+    borderWidth: 1,
+    borderColor: "rgba(0,0,0,0.08)",
+    borderRadius: 12,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "white",
+    marginBottom: 12,
   },
 });

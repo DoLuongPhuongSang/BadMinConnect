@@ -11,6 +11,7 @@ const HomeScreen = () => {
     { label: "Profile Screen", route: "ProfileScreen" },
     { label: "Search Screen", route: "SearchScreen" },
     { label: "PostSlotScreen", route: "PostSlotScreen" },
+    { label: "Slot Detail", route: "SlotDetail" },
     { label: "PlayerList", route: "PlayerList" },
   ];
 
