@@ -2,31 +2,43 @@ require("dotenv").config();
 const express = require("express");
 const http = require("http");
 const cors = require("cors");
+const { Server } = require("socket.io");
 const connectDB = require("./src/config/database");
+const NotificationController = require("./src/controllers/notification.controller");
 const authRoutes = require("./src/routes/authRoutes");
 const chatRoutes = require("./src/routes/chatRoutes");
 const userRoutes = require("./src/routes/userRoutes");
+const jwt = require("jsonwebtoken");
 
-const { initializeSocket } = require("./src/config/socket");
+// Hàm giải mã token để lấy userId
+function getUserIdFromToken(token) {
+  if (!token) return null;
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET); // phải có JWT_SECRET trong .env
+    return decoded.id; // assuming payload có field `id`
+  } catch (err) {
+    console.error("Invalid token:", err.message);
+    return null;
+  }
+}
 
 const app = express();
 const server = http.createServer(app);
+const io = new Server(server, { cors: { origin: "*" } });
 
+// Kết nối cơ sở dữ liệu
 connectDB();
 
 // Middleware
-app.use(
-  cors({
-    origin: "*",
-    methods: ["GET", "POST", "PUT", "DELETE"],
-    allowedHeaders: ["Content-Type", "Authorization"],
-  })
-);
-
+app.use(cors({
+  origin: "*",
+  methods: ["GET", "POST", "PUT", "DELETE"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+}));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Log requests
+// Log requests in development mode
 if (process.env.NODE_ENV === "development") {
   app.use((req, res, next) => {
     console.log(`📨 ${req.method} ${req.path}`);
@@ -34,10 +46,28 @@ if (process.env.NODE_ENV === "development") {
   });
 }
 
+// Gắn io vào request
+app.use((req, res, next) => {
+  req.io = io;
+  next();
+});
+
+// Socket connection
+io.on("connection", (socket) => {
+  const token = socket.handshake.auth.token;
+  const userId = getUserIdFromToken(token); // decode JWT
+  if (userId) socket.join(userId);
+
+  socket.on("disconnect", () => console.log("Disconnected"));
+});
+
 // Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/chat", chatRoutes);
 app.use("/api/users", userRoutes);
+
+// Notification route
+app.post("/notify", NotificationController.sendNotification);
 
 // Health check endpoint
 app.get("/api/health", (req, res) => {
@@ -59,7 +89,6 @@ app.use((req, res) => {
 // Error handler
 app.use((err, req, res, next) => {
   console.error("Error:", err);
-
   res.status(err.status || 500).json({
     success: false,
     message: err.message || "Internal server error",
@@ -68,11 +97,9 @@ app.use((err, req, res, next) => {
 });
 
 // Start server
-const io = initializeSocket(server);
-app.set("io", io);
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, "0.0.0.0", () => {
-  console.log("Server is running!");
+  console.log(`Server is running on port ${PORT}`);
   console.log(`Local: http://localhost:${PORT}`);
   console.log("Socket.io initialized");
 });
