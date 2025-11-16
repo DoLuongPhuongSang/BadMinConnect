@@ -1,15 +1,13 @@
-const { verifyToken } = require("../utils/jwt");
+const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const { verifyToken } = require("../utils/jwt");
 
 // Middleware kiểm tra token
 const protect = async (req, res, next) => {
   try {
     let token;
 
-    if (
-      req.headers.authorization &&
-      req.headers.authorization.startsWith("Bearer")
-    ) {
+    if (req.headers.authorization && req.headers.authorization.startsWith("Bearer")) {
       token = req.headers.authorization.split(" ")[1];
     }
 
@@ -31,6 +29,7 @@ const protect = async (req, res, next) => {
         message: "Token không hợp lệ",
       });
     }
+
     req.user = user;
     req.user.userId = user._id;
     req.user.id = user._id.toString();
