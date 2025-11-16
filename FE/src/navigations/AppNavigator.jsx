@@ -13,6 +13,7 @@ import SearchScreen from "../screens/SearchScreen";
 import PostSlotScreen from "../screens/PostSlotScreen";
 import PlayerListScreen from "../screens/PlayerListScreen";
 import ChatDetail from "../components/ChatDetail";
+import NotificationsScreen from "../screens/NotificationsScreen"; 
 import SlotDetailScreen from "../screens/SlotDetailScreen";
 
 import { AppColors, AppSizes } from "../constants/theme";
@@ -46,6 +47,7 @@ export const AppStackNavigator = () => {
             <Stack.Screen name="SearchScreen" component={SearchScreen} />
             <Stack.Screen name="PostSlotScreen" component={PostSlotScreen} />
             <Stack.Screen name="ChatDetail" component={ChatDetail} />
+            <Stack.Screen name="NotificationsScreen" component={NotificationsScreen} />
             <Stack.Screen name="SlotDetail" component={SlotDetailScreen} />
 
             {/* Màn hình có header riêng */}

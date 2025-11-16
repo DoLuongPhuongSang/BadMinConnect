@@ -1,9 +1,26 @@
 const User = require("../models/User");
 
+exports.saveFcmToken = async (req, res) => {
+  try {
+    const userId = req.user.id;  
+    const { fcmToken } = req.body;
+
+    if (!fcmToken) {
+      return res.status(400).json({ message: "Missing fcmToken" });
+    }
+
+    await User.findByIdAndUpdate(userId, { fcmToken }, { new: true });
+
+    return res.json({ message: "FCM token saved" });
+  } catch (err) {
+    console.error("Save FCM error:", err);
+    return res.status(500).json({ message: "Server error" });
+  }
+};
+
 exports.getPlayers = async (req, res) => {
   try {
     const { search, level, area, page = 1, limit = 20 } = req.query;
-
     const currentUserId = req.user.userId;
 
     const query = { _id: { $ne: currentUserId } };
@@ -11,7 +28,6 @@ exports.getPlayers = async (req, res) => {
     if (search) {
       query.$or = [
         { username: { $regex: search, $options: "i" } },
-
         { email: { $regex: search, $options: "i" } },
       ];
     }
@@ -28,39 +44,27 @@ exports.getPlayers = async (req, res) => {
 
     const [players, total] = await Promise.all([
       User.find(query)
-
         .select("username email phone avatar area level rating bio createdAt")
-
         .sort({ rating: -1, createdAt: -1 })
-
         .skip(skip)
-
         .limit(parseInt(limit)),
-
       User.countDocuments(query),
     ]);
 
     res.json({
       success: true,
-
       players,
-
       pagination: {
         page: parseInt(page),
-
         limit: parseInt(limit),
-
         total,
-
         totalPages: Math.ceil(total / parseInt(limit)),
       },
     });
   } catch (error) {
     console.error("Get players error:", error);
-
     res.status(500).json({
       success: false,
-
       message: "Failed to fetch players",
     });
   }
@@ -77,22 +81,18 @@ exports.getPlayerById = async (req, res) => {
     if (!player) {
       return res.status(404).json({
         success: false,
-
         message: "Player not found",
       });
     }
 
     res.json({
       success: true,
-
       player,
     });
   } catch (error) {
     console.error("Get player by id error:", error);
-
     res.status(500).json({
       success: false,
-
       message: "Failed to fetch player",
     });
   }
@@ -101,42 +101,31 @@ exports.getPlayerById = async (req, res) => {
 exports.updateProfile = async (req, res) => {
   try {
     const userId = req.user.userId;
-
     const { username, phone, area, level, bio, avatar } = req.body;
 
-    const updateData = {};
-
-    if (username) updateData.username = username;
-
-    if (phone) updateData.phone = phone;
-
-    if (area) updateData.area = area;
-
-    if (level) updateData.level = level;
-
-    if (bio !== undefined) updateData.bio = bio;
-
-    if (avatar !== undefined) updateData.avatar = avatar;
+    const updateData = {
+      ...(username && { username }),
+      ...(phone && { phone }),
+      ...(area && { area }),
+      ...(level && { level }),
+      ...(bio !== undefined && { bio }),
+      ...(avatar !== undefined && { avatar }),
+    };
 
     const user = await User.findByIdAndUpdate(
       userId,
-
       updateData,
-
       { new: true, runValidators: true }
     ).select("-password");
 
     res.json({
       success: true,
-
       user,
     });
   } catch (error) {
     console.error("Update profile error:", error);
-
     res.status(500).json({
       success: false,
-
       message: "Failed to update profile",
     });
   }
