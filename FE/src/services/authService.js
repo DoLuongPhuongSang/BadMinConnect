@@ -1,5 +1,6 @@
 import api, { setAuthToken, clearAuthToken } from "./api";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import socketService from "./socketService";
 
 // ================================
 // AUTH SERVICE
@@ -14,6 +15,14 @@ export const authService = {
   register: async (data) => {
     try {
       const response = await api.post("/auth/register", data);
+
+      if (response.data.token) {
+        await setAuthToken(response.data.token);
+      }
+      if (response.data.user) {
+        await AsyncStorage.setItem("user", JSON.stringify(response.data.user));
+        await AsyncStorage.setItem("userId", response.data.user.id);
+      }
       return response.data;
     } catch (error) {
       console.error(
@@ -38,9 +47,9 @@ export const authService = {
         await setAuthToken(response.data.token);
       }
 
-      // Lưu user info nếu có
       if (response.data.user) {
         await AsyncStorage.setItem("user", JSON.stringify(response.data.user));
+        await AsyncStorage.setItem("userId", response.data.user.id);
       }
 
       return response.data;
@@ -110,19 +119,13 @@ export const authService = {
    */
   logout: async () => {
     try {
-      // Gọi API logout nếu backend có
       await api.post("/auth/logout");
-
-      // Xóa token và user info
+      socketService.disconnect();
       await clearAuthToken();
-
       return { success: true };
     } catch (error) {
       console.error("❌ Logout error:", error.response?.data || error.message);
-
-      // Vẫn xóa local data dù API fail
-      await clearAuthToken();
-
+      socketService.disconnect();
       throw error;
     }
   },

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import {
   View,
   Text,
@@ -7,10 +7,13 @@ import {
   TouchableOpacity,
   StyleSheet,
   Image,
+  ActivityIndicator,
+  RefreshControl,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { AppColors, AppSizes, AppFonts } from "../constants/theme.js";
-import { conversations } from "../data/conversations";
+import { useConversations } from "../hooks/useChat";
+import NewChatModal from "./NewChatModal";
 
 const TABS = [
   { id: "all", label: "Tất cả" },
@@ -22,54 +25,108 @@ const TABS = [
 export default function ChatList({ onSelectChat }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState("all");
+  const [showNewChatModal, setShowNewChatModal] = useState(false);
+  const { conversations, loading, error, refetch } = useConversations();
 
-  const filteredChats = conversations.filter((chat) => {
-    const matchesSearch =
-      chat.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      chat.lastMessage.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesTab = activeTab === "all" || chat.type === activeTab;
-    return matchesSearch && matchesTab;
-  });
+  const getConversationName = (conv) => {
+    if (conv.type !== "personal") return conv.name;
+    const otherUser = conv.participants.find((p) => p._id !== conv.userId);
+    return otherUser?.username || "Unknown";
+  };
 
-  const renderChatItem = ({ item }) => (
-    <TouchableOpacity
-      style={styles.chatItem}
-      onPress={() => onSelectChat(item)}
-      activeOpacity={0.7}
-    >
-      <Image source={item.avatar} style={styles.chatAvatar} />
+  const getLastMessageText = (conv) => {
+    if (!conv.lastMessage) return "No messages yet";
+    const msg = conv.lastMessage;
+    if (msg.type === "court_share") return "Shared a court";
+    return msg.content;
+  };
 
-      <View style={styles.chatContent}>
-        <View style={styles.chatHeader}>
-          <Text style={styles.chatName} numberOfLines={1}>
-            {item.name}
+  const getTimestamp = (date) => {
+    if (!date) return "";
+    const now = new Date();
+    const msgDate = new Date(date);
+    const diffMs = now - msgDate;
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMins / 60);
+    const diffDays = Math.floor(diffHours / 24);
+
+    if (diffMins < 60) return `${diffMins}m`;
+    if (diffHours < 24) return `${diffHours}h`;
+    if (diffDays === 1) return "Hôm qua";
+    if (diffDays < 7) return `${diffDays} ngày`;
+
+    return `${Math.floor(diffDays / 7)} tuần`;
+  };
+
+  const filteredChats = useMemo(() => {
+    return conversations.filter((chat) => {
+      const name = getConversationName(chat);
+      const lastMsg = getLastMessageText(chat);
+      const matchesSearch =
+        name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        lastMsg.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchesTab = activeTab === "all" || chat.type === activeTab;
+      return matchesSearch && matchesTab;
+    });
+  }, [conversations, searchQuery, activeTab]);
+
+  const renderChatItem = ({ item }) => {
+    const name = getConversationName(item);
+    const lastMessage = getLastMessageText(item);
+    const timestamp = getTimestamp(item.updatedAt);
+    return (
+      <TouchableOpacity
+        style={styles.chatItem}
+        onPress={() =>
+          onSelectChat({
+            id: item._id,
+            name,
+            avatar: item.avatar,
+            type: item.type,
+            participants: item.participants,
+          })
+        }
+        activeOpacity={0.7}
+      >
+        <Image
+          source={
+            item.avatar
+              ? { uri: item.avatar }
+              : require("../images/App_Logo.png")
+          }
+          style={styles.chatAvatar}
+        />
+
+        <View style={styles.chatContent}>
+          <View style={styles.chatHeader}>
+            <Text style={styles.chatName} numberOfLines={1}>
+              {name}
+            </Text>
+            {item.type !== "personal" && (
+              <View style={styles.chatTypeBadge}>
+                <Text style={styles.chatTypeText}>
+                  {item.type === "group" ? "Nhóm" : "Sân"}
+                </Text>
+              </View>
+            )}
+          </View>
+          <Text style={styles.chatMessage} numberOfLines={1}>
+            {lastMessage}
           </Text>
-          {item.type !== "personal" && (
-            <View style={styles.chatTypeBadge}>
-              <Text style={styles.chatTypeText}>
-                {item.type === "group" ? "Nhóm" : "Sân"}
+        </View>
+        <View style={styles.chatMeta}>
+          <Text style={styles.chatTime}>{timestamp}</Text>
+          {item.unreadCount > 0 && (
+            <View style={styles.unreadBadge}>
+              <Text style={styles.unreadText}>
+                {item.unreadCount > 99 ? "99+" : item.unreadCount}
               </Text>
             </View>
           )}
         </View>
-
-        <Text style={styles.chatMessage} numberOfLines={1}>
-          {item.lastMessage}
-        </Text>
-      </View>
-
-      <View style={styles.chatMeta}>
-        <Text style={styles.chatTime}>{item.timestamp}</Text>
-        {item.unreadCount > 0 && (
-          <View style={styles.unreadBadge}>
-            <Text style={styles.unreadText}>
-              {item.unreadCount > 99 ? "99+" : item.unreadCount}
-            </Text>
-          </View>
-        )}
-      </View>
-    </TouchableOpacity>
-  );
+      </TouchableOpacity>
+    );
+  };
 
   const renderEmptyState = () => (
     <View style={styles.emptyContainer}>
@@ -87,7 +144,16 @@ export default function ChatList({ onSelectChat }) {
     <View style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Tin nhắn</Text>
+        <View style={styles.headerTop}>
+          <Text style={styles.headerTitle}>Tin nhắn</Text>
+
+          <TouchableOpacity
+            style={styles.newChatButton}
+            onPress={() => setShowNewChatModal(true)}
+          >
+            <Ionicons name="add-circle" size={32} color={AppColors.white} />
+          </TouchableOpacity>
+        </View>
         <View style={styles.searchContainer}>
           <Ionicons
             name="search"
@@ -141,15 +207,39 @@ export default function ChatList({ onSelectChat }) {
       </View>
 
       {/* Chat List */}
-      <FlatList
-        data={filteredChats}
-        keyExtractor={(item) => item.id}
-        renderItem={renderChatItem}
-        ListEmptyComponent={renderEmptyState}
-        contentContainerStyle={
-          filteredChats.length === 0 && styles.emptyListContent
-        }
-        showsVerticalScrollIndicator={false}
+      {loading && conversations.length === 0 ? (
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color={AppColors.primary} />
+        </View>
+      ) : (
+        <FlatList
+          data={filteredChats}
+          keyExtractor={(item) => item._id}
+          renderItem={renderChatItem}
+          ListEmptyComponent={renderEmptyState}
+          contentContainerStyle={
+            filteredChats.length === 0 && styles.emptyListContent
+          }
+          showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={loading}
+              onRefresh={refetch}
+              colors={[AppColors.primary]}
+            />
+          }
+        />
+      )}
+      <NewChatModal
+        visible={showNewChatModal}
+        onClose={() => setShowNewChatModal(false)}
+        onChatCreated={(chat) => {
+          setShowNewChatModal(false);
+
+          refetch();
+
+          onSelectChat(chat);
+        }}
       />
     </View>
   );
@@ -168,11 +258,26 @@ const styles = StyleSheet.create({
     paddingBottom: AppSizes.lg,
     paddingHorizontal: AppSizes.lg,
   },
+  headerTop: {
+    flexDirection: "row",
+
+    alignItems: "center",
+
+    justifyContent: "space-between",
+
+    marginBottom: AppSizes.md,
+  },
+
   headerTitle: {
     color: AppColors.textWhite,
+
     fontSize: AppFonts.xxl,
+
     fontWeight: AppFonts.bold,
-    marginBottom: AppSizes.md,
+  },
+
+  newChatButton: {
+    padding: 4,
   },
   searchContainer: {
     flexDirection: "row",
@@ -318,5 +423,10 @@ const styles = StyleSheet.create({
     color: AppColors.textSecondary,
     fontSize: AppFonts.sm,
     marginTop: AppSizes.xs,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
   },
 });

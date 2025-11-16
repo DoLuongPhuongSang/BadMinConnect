@@ -9,6 +9,7 @@ import { Provider } from "react-redux";
 import { useFonts } from "expo-font";
 import { AppStackNavigator } from "./src/navigations/AppNavigator";
 import { rootStoreReduxToolkit } from "./store/store";
+import { SocketProvider } from "./src/contexts/SocketContext";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -39,7 +40,9 @@ export default function App() {
       >
         <View style={styles.contentContainer}>
           <Provider store={rootStoreReduxToolkit}>
-            <AppStackNavigator />
+            <SocketProvider>
+              <AppStackNavigator />
+            </SocketProvider>
           </Provider>
         </View>
       </ImageBackground>

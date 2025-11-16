@@ -1,0 +1,185 @@
+const Conversation = require("../models/Conversation");
+const Message = require("../models/Message");
+const User = require("../models/User");
+
+exports.getConversations = async (req, res) => {
+  try {
+    const userId = req.user.userId;
+    const conversations = await Conversation.find({
+      participants: userId,
+    })
+      .populate("participants", "username email")
+      .populate({
+        path: "lastMessage",
+        populate: {
+          path: "sender",
+          select: "username email",
+        },
+      })
+      .sort({ updatedAt: -1 });
+
+    const conversationsWithUnread = conversations.map((conv) => ({
+      _id: conv._id,
+      type: conv.type,
+      name: conv.name,
+      avatar: conv.avatar,
+      participants: conv.participants,
+      lastMessage: conv.lastMessage,
+      unreadCount: conv.unreadCount.get(userId.toString()) || 0,
+      courtId: conv.courtId,
+      createdAt: conv.createdAt,
+      updatedAt: conv.updatedAt,
+    }));
+
+    res.json({
+      success: true,
+      conversations: conversationsWithUnread,
+    });
+  } catch (error) {
+    console.error("Get conversations error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch conversations",
+    });
+  }
+};
+
+exports.getMessages = async (req, res) => {
+  try {
+    const { conversationId } = req.params;
+    const { limit = 50, before } = req.query;
+    const userId = req.user.userId;
+    const conversation = await Conversation.findById(conversationId);
+
+    if (!conversation) {
+      return res.status(404).json({
+        success: false,
+        message: "Conversation not found",
+      });
+    }
+
+    if (!conversation.participants.includes(userId)) {
+      return res.status(403).json({
+        success: false,
+        message: "Not authorized",
+      });
+    }
+
+    const query = { conversationId };
+
+    if (before) {
+      query.createdAt = { $lt: new Date(before) };
+    }
+
+    const messages = await Message.find(query)
+      .populate("sender", "username email")
+      .sort({ createdAt: -1 })
+      .limit(parseInt(limit));
+
+    res.json({
+      success: true,
+      messages: messages.reverse(),
+    });
+  } catch (error) {
+    console.error("Get messages error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch messages",
+    });
+  }
+};
+
+exports.createConversation = async (req, res) => {
+  try {
+    const { type, participantIds, name, avatar, courtId } = req.body;
+    const userId = req.user.userId;
+    if (!participantIds || participantIds.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Participants required",
+      });
+    }
+
+    const allParticipants = [...new Set([userId, ...participantIds])];
+
+    if (type === "personal" && allParticipants.length !== 2) {
+      return res.status(400).json({
+        success: false,
+        message: "Personal chat must have exactly 2 participants",
+      });
+    }
+
+    if (type === "personal") {
+      const existingConv = await Conversation.findOne({
+        type: "personal",
+        participants: { $all: allParticipants, $size: 2 },
+      });
+
+      if (existingConv) {
+        return res.json({
+          success: true,
+          conversation: existingConv,
+          existed: true,
+        });
+      }
+    }
+
+    const conversation = new Conversation({
+      type,
+      participants: allParticipants,
+      name,
+      avatar,
+      courtId,
+    });
+
+    await conversation.save();
+    await conversation.populate("participants", "username email");
+
+    res.status(201).json({
+      success: true,
+      conversation,
+      existed: false,
+    });
+  } catch (error) {
+    console.error("Create conversation error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to create conversation",
+    });
+  }
+};
+
+exports.searchUsers = async (req, res) => {
+  try {
+    const { query } = req.query;
+    const userId = req.user.userId;
+
+    if (!query || query.length < 2) {
+      return res.json({
+        success: true,
+        users: [],
+      });
+    }
+
+    const users = await User.find({
+      _id: { $ne: userId },
+      $or: [
+        { username: { $regex: query, $options: "i" } },
+        { email: { $regex: query, $options: "i" } },
+      ],
+    })
+      .select("username email")
+      .limit(20);
+
+    res.json({
+      success: true,
+      users,
+    });
+  } catch (error) {
+    console.error("Search users error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to search users",
+    });
+  }
+};

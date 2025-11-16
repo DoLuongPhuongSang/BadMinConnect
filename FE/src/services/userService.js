@@ -1,0 +1,37 @@
+import api from "./api";
+
+const userService = {
+  async getPlayers(params = {}) {
+    const { search, level, area, page = 1, limit = 20 } = params;
+
+    const queryParams = new URLSearchParams();
+
+    if (search) queryParams.append("search", search);
+
+    if (level) queryParams.append("level", level);
+
+    if (area) queryParams.append("area", area);
+
+    queryParams.append("page", page);
+
+    queryParams.append("limit", limit);
+
+    const response = await api.get(`/users/players?${queryParams.toString()}`);
+
+    return response.data;
+  },
+
+  async getPlayerById(playerId) {
+    const response = await api.get(`/users/players/${playerId}`);
+
+    return response.data;
+  },
+
+  async updateProfile(data) {
+    const response = await api.put("/users/profile", data);
+
+    return response.data;
+  },
+};
+
+export default userService;

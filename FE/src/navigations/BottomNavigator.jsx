@@ -1,6 +1,7 @@
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import HomeScreen from "../screens/HomeScreen";
 import SearchScreen from "../screens/SearchScreen";
+import PlayerListScreen from "../screens/PlayerListScreen";
 import ChatScreen from "../screens/ChatScreen";
 import ProfileScreen from "../screens/ProfileScreen";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
@@ -50,8 +51,8 @@ const BottomNavigator = () => {
         }}
       />
       <Bottom.Screen
-        name="Search"
-        component={SearchScreen}
+        name="PlayerList"
+        component={PlayerListScreen}
         options={{
           tabBarLabel: "Tìm kiếm",
           tabBarIcon: ({ focused, color, size }) => (

@@ -23,11 +23,14 @@ import { authService } from "../../services/authService";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useDispatch } from "react-redux";
 import { changeToken } from "../../../store/reducers/authReducer";
+import { useSocketContext } from "../../contexts/SocketContext";
 import { testConnection } from "../../services/testAPI"; // import service test API
 
 export default function LoginScreen() {
   const navigation = useNavigation();
   const dispatch = useDispatch();
+  const { connect } = useSocketContext();
+  // Validation function
   const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -77,10 +80,10 @@ export default function LoginScreen() {
 
       if (response.token) {
         await AsyncStorage.setItem("token", response.token);
-
         if (rememberMe) {
           await AsyncStorage.setItem("rememberedEmail", formData.email);
         }
+        await connect();
       }
 
       Alert.alert("Thành công", "Đăng nhập thành công!", [
@@ -194,7 +197,10 @@ export default function LoginScreen() {
           <View style={styles.actionsContainer}>
             <View style={styles.rememberMeContainer}>
               <TouchableOpacity
-                style={[styles.rememberMeToggle, rememberMeToggleBg(rememberMe)]}
+                style={[
+                  styles.rememberMeToggle,
+                  rememberMeToggleBg(rememberMe),
+                ]}
                 onPress={() => setRememberMe(!rememberMe)}
               >
                 <View
