@@ -19,10 +19,12 @@ export const authService = {
       if (response.data.token) {
         await setAuthToken(response.data.token);
       }
+
       if (response.data.user) {
         await AsyncStorage.setItem("user", JSON.stringify(response.data.user));
         await AsyncStorage.setItem("userId", response.data.user.id);
       }
+
       return response.data;
     } catch (error) {
       console.error(
@@ -42,7 +44,6 @@ export const authService = {
     try {
       const response = await api.post("/auth/login", data);
 
-      // Lưu token vào AsyncStorage
       if (response.data.token) {
         await setAuthToken(response.data.token);
       }
@@ -120,12 +121,18 @@ export const authService = {
   logout: async () => {
     try {
       await api.post("/auth/logout");
+
       socketService.disconnect();
+
       await clearAuthToken();
+
       return { success: true };
     } catch (error) {
       console.error("❌ Logout error:", error.response?.data || error.message);
+
       socketService.disconnect();
+      await clearAuthToken();
+
       throw error;
     }
   },
@@ -172,6 +179,57 @@ export const authService = {
         error.response?.data || error.message
       );
       await clearAuthToken();
+      throw error;
+    }
+  },
+
+  /**
+   * Đăng nhập bằng Firebase (Google, Facebook)
+   * @param {string} idToken - Firebase ID token
+   * @returns {Promise<Object>} - { success, token, user, isNewUser }
+   */
+  firebaseLogin: async (idToken) => {
+    try {
+      const response = await api.post("/auth/firebase/login", { idToken });
+
+      if (response.data.token) {
+        await setAuthToken(response.data.token);
+      }
+
+      if (response.data.user) {
+        await AsyncStorage.setItem("user", JSON.stringify(response.data.user));
+        await AsyncStorage.setItem("userId", response.data.user.id);
+      }
+
+      return response.data;
+    } catch (error) {
+      console.error(
+        "Firebase login error:",
+        error.response?.data || error.message
+      );
+      throw error;
+    }
+  },
+
+  /**
+   * Liên kết tài khoản Firebase với tài khoản hiện tại
+   * @param {string} idToken - Firebase ID token
+   * @returns {Promise<Object>} - { success, user }
+   */
+  linkFirebaseAccount: async (idToken) => {
+    try {
+      const response = await api.post("/auth/firebase/link", { idToken });
+
+      if (response.data.user) {
+        await AsyncStorage.setItem("user", JSON.stringify(response.data.user));
+      }
+
+      return response.data;
+    } catch (error) {
+      console.error(
+        "Link Firebase account error:",
+        error.response?.data || error.message
+      );
       throw error;
     }
   },
