@@ -1,8 +1,8 @@
 const firebaseConfig = {
-  expoClientId: "YOUR_EXPO_CLIENT_ID.apps.googleusercontent.com",
-  iosClientId: "YOUR_IOS_CLIENT_ID.apps.googleusercontent.com",
-  androidClientId: "YOUR_ANDROID_CLIENT_ID.apps.googleusercontent.com",
-  webClientId: "YOUR_WEB_CLIENT_ID.apps.googleusercontent.com",
+  expoClientId: "659677878478-9u96v8qveotoe8b23k5olu0b6gbgjq3c.apps.googleusercontent.com",
+  iosClientId: "659677878478-9u96v8qveotoe8b23k5olu0b6gbgjq3c.apps.googleusercontent.com",
+  androidClientId: "659677878478-9u96v8qveotoe8b23k5olu0b6gbgjq3c.apps.googleusercontent.com",
+  webClientId: " 659677878478-prbn1g62822epbffhs3qluaefopnjdtn.apps.googleusercontent.com",
 };
 
 export default firebaseConfig;

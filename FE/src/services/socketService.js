@@ -18,7 +18,7 @@ class SocketService {
         throw new Error("No authentication token");
       }
 
-      this.socket = io("http://10.0.167.7:3000", {
+      this.socket = io("http://10.0.121.115:3000", {
         auth: { token },
         transports: ["websocket"],
         reconnection: true,

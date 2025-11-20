@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "IE307Q12NEW",
-    "slug": "IE307Q12NEW",
+    "name": "badminconnect",
+    "slug": "badminconnect",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -28,7 +28,8 @@
     },
     "plugins": [
       "expo-font",
-      "expo-router"
+      "expo-router",
+      "expo-web-browser"
     ]
   }
 }
