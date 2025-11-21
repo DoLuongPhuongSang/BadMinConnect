@@ -16,19 +16,19 @@ const userService = {
 
     queryParams.append("limit", limit);
 
-    const response = await api.get(`/users/players?${queryParams.toString()}`);
+    const response = await api.get(`/api/users/players?${queryParams.toString()}`);
 
     return response.data;
   },
 
   async getPlayerById(playerId) {
-    const response = await api.get(`/users/players/${playerId}`);
+    const response = await api.get(`/api/users/players/${playerId}`);
 
     return response.data;
   },
 
   async updateProfile(data) {
-    const response = await api.put("/users/profile", data);
+    const response = await api.put("/api/users/profile", data);
 
     return response.data;
   },

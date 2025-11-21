@@ -24,7 +24,6 @@ function getUserIdFromToken(token) {
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server, { cors: { origin: "*" } });
 
 // Kết nối cơ sở dữ liệu
 connectDB();
@@ -46,6 +45,7 @@ if (process.env.NODE_ENV === "development") {
   });
 }
 
+const io = initializeSocket(server);
 // Gắn io vào request
 app.use((req, res, next) => {
   req.io = io;

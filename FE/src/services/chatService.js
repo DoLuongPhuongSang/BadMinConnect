@@ -2,7 +2,7 @@ import api from "./api";
 
 const chatService = {
   async getConversations() {
-    const response = await api.get("/chat/conversations");
+    const response = await api.get("/api/chat/conversations");
     return response.data;
   },
 
@@ -12,7 +12,7 @@ const chatService = {
       params.before = before;
     }
     const response = await api.get(
-      `/chat/conversations/${conversationId}/messages`,
+      `/api/chat/conversations/${conversationId}/messages`,
       { params }
     );
 
@@ -26,7 +26,7 @@ const chatService = {
     avatar = null,
     courtId = null
   ) {
-    const response = await api.post("/chat/conversations", {
+    const response = await api.post("/api/chat/conversations", {
       type,
       participantIds,
       name,
@@ -38,7 +38,7 @@ const chatService = {
   },
 
   async searchUsers(query) {
-    const response = await api.get("/chat/users/search", {
+    const response = await api.get("/api/chat/users/search", {
       params: { query },
     });
 

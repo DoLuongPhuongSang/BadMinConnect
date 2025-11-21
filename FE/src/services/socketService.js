@@ -1,5 +1,6 @@
 import { io } from "socket.io-client";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { SOCKET_URL } from "../config/api.config";
 
 class SocketService {
   constructor() {
@@ -18,9 +19,11 @@ class SocketService {
         throw new Error("No authentication token");
       }
 
-      this.socket = io("http://10.0.165.84:3000", {
+      console.log("🔌 Connecting to socket:", SOCKET_URL);
+
+      this.socket = io(SOCKET_URL, {  // ← Dùng config
         auth: { token },
-        transports: ["websocket"],
+        transports: ['websocket', 'polling'],  // ← Thêm polling fallback
         reconnection: true,
         reconnectionDelay: 1000,
         reconnectionDelayMax: 5000,
@@ -28,24 +31,24 @@ class SocketService {
       });
 
       this.socket.on("connect", () => {
-        console.log("Socket connected:", this.socket.id);
+        console.log("✅ Socket connected:", this.socket.id);
       });
 
       this.socket.on("disconnect", (reason) => {
-        console.log("Socket disconnected:", reason);
+        console.log("🔌 Socket disconnected:", reason);
       });
 
       this.socket.on("connect_error", (error) => {
-        console.error("Socket connection error:", error.message);
+        console.error("❌ Socket connection error:", error.message);
       });
 
       this.socket.on("error", (error) => {
-        console.error("Socket error:", error);
+        console.error("❌ Socket error:", error);
       });
 
       return this.socket;
     } catch (error) {
-      console.error("Failed to connect socket:", error);
+      console.error("❌ Failed to connect socket:", error);
       throw error;
     }
   }
@@ -58,6 +61,7 @@ class SocketService {
       this.listeners.clear();
       this.socket.disconnect();
       this.socket = null;
+      console.log("🔌 Socket disconnected");
     }
   }
 
@@ -67,7 +71,7 @@ class SocketService {
 
   on(event, callback) {
     if (!this.socket) {
-      console.warn("Socket not connected");
+      console.warn("⚠️ Socket not connected");
       return;
     }
 
@@ -87,7 +91,7 @@ class SocketService {
 
   emit(event, data) {
     if (!this.socket?.connected) {
-      console.warn("Socket not connected, cannot emit:", event);
+      console.warn("⚠️ Socket not connected, cannot emit:", event);
       return;
     }
     this.socket.emit(event, data);

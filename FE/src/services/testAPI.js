@@ -9,7 +9,7 @@ export const testConnection = async () => {
     console.log("🔄 Testing API connection...");
 
     // Test với endpoint health check hoặc bất kỳ endpoint public nào
-    const response = await api.get("/health");
+    const response = await api.get("/api/health");
 
     console.log("✅ API connection successful!");
     console.log("Response:", response.data);
