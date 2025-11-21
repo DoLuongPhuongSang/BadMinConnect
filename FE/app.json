@@ -2,7 +2,6 @@
   "expo": {
     "name": "badminconnect",
     "slug": "badminconnect",
-    "scheme": "badminconnect",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
