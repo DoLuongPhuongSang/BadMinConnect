@@ -10,11 +10,15 @@ const useGoogleAuth = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
+  //  const redirectUri = makeRedirectUri({
+  //   scheme: "badminconnect",
+  //   path: "redirect",
+  // });
+
   const [request, response, promptAsync] = Google.useAuthRequest({
-    expoClientId: firebaseConfig.expoClientId,
-    iosClientId: firebaseConfig.iosClientId,
     androidClientId: firebaseConfig.androidClientId,
     webClientId: firebaseConfig.webClientId,
+    redirectUri: "https://auth.expo.io/@22521004/badminconnect",
   });
 
   useEffect(() => {

@@ -28,7 +28,7 @@ class NotificationService {
     const token = await AsyncStorage.getItem("token");
     if (!token) return;
 
-    this.socket = io("http://10.233.88.85:3000", {
+    this.socket = io("http://10.0.121.115:3000", {
       auth: { token },
       transports: ["websocket"],
     });
