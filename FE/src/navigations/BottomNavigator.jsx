@@ -12,6 +12,7 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
+import { LinearGradient } from 'expo-linear-gradient';
 import {
   View,
   TouchableOpacity,
@@ -51,9 +52,9 @@ const CustomTabBar = ({ state, descriptors, navigation }) => {
                   onPress={() => navigation.navigate("PostSlot")}
                   style={styles.fabContainer}
                 >
-                  <View style={styles.fab}>
+                  <LinearGradient colors={[AppColors.secondaryLight, AppColors.secondary]} style={styles.fab} start={{x:0,y:0}} end={{x:1,y:1}}>
                     <Text style={styles.fabPlus}>+</Text>
-                  </View>
+                  </LinearGradient>
                 </TouchableOpacity>
                 <Text style={[styles.label, { marginTop: 6, color: isChatActive ? "white" : AppColors.textSecondary }]}>Đăng slot</Text>
               </View>

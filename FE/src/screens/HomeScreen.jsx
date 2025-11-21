@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { AppColors } from "../constants/theme";
+import AppHeader from '../components/AppHeader';
 import Toast from "react-native-toast-message";
 import { io } from "socket.io-client";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -79,31 +80,14 @@ const HomeScreen = ({ navigation }) => {
   return (
     <SafeAreaView style={styles.container}>
       {/* Header */}
-      <View style={styles.header}>
-        <Image source={{ uri: "https://placehold.co/61x61" }} style={styles.logo} />
-        <View style={styles.searchContainer}>
-          <TextInput
-            placeholder="Tìm kiếm"
-            style={styles.searchInput}
-            placeholderTextColor="#BABABA"
-          />
-        </View>
-        <TouchableOpacity
-          style={styles.headerIcon}
-          onPress={() => {
-            // Khi bấm vào, mở màn hình notification và reset badge
-            navigation.navigate("NotificationsScreen", { notifications });
-            setUnreadCount(0);
-          }}
-        >
-          <Ionicons name="notifications-outline" size={25} color="#000" />
-          {unreadCount > 0 && (
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>{unreadCount}</Text>
-            </View>
-          )}
-        </TouchableOpacity>
-      </View>
+      <AppHeader
+        title="BadMinConnect"
+        unread={unreadCount}
+        onPressNotifications={() => {
+          navigation.navigate('NotificationsScreen', { notifications });
+          setUnreadCount(0);
+        }}
+      />
 
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
         {/* Categories */}
@@ -168,6 +152,24 @@ const HomeScreen = ({ navigation }) => {
           </View>
         </View>
       </ScrollView>
+
+      {/* Quick access to Courts list for testing */}
+      <View style={{ padding: 12, borderTopWidth: 1, borderColor: '#EEE', backgroundColor: AppColors.white }}>
+        <TouchableOpacity
+          style={{ backgroundColor: AppColors.primary, padding: 12, borderRadius: 10, alignItems: 'center' }}
+          onPress={() => navigation.navigate('CourtList')}
+        >
+          <Text style={{ color: '#fff', fontWeight: '700' }}>Danh sách sân</Text>
+        </TouchableOpacity>
+      </View>
+      <View style={{ padding: 12, borderTopWidth: 1, borderColor: '#EEE', backgroundColor: AppColors.white }}>
+        <TouchableOpacity
+          style={{ backgroundColor: AppColors.primary, padding: 12, borderRadius: 10, alignItems: 'center' }}
+          onPress={() => navigation.navigate('GroupList')}
+        >
+          <Text style={{ color: '#fff', fontWeight: '700' }}>Danh sách nhóm</Text>
+        </TouchableOpacity>
+      </View>
 
       {/* Toast */}
       <Toast />

@@ -15,6 +15,8 @@ import PlayerListScreen from "../screens/PlayerListScreen";
 import ChatDetail from "../components/ChatDetail";
 import NotificationsScreen from "../screens/NotificationsScreen"; 
 import SlotDetailScreen from "../screens/SlotDetailScreen";
+import CourtListScreen from "../screens/CourtListScreen";
+import GroupListScreen from "../screens/GroupListScreen";
 
 import { AppColors, AppSizes } from "../constants/theme";
 
@@ -49,6 +51,8 @@ export const AppStackNavigator = () => {
             <Stack.Screen name="ChatDetail" component={ChatDetail} />
             <Stack.Screen name="NotificationsScreen" component={NotificationsScreen} />
             <Stack.Screen name="SlotDetail" component={SlotDetailScreen} />
+            <Stack.Screen name="CourtList" component={CourtListScreen} />
+            <Stack.Screen name="GroupList" component={GroupListScreen} />
 
             {/* Màn hình có header riêng */}
             <Stack.Screen
