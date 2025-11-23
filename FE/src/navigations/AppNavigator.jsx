@@ -9,7 +9,7 @@ import HomeScreen from "../screens/HomeScreen";
 import ChatScreen from "../screens/ChatScreen";
 import PaymentScreen from "../screens/PaymentScreen";
 import ProfileScreen from "../screens/ProfileScreen";
-import SearchScreen from "../screens/SearchScreen";
+import SearchScreen from "../screens/SearchScreen"; 
 import PostSlotScreen from "../screens/PostSlotScreen";
 import PlayerListScreen from "../screens/PlayerListScreen";
 import ChatDetail from "../components/ChatDetail";
@@ -41,10 +41,7 @@ export const AppStackNavigator = () => {
             {/* Các màn hình riêng lẻ */}
             <Stack.Screen name="HomeScreen" component={HomeScreen} />
             <Stack.Screen name="ChatScreen" component={ChatScreen} />
-            <Stack.Screen
-              name="PlayerListScreen"
-              component={PlayerListScreen}
-            />
+            <Stack.Screen name="PlayerListScreen" component={PlayerListScreen} />
             <Stack.Screen name="ProfileScreen" component={ProfileScreen} />
             <Stack.Screen name="SearchScreen" component={SearchScreen} />
             <Stack.Screen name="PostSlotScreen" component={PostSlotScreen} />

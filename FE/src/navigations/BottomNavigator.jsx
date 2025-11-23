@@ -27,8 +27,6 @@ const CustomTabBar = ({ state, descriptors, navigation }) => {
   const insets = useSafeAreaInsets();
   const focusedIndex = state.index;
 
-  // when Chat tab is active (index of Chat), we show a dark background variant
-  // find the index of Chat route
   const chatIndex = state.routes.findIndex((r) => r.name === "Chat");
   const isChatActive = focusedIndex === chatIndex;
 
@@ -38,12 +36,14 @@ const CustomTabBar = ({ state, descriptors, navigation }) => {
       style={[
         styles.tabBarContainer,
         { paddingBottom: insets.bottom ? insets.bottom : 8 },
-        isChatActive && { backgroundColor: AppColors.primaryDark, borderTopColor: AppColors.primaryDark },
+        isChatActive && {
+          backgroundColor: AppColors.primaryDark,
+          borderTopColor: AppColors.primaryDark,
+        },
       ]}
     >
       <View style={styles.tabBarRow}>
         {state.routes.map((route, index) => {
-          // center spot reserved for PostSlot (render separately as FAB)
           if (route.name === "PostSlot") {
             return (
               <View key={route.key} style={styles.centerSlot} pointerEvents="box-none">
@@ -56,7 +56,17 @@ const CustomTabBar = ({ state, descriptors, navigation }) => {
                     <Text style={styles.fabPlus}>+</Text>
                   </LinearGradient>
                 </TouchableOpacity>
-                <Text style={[styles.label, { marginTop: 6, color: isChatActive ? "white" : AppColors.textSecondary }]}>Đăng slot</Text>
+                <Text
+                  style={[
+                    styles.label,
+                    {
+                      marginTop: 6,
+                      color: isChatActive ? "white" : AppColors.textSecondary,
+                    },
+                  ]}
+                >
+                  Đăng slot
+                </Text>
               </View>
             );
           }
@@ -65,12 +75,16 @@ const CustomTabBar = ({ state, descriptors, navigation }) => {
           const label = options.tabBarLabel ?? options.title ?? route.name;
           const isFocused = focusedIndex === index;
 
-          // choose icon name
+          // icon mapping đã sửa
           let iconName = "home";
-          if (route.name === "Home") iconName = isFocused ? "home" : "home-outline";
-          if (route.name === "PlayerList") iconName = isFocused ? "search" : "search-outline";
-          if (route.name === "Chat") iconName = isFocused ? "chatbubbles" : "chatbubbles-outline";
-          if (route.name === "Profile") iconName = isFocused ? "person" : "person-outline";
+          if (route.name === "Home")
+            iconName = isFocused ? "home" : "home-outline";
+          if (route.name === "Search")
+            iconName = isFocused ? "search" : "search-outline";
+          if (route.name === "Chat")
+            iconName = isFocused ? "chatbubbles" : "chatbubbles-outline";
+          if (route.name === "Profile")
+            iconName = isFocused ? "person" : "person-outline";
 
           const onPress = () => {
             const event = navigation.emit({
@@ -95,11 +109,36 @@ const CustomTabBar = ({ state, descriptors, navigation }) => {
               key={route.key}
               activeOpacity={0.8}
             >
-              <Ionicons name={iconName} size={22} color={isChatActive ? (isFocused ? "white" : "#99A1AF") : isFocused ? AppColors.primary : AppColors.gray500} />
-              <Text style={[styles.label, { color: isChatActive ? (isFocused ? "white" : "#99A1AF") : isFocused ? AppColors.primary : AppColors.gray500 }]}>
+              <Ionicons
+                name={iconName}
+                size={22}
+                color={
+                  isChatActive
+                    ? isFocused
+                      ? "white"
+                      : "#99A1AF"
+                    : isFocused
+                    ? AppColors.primary
+                    : AppColors.gray500
+                }
+              />
+              <Text
+                style={[
+                  styles.label,
+                  {
+                    color: isChatActive
+                      ? isFocused
+                        ? "white"
+                        : "#99A1AF"
+                      : isFocused
+                      ? AppColors.primary
+                      : AppColors.gray500,
+                  },
+                ]}
+              >
                 {label}
               </Text>
-              {/* badge support */}
+
               {options.tabBarBadge ? (
                 <View style={styles.badge}>
                   <Text style={styles.badgeText}>{options.tabBarBadge}</Text>
@@ -119,12 +158,37 @@ const BottomNavigator = () => {
       screenOptions={{ headerShown: false }}
       tabBar={(props) => <CustomTabBar {...props} />}
     >
-      <Bottom.Screen name="Home" component={HomeScreen} options={{ tabBarLabel: "Home" }} />
-      <Bottom.Screen name="PlayerList" component={PlayerListScreen} options={{ tabBarLabel: "Search" }} />
+      <Bottom.Screen
+        name="Home"
+        component={HomeScreen}
+        options={{ tabBarLabel: "Home" }}
+      />
+
+      {/* Đã sửa: Search mở SearchScreen */}
+      <Bottom.Screen
+        name="Search"
+        component={SearchScreen}
+        options={{ tabBarLabel: "Search" }}
+      />
+
       {/* center action */}
-      <Bottom.Screen name="PostSlot" component={PostSlotScreen} options={{ tabBarLabel: "Đăng slot" }} />
-      <Bottom.Screen name="Chat" component={ChatScreen} options={{ tabBarLabel: "Chat", tabBarBadge: 3 }} />
-      <Bottom.Screen name="Profile" component={ProfileScreen} options={{ tabBarLabel: "Profile" }} />
+      <Bottom.Screen
+        name="PostSlot"
+        component={PostSlotScreen}
+        options={{ tabBarLabel: "Đăng slot" }}
+      />
+
+      <Bottom.Screen
+        name="Chat"
+        component={ChatScreen}
+        options={{ tabBarLabel: "Chat", tabBarBadge: 3 }}
+      />
+
+      <Bottom.Screen
+        name="Profile"
+        component={ProfileScreen}
+        options={{ tabBarLabel: "Profile" }}
+      />
     </Bottom.Navigator>
   );
 };
