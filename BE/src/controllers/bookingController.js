@@ -1,0 +1,175 @@
+const Booking = require("../models/Booking");
+const Slot = require("../models/Slot");
+
+exports.createBooking = async (req, res) => {
+  try {
+    const {
+      slotId,
+      courtId,
+      bookingDate,
+      startTime,
+      endTime,
+      duration,
+      totalPrice,
+      paymentMethod,
+    } = req.body;
+
+    const booking = new Booking({
+      user: req.user._id,
+      slot: slotId,
+      court: courtId || null,
+      bookingDate: new Date(bookingDate),
+      startTime,
+      endTime,
+      duration,
+      totalPrice,
+      paymentMethod,
+      paymentStatus: "pending",
+      status: "pending",
+    });
+
+    await booking.save();
+
+    const populatedBooking = await Booking.findById(booking._id)
+      .populate("user", "username email phone avatar")
+      .populate("slot", "title date startTime endTime")
+      .populate("court", "name address");
+
+    res.status(201).json(populatedBooking);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+exports.getMyBookings = async (req, res) => {
+  try {
+    const { status } = req.query;
+
+    let query = { user: req.user._id };
+
+    if (status) {
+      query.status = status;
+    }
+
+    const bookings = await Booking.find(query)
+      .populate("slot", "title date startTime endTime address location")
+      .populate("court", "name address")
+      .sort({ bookingDate: -1, createdAt: -1 });
+
+    res.json(bookings);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+exports.getBookingById = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const booking = await Booking.findById(id)
+      .populate("user", "username email phone avatar")
+      .populate("slot", "title description date startTime endTime address location organizer")
+      .populate("court", "name address images priceRange rating");
+
+    if (!booking) {
+      return res.status(404).json({ message: "Booking not found" });
+    }
+
+    if (booking.user._id.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ message: "Not authorized to view this booking" });
+    }
+
+    res.json(booking);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+exports.updateBookingStatus = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
+
+    const booking = await Booking.findById(id);
+
+    if (!booking) {
+      return res.status(404).json({ message: "Booking not found" });
+    }
+
+    if (booking.user.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ message: "Not authorized to update this booking" });
+    }
+
+    booking.status = status;
+    await booking.save();
+
+    res.json(booking);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+exports.cancelBooking = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const booking = await Booking.findById(id);
+
+    if (!booking) {
+      return res.status(404).json({ message: "Booking not found" });
+    }
+
+    if (booking.user.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ message: "Not authorized to cancel this booking" });
+    }
+
+    if (booking.status === "cancelled") {
+      return res.status(400).json({ message: "Booking is already cancelled" });
+    }
+
+    booking.status = "cancelled";
+    await booking.save();
+
+    if (booking.slot) {
+      const slot = await Slot.findById(booking.slot);
+      if (slot) {
+        const participantIndex = slot.participants.findIndex(
+          p => p.user.toString() === req.user._id.toString()
+        );
+        if (participantIndex !== -1) {
+          slot.participants[participantIndex].status = "cancelled";
+          await slot.save();
+        }
+      }
+    }
+
+    res.json({ message: "Booking cancelled successfully", booking });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+exports.updatePaymentStatus = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { paymentStatus } = req.body;
+
+    const booking = await Booking.findById(id);
+
+    if (!booking) {
+      return res.status(404).json({ message: "Booking not found" });
+    }
+
+    booking.paymentStatus = paymentStatus;
+
+    if (paymentStatus === "paid") {
+      booking.status = "confirmed";
+    }
+
+    await booking.save();
+
+    res.json(booking);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};

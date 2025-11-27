@@ -2,7 +2,7 @@ require("dotenv").config();
 const express = require("express");
 const http = require("http");
 const cors = require("cors");
-const { Server } = require("socket.io");
+const { initializeSocket } = require("./src/config/socket");
 const connectDB = require("./src/config/database");
 const NotificationController = require("./src/controllers/notification.controller");
 const authRoutes = require("./src/routes/authRoutes");
@@ -47,7 +47,6 @@ if (process.env.NODE_ENV === "development") {
 }
 
 const io = initializeSocket(server);
-// Gắn io vào request
 app.use((req, res, next) => {
   req.io = io;
   next();
