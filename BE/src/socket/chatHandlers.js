@@ -1,25 +1,133 @@
 const Message = require("../models/Message");
 const Conversation = require("../models/Conversation");
 
+// Track typing users with timeout
+const typingTimeouts = new Map(); // conversationId -> Map<userId, timeoutId>
+
+// Sanitize HTML to prevent XSS
+const sanitizeContent = (content) => {
+  if (typeof content !== "string") return "";
+  return content
+    .trim()
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#x27;")
+    .replace(/\//g, "&#x2F;");
+};
+
+// Validate message data
+const validateMessageData = (data) => {
+  const errors = [];
+
+  if (!data || typeof data !== "object") {
+    errors.push("Invalid data format");
+    return { valid: false, errors };
+  }
+
+  if (!data.conversationId || typeof data.conversationId !== "string") {
+    errors.push("conversationId is required");
+  }
+
+  const validTypes = ["text", "court_share", "image", "file"];
+  const messageType = data.type || "text";
+
+  if (!validTypes.includes(messageType)) {
+    errors.push("Invalid message type");
+  }
+
+  if (messageType === "text" || messageType === "court_share") {
+    if (!data.content || typeof data.content !== "string") {
+      errors.push("content is required for text messages");
+    } else if (data.content.trim().length === 0) {
+      errors.push("content cannot be empty");
+    } else {
+      // Encrypted messages can be longer (base64 encoded)
+      const maxLength = data.isEncrypted ? 10000 : 5000;
+      if (data.content.length > maxLength) {
+        errors.push(`content exceeds maximum length of ${maxLength} characters`);
+      }
+    }
+  }
+
+  if (data.courtInfo && typeof data.courtInfo !== "object") {
+    errors.push("courtInfo must be an object");
+  }
+
+  return { valid: errors.length === 0, errors };
+};
+
+// Clear typing indicator for a user in a conversation
+const clearTypingIndicator = (io, conversationId, userId) => {
+  const conversationTyping = typingTimeouts.get(conversationId);
+  if (conversationTyping) {
+    const timeoutId = conversationTyping.get(userId);
+    if (timeoutId) {
+      clearTimeout(timeoutId);
+      conversationTyping.delete(userId);
+      if (conversationTyping.size === 0) {
+        typingTimeouts.delete(conversationId);
+      }
+      // Emit stop typing event
+      io.to(conversationId).emit("user_stopped_typing", {
+        userId,
+        conversationId,
+      });
+    }
+  }
+};
+
 module.exports = (io, socket) => {
+  // Join conversation
   socket.on("join_conversation", async (conversationId) => {
     try {
+      if (!conversationId || typeof conversationId !== "string") {
+        return socket.emit("error", { message: "Invalid conversation ID" });
+      }
+
       socket.join(conversationId);
       console.log(
         `User ${socket.userId} joined conversation ${conversationId}`
       );
     } catch (error) {
+      console.error("Join conversation error:", error);
       socket.emit("error", { message: "Failed to join conversation" });
     }
   });
+
+  // Leave conversation
   socket.on("leave_conversation", (conversationId) => {
-    socket.leave(conversationId);
-    console.log(`User ${socket.userId} left conversation ${conversationId}`);
+    try {
+      if (!conversationId || typeof conversationId !== "string") {
+        return;
+      }
+
+      socket.leave(conversationId);
+
+      // Clear typing indicator if any
+      clearTypingIndicator(io, conversationId, socket.userId);
+
+      console.log(`User ${socket.userId} left conversation ${conversationId}`);
+    } catch (error) {
+      console.error("Leave conversation error:", error);
+    }
   });
 
+  // Send message
   socket.on("send_message", async (data) => {
     try {
-      const { conversationId, content, type, courtInfo } = data;
+      // Validate input
+      const validation = validateMessageData(data);
+      if (!validation.valid) {
+        return socket.emit("error", {
+          message: "Invalid message data",
+          errors: validation.errors,
+        });
+      }
+
+      const { conversationId, content, type, courtInfo, isEncrypted } = data;
+
+      // Check conversation exists and user is participant
       const conversation = await Conversation.findById(conversationId);
 
       if (!conversation) {
@@ -30,31 +138,61 @@ module.exports = (io, socket) => {
         return socket.emit("error", { message: "Not authorized" });
       }
 
+      // Verify E2EE status matches conversation settings
+      if (conversation.e2eeEnabled && !isEncrypted) {
+        return socket.emit("error", {
+          message: "E2EE is enabled for this conversation. Message must be encrypted.",
+        });
+      }
+
+      // Clear typing indicator when message is sent
+      clearTypingIndicator(io, conversationId, socket.userId);
+
+      // Sanitize content only for non-encrypted text messages
+      let finalContent = content;
+      if (!isEncrypted && type === "text") {
+        finalContent = sanitizeContent(content);
+      }
+      // Encrypted content is already safe (cipher text), no need to sanitize
+
+      // Create message
       const message = new Message({
         conversationId,
         sender: socket.userId,
-        content,
+        content: finalContent,
         type: type || "text",
         courtInfo,
+        isEncrypted: isEncrypted || false,
         readBy: [{ user: socket.userId }],
       });
+
       await message.save();
       await message.populate("sender", "username email");
 
-      conversation.lastMessage = message._id;
+      // Update conversation - use atomic operation to prevent race condition
+      await Conversation.findByIdAndUpdate(
+        conversationId,
+        {
+          lastMessage: message._id,
+          updatedAt: new Date(),
+        }
+      );
 
-      conversation.participants.forEach((participantId) => {
+      // Update unread count for other participants - atomic increment
+      for (const participantId of conversation.participants) {
         if (participantId.toString() !== socket.userId.toString()) {
-          const currentCount =
-            conversation.unreadCount.get(participantId.toString()) || 0;
-          conversation.unreadCount.set(
-            participantId.toString(),
-            currentCount + 1
+          await Conversation.updateOne(
+            { _id: conversationId },
+            {
+              $inc: {
+                [`unreadCount.${participantId.toString()}`]: 1,
+              },
+            }
           );
         }
-      });
-      await conversation.save();
+      }
 
+      // Emit new message to conversation
       io.to(conversationId).emit("new_message", {
         message: {
           _id: message._id,
@@ -63,19 +201,25 @@ module.exports = (io, socket) => {
           content: message.content,
           type: message.type,
           courtInfo: message.courtInfo,
+          isEncrypted: message.isEncrypted,
           readBy: message.readBy,
           createdAt: message.createdAt,
           updatedAt: message.updatedAt,
         },
       });
 
+      // Get updated conversation for unread counts
+      const updatedConversation = await Conversation.findById(conversationId);
+
+      // Emit conversation update to participants
       conversation.participants.forEach((participantId) => {
         if (participantId.toString() !== socket.userId.toString()) {
           io.to(participantId.toString()).emit("conversation_updated", {
-            conversationId: conversation._id,
+            conversationId: updatedConversation._id,
             lastMessage: message,
             unreadCount:
-              conversation.unreadCount.get(participantId.toString()) || 0,
+              updatedConversation.unreadCount.get(participantId.toString()) ||
+              0,
           });
         }
       });
@@ -85,26 +229,67 @@ module.exports = (io, socket) => {
     }
   });
 
+  // Typing start
   socket.on("typing_start", ({ conversationId }) => {
-    socket.to(conversationId).emit("user_typing", {
-      userId: socket.userId,
-      conversationId,
-    });
+    try {
+      if (!conversationId || typeof conversationId !== "string") {
+        return;
+      }
+
+      // Clear existing timeout for this user/conversation
+      clearTypingIndicator(io, conversationId, socket.userId);
+
+      // Set new timeout (auto-stop typing after 3 seconds)
+      const timeoutId = setTimeout(() => {
+        clearTypingIndicator(io, conversationId, socket.userId);
+      }, 3000);
+
+      // Track timeout
+      if (!typingTimeouts.has(conversationId)) {
+        typingTimeouts.set(conversationId, new Map());
+      }
+      typingTimeouts.get(conversationId).set(socket.userId, timeoutId);
+
+      // Emit typing event
+      socket.to(conversationId).emit("user_typing", {
+        userId: socket.userId,
+        conversationId,
+      });
+    } catch (error) {
+      console.error("Typing start error:", error);
+    }
   });
 
+  // Typing stop
   socket.on("typing_stop", ({ conversationId }) => {
-    socket.to(conversationId).emit("user_stopped_typing", {
-      userId: socket.userId,
+    try {
+      if (!conversationId || typeof conversationId !== "string") {
+        return;
+      }
 
-      conversationId,
-    });
+      clearTypingIndicator(io, conversationId, socket.userId);
+    } catch (error) {
+      console.error("Typing stop error:", error);
+    }
   });
 
+  // Mark as read
   socket.on("mark_as_read", async ({ conversationId, messageIds }) => {
     try {
+      if (!conversationId || typeof conversationId !== "string") {
+        return socket.emit("error", { message: "Invalid conversation ID" });
+      }
+
+      if (!Array.isArray(messageIds) || messageIds.length === 0) {
+        return socket.emit("error", { message: "Invalid message IDs" });
+      }
+
+      // Limit to 100 messages at a time to prevent abuse
+      const limitedMessageIds = messageIds.slice(0, 100);
+
       await Message.updateMany(
         {
-          _id: { $in: messageIds },
+          _id: { $in: limitedMessageIds },
           conversationId,
           "readBy.user": { $ne: socket.userId },
         },
@@ -118,30 +303,69 @@ module.exports = (io, socket) => {
         }
       );
 
-      const conversation = await Conversation.findById(conversationId);
-      if (conversation) {
-        conversation.unreadCount.set(socket.userId.toString(), 0);
-        await conversation.save();
-      }
+      // Reset unread count for this user - atomic operation
+      await Conversation.updateOne(
+        { _id: conversationId },
+        {
+          $set: {
+            [`unreadCount.${socket.userId.toString()}`]: 0,
+          },
+        }
+      );
 
       socket.to(conversationId).emit("messages_read", {
         conversationId,
-        messageIds,
+        messageIds: limitedMessageIds,
         userId: socket.userId,
       });
     } catch (error) {
       console.error("Mark as read error:", error);
+      socket.emit("error", { message: "Failed to mark messages as read" });
     }
   });
 
+  // Get online status
   socket.on("get_online_status", async ({ userIds }) => {
-    const onlineUsers = [];
-    for (const userId of userIds) {
-      const sockets = await io.in(userId.toString()).fetchSockets();
-      if (sockets.length > 0) {
-        onlineUsers.push(userId);
+    try {
+      if (!Array.isArray(userIds)) {
+        return socket.emit("error", { message: "Invalid user IDs" });
       }
+
+      // Limit to 50 users at a time
+      const limitedUserIds = userIds.slice(0, 50);
+
+      const onlineUsers = [];
+      for (const userId of limitedUserIds) {
+        const sockets = await io.in(userId.toString()).fetchSockets();
+        if (sockets.length > 0) {
+          onlineUsers.push(userId);
+        }
+      }
+
+      socket.emit("online_status", { onlineUsers });
+    } catch (error) {
+      console.error("Get online status error:", error);
+      socket.emit("error", { message: "Failed to get online status" });
     }
-    socket.emit("online_status", { onlineUsers });
+  });
+
+  // Cleanup on disconnect
+  socket.on("disconnect", () => {
+    // Clear all typing indicators for this user
+    typingTimeouts.forEach((conversationTyping, conversationId) => {
+      const timeoutId = conversationTyping.get(socket.userId);
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+        conversationTyping.delete(socket.userId);
+        if (conversationTyping.size === 0) {
+          typingTimeouts.delete(conversationId);
+        }
+        // Emit stop typing
+        io.to(conversationId).emit("user_stopped_typing", {
+          userId: socket.userId,
+          conversationId,
+        });
+      }
+    });
   });
 };

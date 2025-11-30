@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import { Ionicons, Feather, MaterialCommunityIcons } from "@expo/vector-icons";
 import { AppColors, AppSizes, AppFonts } from "../constants/theme.js";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import { useMessages, useTypingIndicator } from "../hooks/useChat";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
@@ -26,9 +26,12 @@ export default function ChatDetail({ chatId, name, isOnline, onBack }) {
   const { messages, loading, sendMessage, markAsRead } = useMessages(chatId);
   const { typingUsers, startTyping, stopTyping } = useTypingIndicator(chatId);
 
-  useEffect(() => {
-    AsyncStorage.getItem("userId").then(setCurrentUserId);
-  }, []);
+  // Refetch userId whenever screen is focused (handles login/logout)
+  useFocusEffect(
+    useCallback(() => {
+      AsyncStorage.getItem("userId").then(setCurrentUserId);
+    }, [])
+  );
 
   useEffect(() => {
     if (messages.length > 0 && currentUserId) {

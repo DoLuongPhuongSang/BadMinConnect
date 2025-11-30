@@ -1,12 +1,18 @@
 import api, { setAuthToken, clearAuthToken } from "./api";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import socketService from "./socketService";
+import {
+  generateUserKey,
+  storeUserKey,
+  clearUserKey,
+} from "../utils/crypto";
 
 export const authService = {
   register: async (data) => {
     try {
-      const response = await api.post("/api/auth/register", data);  
-      
+      // Send registration WITHOUT userKey first
+      const response = await api.post("/api/auth/register", data);
+
       if (response.data.token) {
         await setAuthToken(response.data.token);
       }
@@ -14,6 +20,28 @@ export const authService = {
       if (response.data.user) {
         await AsyncStorage.setItem("user", JSON.stringify(response.data.user));
         await AsyncStorage.setItem("userId", response.data.user.id);
+
+        // E2EE: Generate userKey with REAL userId and store
+        try {
+          const userKey = generateUserKey(response.data.user.id, data.password);
+          await storeUserKey(userKey);
+          console.log("✅ E2EE: User encryption key generated and stored locally");
+
+          // Update server with userKey (using REAL userId)
+          await api.patch("/api/auth/update-key", { userKey });
+          console.log("✅ E2EE: User encryption key updated on server");
+        } catch (cryptoError) {
+          console.error("⚠️ E2EE: Failed to setup encryption key:", cryptoError);
+          // Don't fail registration if E2EE setup fails
+        }
+
+        // Reconnect socket with new token
+        try {
+          await socketService.connect();
+          console.log("✅ Socket reconnected after registration");
+        } catch (socketError) {
+          console.error("⚠️ Failed to reconnect socket:", socketError);
+        }
       }
 
       return response.data;
@@ -25,7 +53,8 @@ export const authService = {
 
   login: async (data) => {
     try {
-      const response = await api.post("/api/auth/login", data);  
+      // Send login request WITHOUT userKey first
+      const response = await api.post("/api/auth/login", data);
 
       if (response.data.token) {
         await setAuthToken(response.data.token);
@@ -34,6 +63,28 @@ export const authService = {
       if (response.data.user) {
         await AsyncStorage.setItem("user", JSON.stringify(response.data.user));
         await AsyncStorage.setItem("userId", response.data.user.id);
+
+        // E2EE: Generate userKey with REAL userId and store
+        try {
+          const userKey = generateUserKey(response.data.user.id, data.password);
+          await storeUserKey(userKey);
+          console.log("✅ E2EE: User encryption key generated and stored locally");
+
+          // Update server with userKey (using REAL userId)
+          await api.patch("/api/auth/update-key", { userKey });
+          console.log("✅ E2EE: User encryption key updated on server");
+        } catch (cryptoError) {
+          console.error("⚠️ E2EE: Failed to setup encryption key:", cryptoError);
+          // Don't fail login if E2EE setup fails
+        }
+
+        // Reconnect socket with new token
+        try {
+          await socketService.connect();
+          console.log("✅ Socket reconnected after login");
+        } catch (socketError) {
+          console.error("⚠️ Failed to reconnect socket:", socketError);
+        }
       }
 
       return response.data;
@@ -75,14 +126,16 @@ export const authService = {
 
   logout: async () => {
     try {
-      await api.post("/api/auth/logout");  
+      await api.post("/api/auth/logout");
       socketService.disconnect();
       await clearAuthToken();
+      await clearUserKey(); // Clear E2EE encryption key
       return { success: true };
     } catch (error) {
       console.error("❌ Logout error:", error.response?.data || error.message);
       socketService.disconnect();
       await clearAuthToken();
+      await clearUserKey(); // Clear E2EE encryption key even on error
       throw error;
     }
   },

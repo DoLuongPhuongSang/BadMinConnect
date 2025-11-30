@@ -81,6 +81,13 @@ const userSchema = new mongoose.Schema(
       default: "",
       maxlength: 500,
     },
+
+    // E2EE: User's encryption key (stored for hybrid E2EE)
+    // Note: For production, consider using public/private key pairs instead
+    userKey: {
+      type: String,
+      select: false, // Don't return by default in queries
+    },
   },
   {
     timestamps: true,

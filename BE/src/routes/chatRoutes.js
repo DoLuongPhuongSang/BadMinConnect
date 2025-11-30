@@ -9,6 +9,10 @@ router.get(
   "/conversations/:conversationId/messages",
   chatController.getMessages
 );
+router.get(
+  "/conversations/:conversationId/key",
+  chatController.getConversationKey
+);
 router.post("/conversations", chatController.createConversation);
 router.get("/users/search", chatController.searchUsers);
 

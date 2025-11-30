@@ -2,9 +2,8 @@ import axios from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { API_BASE_URL } from "../config/api.config";
 
-// ✅ Dùng config - BỎ /api ở đây
 const api = axios.create({
-  baseURL: API_BASE_URL,  // ← Không có /api
+  baseURL: API_BASE_URL,
   timeout: 15000,
   headers: {
     "Content-Type": "application/json",
@@ -119,7 +118,7 @@ export const clearAuthToken = async () => {
 
 export const checkNetworkStatus = async () => {
   try {
-    const response = await api.get("/api/health");  // ← Thêm /api vào route
+    const response = await api.get("/api/health");
     return response.status === 200;
   } catch (error) {
     return false;

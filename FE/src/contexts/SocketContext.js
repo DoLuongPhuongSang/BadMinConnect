@@ -37,15 +37,6 @@ export const SocketProvider = ({ children }) => {
   };
 
   useEffect(() => {
-    const checkAndConnect = async () => {
-      const token = await AsyncStorage.getItem("token");
-      if (token) {
-        await connect();
-      }
-    };
-
-    checkAndConnect();
-
     return () => {
       disconnect();
     };

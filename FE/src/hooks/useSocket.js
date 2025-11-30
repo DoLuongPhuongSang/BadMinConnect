@@ -38,7 +38,9 @@ export const useSocketEvent = (event, callback) => {
     }
 
     return () => {
-      socketService.off(event);
+      if (callback) {
+        socketService.off(event, callback);
+      }
     };
   }, [event, callback]);
 };

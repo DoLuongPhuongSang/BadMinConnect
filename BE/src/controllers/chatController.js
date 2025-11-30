@@ -1,6 +1,11 @@
 const Conversation = require("../models/Conversation");
 const Message = require("../models/Message");
 const User = require("../models/User");
+const {
+  generateConversationKey,
+  encryptConversationKey,
+  generateUserKey,
+} = require("../utils/crypto");
 
 exports.getConversations = async (req, res) => {
   try {
@@ -18,18 +23,28 @@ exports.getConversations = async (req, res) => {
       })
       .sort({ updatedAt: -1 });
 
-    const conversationsWithUnread = conversations.map((conv) => ({
-      _id: conv._id,
-      type: conv.type,
-      name: conv.name,
-      avatar: conv.avatar,
-      participants: conv.participants,
-      lastMessage: conv.lastMessage,
-      unreadCount: conv.unreadCount.get(userId.toString()) || 0,
-      courtId: conv.courtId,
-      createdAt: conv.createdAt,
-      updatedAt: conv.updatedAt,
-    }));
+    const conversationsWithUnread = conversations.map((conv) => {
+      const convObj = {
+        _id: conv._id,
+        type: conv.type,
+        name: conv.name,
+        avatar: conv.avatar,
+        participants: conv.participants,
+        lastMessage: conv.lastMessage,
+        unreadCount: conv.unreadCount.get(userId.toString()) || 0,
+        courtId: conv.courtId,
+        e2eeEnabled: conv.e2eeEnabled,
+        createdAt: conv.createdAt,
+        updatedAt: conv.updatedAt,
+      };
+
+      // Include encrypted key for this user if E2EE is enabled
+      if (conv.e2eeEnabled && conv.encryptedKeys) {
+        convObj.encryptedKey = conv.encryptedKeys.get(userId.toString());
+      }
+
+      return convObj;
+    });
 
     res.json({
       success: true,
@@ -79,6 +94,10 @@ exports.getMessages = async (req, res) => {
     res.json({
       success: true,
       messages: messages.reverse(),
+      // Include encrypted conversation key for this user
+      encryptedKey: conversation.e2eeEnabled
+        ? conversation.encryptedKeys.get(userId.toString())
+        : null,
     });
   } catch (error) {
     console.error("Get messages error:", error);
@@ -93,6 +112,7 @@ exports.createConversation = async (req, res) => {
   try {
     const { type, participantIds, name, avatar, courtId } = req.body;
     const userId = req.user.userId;
+
     if (!participantIds || participantIds.length === 0) {
       return res.status(400).json({
         success: false,
@@ -116,13 +136,70 @@ exports.createConversation = async (req, res) => {
       });
 
       if (existingConv) {
-        return res.json({
+        // Return existing conversation with encrypted key for this user
+        const response = {
           success: true,
-          conversation: existingConv,
+          conversation: {
+            _id: existingConv._id,
+            type: existingConv.type,
+            name: existingConv.name,
+            avatar: existingConv.avatar,
+            participants: existingConv.participants,
+            courtId: existingConv.courtId,
+            e2eeEnabled: existingConv.e2eeEnabled,
+            createdAt: existingConv.createdAt,
+            updatedAt: existingConv.updatedAt,
+          },
           existed: true,
-        });
+        };
+
+        if (existingConv.e2eeEnabled && existingConv.encryptedKeys) {
+          response.conversation.encryptedKey = existingConv.encryptedKeys.get(
+            userId.toString()
+          );
+        }
+
+        return res.json(response);
       }
     }
+
+    // E2EE: Fetch userKeys from database for all participants
+    const User = require("../models/User");
+    const users = await User.find({
+      _id: { $in: allParticipants }
+    }).select("+userKey");
+
+    // Build userKeys map
+    const userKeys = {};
+    for (const user of users) {
+      if (user.userKey) {
+        userKeys[user._id.toString()] = user.userKey;
+      }
+    }
+
+    // Generate conversation encryption key
+    const conversationKey = generateConversationKey();
+
+    // Encrypt conversation key for each participant with their user key
+    const encryptedKeys = new Map();
+
+    for (const participantId of allParticipants) {
+      const participantIdStr = participantId.toString();
+      const userKey = userKeys[participantIdStr];
+
+      if (!userKey) {
+        console.warn(`⚠️ E2EE: Missing encryption key for participant ${participantIdStr}`);
+        // Continue without E2EE for this user (graceful degradation)
+        continue;
+      }
+
+      // Encrypt conversation key with participant's user key
+      const encryptedKey = encryptConversationKey(conversationKey, userKey);
+      encryptedKeys.set(participantIdStr, encryptedKey);
+    }
+
+    // Enable E2EE only if we have keys for all participants
+    const e2eeEnabled = encryptedKeys.size === allParticipants.length;
 
     const conversation = new Conversation({
       type,
@@ -130,6 +207,8 @@ exports.createConversation = async (req, res) => {
       name,
       avatar,
       courtId,
+      e2eeEnabled,
+      encryptedKeys: encryptedKeys,
     });
 
     await conversation.save();
@@ -137,7 +216,18 @@ exports.createConversation = async (req, res) => {
 
     res.status(201).json({
       success: true,
-      conversation,
+      conversation: {
+        _id: conversation._id,
+        type: conversation.type,
+        name: conversation.name,
+        avatar: conversation.avatar,
+        participants: conversation.participants,
+        courtId: conversation.courtId,
+        e2eeEnabled: conversation.e2eeEnabled,
+        encryptedKey: encryptedKeys.get(userId.toString()),
+        createdAt: conversation.createdAt,
+        updatedAt: conversation.updatedAt,
+      },
       existed: false,
     });
   } catch (error) {
@@ -180,6 +270,59 @@ exports.searchUsers = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Failed to search users",
+    });
+  }
+};
+
+// Get encrypted conversation key for current user
+exports.getConversationKey = async (req, res) => {
+  try {
+    const { conversationId } = req.params;
+    const userId = req.user.userId;
+
+    const conversation = await Conversation.findById(conversationId);
+
+    if (!conversation) {
+      return res.status(404).json({
+        success: false,
+        message: "Conversation not found",
+      });
+    }
+
+    if (!conversation.participants.includes(userId)) {
+      return res.status(403).json({
+        success: false,
+        message: "Not authorized",
+      });
+    }
+
+    if (!conversation.e2eeEnabled) {
+      return res.json({
+        success: true,
+        e2eeEnabled: false,
+        encryptedKey: null,
+      });
+    }
+
+    const encryptedKey = conversation.encryptedKeys.get(userId.toString());
+
+    if (!encryptedKey) {
+      return res.status(404).json({
+        success: false,
+        message: "Encryption key not found for this user",
+      });
+    }
+
+    res.json({
+      success: true,
+      e2eeEnabled: true,
+      encryptedKey,
+    });
+  } catch (error) {
+    console.error("Get conversation key error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to get conversation key",
     });
   }
 };

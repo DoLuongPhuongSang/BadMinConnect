@@ -24,8 +24,14 @@ const messageSchema = new mongoose.Schema(
       type: String,
 
       required: function () {
-        return this.type === "text";
+        return this.type === "text" || this.type === "court_share";
       },
+    },
+
+    // Flag to indicate if content is encrypted (E2EE)
+    isEncrypted: {
+      type: Boolean,
+      default: true,
     },
 
     type: {

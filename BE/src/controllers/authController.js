@@ -24,6 +24,7 @@ exports.register = async (req, res) => {
       phone,
       dateOfBirth,
       gender,
+      // userKey will be set later via /update-key endpoint
     });
 
     await user.save();
@@ -69,6 +70,7 @@ exports.login = async (req, res) => {
         message: "Mật khẩu không chính xác",
       });
     }
+
     const token = generateToken(user._id);
 
     res.json({
@@ -254,6 +256,44 @@ exports.getCurrentUser = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Lỗi khi lấy thông tin user",
+      error: error.message,
+    });
+  }
+};
+
+// [PATCH] /api/auth/update-key
+exports.updateUserKey = async (req, res) => {
+  try {
+    const { userKey } = req.body;
+    const userId = req.user.id;
+
+    if (!userKey) {
+      return res.status(400).json({
+        success: false,
+        message: "User key is required",
+      });
+    }
+
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User không tồn tại",
+      });
+    }
+
+    user.userKey = userKey;
+    await user.save();
+
+    res.json({
+      success: true,
+      message: "User encryption key updated successfully",
+    });
+  } catch (error) {
+    console.error("Update user key error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to update user key",
       error: error.message,
     });
   }

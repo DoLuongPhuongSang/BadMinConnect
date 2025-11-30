@@ -21,13 +21,14 @@ class SocketService {
 
       console.log("🔌 Connecting to socket:", SOCKET_URL);
 
-      this.socket = io(SOCKET_URL, {  // ← Dùng config
+      this.socket = io(SOCKET_URL, {
         auth: { token },
-        transports: ['websocket', 'polling'],  // ← Thêm polling fallback
+        transports: ['websocket', 'polling'],
         reconnection: true,
-        reconnectionDelay: 1000,
-        reconnectionDelayMax: 5000,
-        reconnectionAttempts: 5,
+        reconnectionDelay: 2000,
+        reconnectionDelayMax: 10000,
+        reconnectionAttempts: 3,
+        timeout: 10000,
       });
 
       this.socket.on("connect", () => {
@@ -55,8 +56,11 @@ class SocketService {
 
   disconnect() {
     if (this.socket) {
-      this.listeners.forEach((callback, event) => {
-        this.socket.off(event, callback);
+      // Remove all event listeners
+      this.listeners.forEach((callbacks, event) => {
+        callbacks.forEach(callback => {
+          this.socket.off(event, callback);
+        });
       });
       this.listeners.clear();
       this.socket.disconnect();
@@ -75,17 +79,36 @@ class SocketService {
       return;
     }
 
+    // Add to socket.io
     this.socket.on(event, callback);
-    this.listeners.set(event, callback);
+
+    // Track in listeners Map (store Set of callbacks per event)
+    if (!this.listeners.has(event)) {
+      this.listeners.set(event, new Set());
+    }
+    this.listeners.get(event).add(callback);
   }
 
-  off(event) {
+  off(event, callback) {
     if (!this.socket) return;
-    const callback = this.listeners.get(event);
 
     if (callback) {
+      // Remove specific callback
       this.socket.off(event, callback);
-      this.listeners.delete(event);
+      const callbacks = this.listeners.get(event);
+      if (callbacks) {
+        callbacks.delete(callback);
+        if (callbacks.size === 0) {
+          this.listeners.delete(event);
+        }
+      }
+    } else {
+      // Remove all callbacks for this event
+      const callbacks = this.listeners.get(event);
+      if (callbacks) {
+        callbacks.forEach(cb => this.socket.off(event, cb));
+        this.listeners.delete(event);
+      }
     }
   }
 

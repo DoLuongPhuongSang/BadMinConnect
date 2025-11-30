@@ -49,6 +49,20 @@ const conversationSchema = new mongoose.Schema(
     courtId: {
       type: String,
     },
+
+    // E2EE: Encrypted conversation keys for each participant
+    // Map of userId -> encrypted conversation key
+    encryptedKeys: {
+      type: Map,
+      of: String,
+      default: {},
+    },
+
+    // Flag to indicate if E2EE is enabled for this conversation
+    e2eeEnabled: {
+      type: Boolean,
+      default: true,
+    },
   },
   {
     timestamps: true,

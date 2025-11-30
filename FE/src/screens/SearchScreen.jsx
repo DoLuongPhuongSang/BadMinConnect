@@ -12,6 +12,7 @@ import MapView, { Marker } from "react-native-maps";
 import * as Location from "expo-location";
 import { Picker } from "@react-native-picker/picker";
 import Ionicons from "react-native-vector-icons/Ionicons";
+import { COURT_URL } from "../config/api.config";
 
 export default function SearchScreen() {
   const [courts, setCourts] = useState([]);
@@ -41,17 +42,19 @@ export default function SearchScreen() {
 
   // Lấy dữ liệu sân
   useEffect(() => {
-    fetch("http://10.233.88.85:3000/api/courts")
+    fetch(COURT_URL)
       .then((res) => res.json())
       .then((data) => {
-        const formatted = data.map((c) => ({
-          ...c,
-          id: c.id || c._id,
-          lat: Number(c.lat),
-          lng: Number(c.lng),
-          price: Number(String(c.price).trim()),
-          rating: Number(c.rating),
-        })).filter(c => c.lat && c.lng);
+        const formatted = data
+          .map((c) => ({
+            ...c,
+            id: c.id || c._id,
+            lat: Number(c.lat),
+            lng: Number(c.lng),
+            price: Number(String(c.price).trim()),
+            rating: Number(c.rating),
+          }))
+          .filter((c) => c.lat && c.lng);
         setCourts(formatted);
         setFilteredCourts(formatted);
       })
@@ -67,11 +70,10 @@ export default function SearchScreen() {
 
     // Nếu minPrice = 0 => bao gồm minPrice
     // Nếu minPrice > 0 => chỉ lấy giá lớn hơn minPrice
-    result = result.filter(c => {
+    result = result.filter((c) => {
       if (minPrice === 0) return c.price >= minPrice && c.price <= maxPrice;
       return c.price > minPrice && c.price <= maxPrice;
     });
-
 
     // Time
     const TIME_RANGES = {
@@ -81,7 +83,7 @@ export default function SearchScreen() {
     };
     if (timeFilter !== "all") {
       const [filterStart, filterEnd] = TIME_RANGES[timeFilter];
-      result = result.filter(c => {
+      result = result.filter((c) => {
         const openHour = Number(c.open?.split(":")[0]);
         const closeHour = Number(c.close?.split(":")[0]);
         return openHour < filterEnd && closeHour > filterStart;
@@ -90,11 +92,11 @@ export default function SearchScreen() {
 
     // Type
     if (typeFilter !== "all") {
-      result = result.filter(c => c.type === typeFilter);
+      result = result.filter((c) => c.type === typeFilter);
     }
 
     // Sort
-    if (sortOption === "rating") result.sort((a,b) => b.rating - a.rating);
+    if (sortOption === "rating") result.sort((a, b) => b.rating - a.rating);
     if (sortOption === "distance" && userLocation) {
       result.sort((a, b) => {
         const d1 = getDistance(userLocation, a);
@@ -106,15 +108,21 @@ export default function SearchScreen() {
     setFilteredCourts(result);
   }, [priceRange, timeFilter, typeFilter, sortOption, courts]);
 
-  const getDistance = (user, court) => Math.sqrt(
-    Math.pow(user.latitude - court.lat, 2) + Math.pow(user.longitude - court.lng, 2)
-  );
+  const getDistance = (user, court) =>
+    Math.sqrt(
+      Math.pow(user.latitude - court.lat, 2) +
+        Math.pow(user.longitude - court.lng, 2)
+    );
 
-  if (!userLocation) return <ActivityIndicator size="large" style={styles.loading} />;
+  if (!userLocation)
+    return <ActivityIndicator size="large" style={styles.loading} />;
 
   return (
     <View style={styles.container}>
-      <TouchableOpacity style={styles.filterButton} onPress={() => setFilterVisible(true)}>
+      <TouchableOpacity
+        style={styles.filterButton}
+        onPress={() => setFilterVisible(true)}
+      >
         <Ionicons name="filter" size={28} color="#000" />
         <Text style={styles.filterText}>Bộ lọc</Text>
       </TouchableOpacity>
@@ -125,14 +133,22 @@ export default function SearchScreen() {
             <Text style={styles.modalTitle}>Bộ lọc tìm kiếm</Text>
 
             <Text style={styles.label}>Khoảng giá</Text>
-            <Picker selectedValue={priceRange} onValueChange={setPriceRange} style={styles.picker}>
+            <Picker
+              selectedValue={priceRange}
+              onValueChange={setPriceRange}
+              style={styles.picker}
+            >
               <Picker.Item label="0 - 50.000đ" value="0-50000" />
               <Picker.Item label="50.000 - 150.000đ" value="50000-150000" />
               <Picker.Item label="150.000 - 250.000đ" value="150000-250000" />
             </Picker>
 
             <Text style={styles.label}>Thời gian</Text>
-            <Picker selectedValue={timeFilter} onValueChange={setTimeFilter} style={styles.picker}>
+            <Picker
+              selectedValue={timeFilter}
+              onValueChange={setTimeFilter}
+              style={styles.picker}
+            >
               <Picker.Item label="Tất cả" value="all" />
               <Picker.Item label="Buổi sáng" value="morning" />
               <Picker.Item label="Buổi chiều" value="afternoon" />
@@ -140,32 +156,50 @@ export default function SearchScreen() {
             </Picker>
 
             <Text style={styles.label}>Loại sân</Text>
-            <Picker selectedValue={typeFilter} onValueChange={setTypeFilter} style={styles.picker}>
+            <Picker
+              selectedValue={typeFilter}
+              onValueChange={setTypeFilter}
+              style={styles.picker}
+            >
               <Picker.Item label="Tất cả" value="all" />
               <Picker.Item label="Trong nhà" value="indoor" />
               <Picker.Item label="Ngoài trời" value="outdoor" />
             </Picker>
 
             <Text style={styles.label}>Sắp xếp</Text>
-            <Picker selectedValue={sortOption} onValueChange={setSortOption} style={styles.picker}>
+            <Picker
+              selectedValue={sortOption}
+              onValueChange={setSortOption}
+              style={styles.picker}
+            >
               <Picker.Item label="Theo đánh giá ⭐" value="rating" />
               <Picker.Item label="Gần nhất 🧭" value="distance" />
             </Picker>
 
-            <TouchableOpacity style={styles.applyBtn} onPress={() => setFilterVisible(false)}>
+            <TouchableOpacity
+              style={styles.applyBtn}
+              onPress={() => setFilterVisible(false)}
+            >
               <Text style={styles.applyText}>Áp dụng</Text>
             </TouchableOpacity>
           </View>
         </View>
       </Modal>
 
-      <MapView style={styles.map} initialRegion={{
-        latitude: userLocation.latitude,
-        longitude: userLocation.longitude,
-        latitudeDelta: 0.02,
-        longitudeDelta: 0.02,
-      }}>
-        <Marker coordinate={userLocation} title="Bạn đang ở đây" pinColor="blue" />
+      <MapView
+        style={styles.map}
+        initialRegion={{
+          latitude: userLocation.latitude,
+          longitude: userLocation.longitude,
+          latitudeDelta: 0.02,
+          longitudeDelta: 0.02,
+        }}
+      >
+        <Marker
+          coordinate={userLocation}
+          title="Bạn đang ở đây"
+          pinColor="blue"
+        />
         {filteredCourts.map((court) => (
           <Marker
             key={court.id}
@@ -182,14 +216,32 @@ export default function SearchScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   loading: { marginTop: 40 },
-  filterButton: { flexDirection: "row", alignItems: "center", padding: 10, backgroundColor: "#f2f2f2", borderBottomWidth: 1, borderColor: "#ddd" },
+  filterButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 10,
+    backgroundColor: "#f2f2f2",
+    borderBottomWidth: 1,
+    borderColor: "#ddd",
+  },
   filterText: { marginLeft: 5, fontSize: 16 },
-  modalWrapper: { flex: 1, backgroundColor: "rgba(0,0,0,0.3)", justifyContent: "center", padding: 20 },
+  modalWrapper: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.3)",
+    justifyContent: "center",
+    padding: 20,
+  },
   modalContent: { backgroundColor: "#fff", padding: 15, borderRadius: 10 },
   modalTitle: { fontSize: 18, fontWeight: "bold", marginBottom: 10 },
   label: { marginTop: 10 },
   picker: { backgroundColor: "#eee", borderRadius: 8, marginTop: 5 },
-  applyBtn: { marginTop: 15, backgroundColor: "#004528", padding: 12, borderRadius: 8, alignItems: "center" },
+  applyBtn: {
+    marginTop: 15,
+    backgroundColor: "#004528",
+    padding: 12,
+    borderRadius: 8,
+    alignItems: "center",
+  },
   applyText: { color: "#fff", fontWeight: "bold" },
   map: { flex: 1 },
 });
