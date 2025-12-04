@@ -5,6 +5,7 @@ import {
   ScrollView,
   TouchableOpacity,
   Image,
+  ImageBackground,
   Alert,
   Modal,
   Switch,
@@ -194,186 +195,194 @@ const ProfileScreen = () => {
 
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView
-        style={styles.scrollView}
-        showsVerticalScrollIndicator={false}
+      <ImageBackground
+        source={require("../images/background1.png")}
+        style={styles.backgroundImage}
+        resizeMode="cover"
       >
-        <View style={styles.header}>
-          <View style={styles.avatarContainer}>
-            {user?.avatar ? (
-              <Image source={{ uri: user.avatar }} style={styles.avatar} />
-            ) : (
-              <View style={styles.avatarPlaceholder}>
+        <ScrollView
+          style={styles.scrollView}
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.header}>
+            <View style={styles.avatarContainer}>
+              {user?.avatar ? (
+                <Image source={{ uri: user.avatar }} style={styles.avatar} />
+              ) : (
+                <View style={styles.avatarPlaceholder}>
+                  <Ionicons
+                    name="person"
+                    size={AppSizes.iconXl * 2}
+                    color={AppColors.primary}
+                  />
+                </View>
+              )}
+            </View>
+
+            <Text style={styles.name}>
+              {user?.fullName || user?.username || "Người dùng"}
+            </Text>
+            <Text style={styles.email}>{user?.email || ""}</Text>
+
+            {user?.level && user.level !== "Chưa xếp loại" && (
+              <View style={styles.badgeContainer}>
                 <Ionicons
-                  name="person"
-                  size={AppSizes.iconXl * 2}
+                  name="trophy-outline"
+                  size={AppSizes.iconSm}
                   color={AppColors.primary}
                 />
+                <Text style={styles.badgeText}>{user.level}</Text>
+              </View>
+            )}
+
+            {user?.phone && (
+              <View style={styles.phoneContainer}>
+                <Ionicons
+                  name="call-outline"
+                  size={AppSizes.iconSm}
+                  color={AppColors.textSecondary}
+                />
+                <Text style={styles.phone}>{user.phone}</Text>
               </View>
             )}
           </View>
 
-          <Text style={styles.name}>{user?.fullName || user?.username || "Người dùng"}</Text>
-          <Text style={styles.email}>{user?.email || ""}</Text>
-
-          {user?.level && user.level !== "Chưa xếp loại" && (
-            <View style={styles.badgeContainer}>
-              <Ionicons
-                name="trophy-outline"
-                size={AppSizes.iconSm}
-                color={AppColors.primary}
-              />
-              <Text style={styles.badgeText}>{user.level}</Text>
+          <View style={styles.statsContainer}>
+            <View style={styles.statItem}>
+              <Text style={styles.statValue}>0</Text>
+              <Text style={styles.statLabel}>Sân đã đặt</Text>
             </View>
-          )}
-
-          {user?.phone && (
-            <View style={styles.phoneContainer}>
-              <Ionicons
-                name="call-outline"
-                size={AppSizes.iconSm}
-                color={AppColors.textSecondary}
-              />
-              <Text style={styles.phone}>{user.phone}</Text>
+            <View style={styles.statDivider} />
+            <View style={styles.statItem}>
+              <Text style={styles.statValue}>0</Text>
+              <Text style={styles.statLabel}>Trận đấu</Text>
             </View>
-          )}
-        </View>
+            <View style={styles.statDivider} />
+            <View style={styles.statItem}>
+              <Text style={styles.statValue}>0</Text>
+              <Text style={styles.statLabel}>Bạn bè</Text>
+            </View>
+          </View>
 
-        <View style={styles.statsContainer}>
-          <View style={styles.statItem}>
-            <Text style={styles.statValue}>0</Text>
-            <Text style={styles.statLabel}>Sân đã đặt</Text>
-          </View>
-          <View style={styles.statDivider} />
-          <View style={styles.statItem}>
-            <Text style={styles.statValue}>0</Text>
-            <Text style={styles.statLabel}>Trận đấu</Text>
-          </View>
-          <View style={styles.statDivider} />
-          <View style={styles.statItem}>
-            <Text style={styles.statValue}>0</Text>
-            <Text style={styles.statLabel}>Bạn bè</Text>
-          </View>
-        </View>
-
-        <View style={styles.menuSection}>
-          <Text style={styles.sectionTitle}>Tài khoản</Text>
-          {menuItems.map((item, index) => (
-            <TouchableOpacity
-              key={index}
-              style={styles.menuItem}
-              onPress={item.onPress}
-              activeOpacity={0.7}
-            >
-              <View style={styles.menuItemLeft}>
-                <View style={styles.menuIconContainer}>
-                  <Ionicons
-                    name={item.icon}
-                    size={AppSizes.iconMd}
-                    color={AppColors.primary}
-                  />
+          <View style={styles.menuSection}>
+            <Text style={styles.sectionTitle}>Tài khoản</Text>
+            {menuItems.map((item, index) => (
+              <TouchableOpacity
+                key={index}
+                style={styles.menuItem}
+                onPress={item.onPress}
+                activeOpacity={0.7}
+              >
+                <View style={styles.menuItemLeft}>
+                  <View style={styles.menuIconContainer}>
+                    <Ionicons
+                      name={item.icon}
+                      size={AppSizes.iconMd}
+                      color={AppColors.white}
+                    />
+                  </View>
+                  <Text style={styles.menuLabel}>{item.label}</Text>
                 </View>
-                <Text style={styles.menuLabel}>{item.label}</Text>
-              </View>
-              <Ionicons
-                name="chevron-forward"
-                size={AppSizes.iconSm}
-                color={AppColors.gray500}
-              />
-            </TouchableOpacity>
-          ))}
-        </View>
-
-        <View style={styles.menuSection}>
-          <Text style={styles.sectionTitle}>Cài đặt</Text>
-          {settingsItems.map((item, index) => (
-            <View key={index} style={styles.menuItem}>
-              <View style={styles.menuItemLeft}>
-                <View style={styles.menuIconContainer}>
-                  <Ionicons
-                    name={item.icon}
-                    size={AppSizes.iconMd}
-                    color={AppColors.primary}
-                  />
-                </View>
-                <Text style={styles.menuLabel}>{item.label}</Text>
-              </View>
-              {item.type === "toggle" ? (
-                <Switch
-                  value={item.value}
-                  onValueChange={item.onToggle}
-                  trackColor={{
-                    false: AppColors.gray300,
-                    true: AppColors.primaryLight,
-                  }}
-                  thumbColor={
-                    item.value ? AppColors.primary : AppColors.gray100
-                  }
+                <Ionicons
+                  name="chevron-forward"
+                  size={AppSizes.iconSm}
+                  color={AppColors.gray500}
                 />
-              ) : (
-                <TouchableOpacity
-                  onPress={item.onPress}
-                  style={styles.languageButton}
-                  activeOpacity={0.7}
-                >
-                  <Text style={styles.languageValue}>{item.value}</Text>
-                  <Ionicons
-                    name="chevron-forward"
-                    size={AppSizes.iconSm}
-                    color={AppColors.gray500}
-                  />
-                </TouchableOpacity>
-              )}
-            </View>
-          ))}
-        </View>
+              </TouchableOpacity>
+            ))}
+          </View>
 
-        <View style={styles.menuSection}>
-          <Text style={styles.sectionTitle}>Khác</Text>
-          {otherItems.map((item, index) => (
-            <TouchableOpacity
-              key={index}
-              style={styles.menuItem}
-              onPress={item.onPress}
-              activeOpacity={0.7}
-            >
-              <View style={styles.menuItemLeft}>
-                <View style={styles.menuIconContainer}>
-                  <Ionicons
-                    name={item.icon}
-                    size={AppSizes.iconMd}
-                    color={AppColors.primary}
-                  />
+          <View style={styles.menuSection}>
+            <Text style={styles.sectionTitle}>Cài đặt</Text>
+            {settingsItems.map((item, index) => (
+              <View key={index} style={styles.menuItem}>
+                <View style={styles.menuItemLeft}>
+                  <View style={styles.menuIconContainer}>
+                    <Ionicons
+                      name={item.icon}
+                      size={AppSizes.iconMd}
+                      color={AppColors.white}
+                    />
+                  </View>
+                  <Text style={styles.menuLabel}>{item.label}</Text>
                 </View>
-                <Text style={styles.menuLabel}>{item.label}</Text>
+                {item.type === "toggle" ? (
+                  <Switch
+                    value={item.value}
+                    onValueChange={item.onToggle}
+                    trackColor={{
+                      false: AppColors.gray300,
+                      true: AppColors.primaryLight,
+                    }}
+                    thumbColor={
+                      item.value ? AppColors.primary : AppColors.gray100
+                    }
+                  />
+                ) : (
+                  <TouchableOpacity
+                    onPress={item.onPress}
+                    style={styles.languageButton}
+                    activeOpacity={0.7}
+                  >
+                    <Text style={styles.languageValue}>{item.value}</Text>
+                    <Ionicons
+                      name="chevron-forward"
+                      size={AppSizes.iconSm}
+                      color={AppColors.gray500}
+                    />
+                  </TouchableOpacity>
+                )}
               </View>
-              <Ionicons
-                name="chevron-forward"
-                size={AppSizes.iconSm}
-                color={AppColors.gray500}
-              />
-            </TouchableOpacity>
-          ))}
-        </View>
+            ))}
+          </View>
 
-        <TouchableOpacity
-          style={styles.logoutButton}
-          onPress={handleLogout}
-          activeOpacity={0.8}
-        >
-          <Ionicons
-            name="log-out-outline"
-            size={AppSizes.iconMd}
-            color={AppColors.error}
-          />
-          <Text style={styles.logoutText}>Đăng xuất</Text>
-        </TouchableOpacity>
+          <View style={styles.menuSection}>
+            <Text style={styles.sectionTitle}>Khác</Text>
+            {otherItems.map((item, index) => (
+              <TouchableOpacity
+                key={index}
+                style={styles.menuItem}
+                onPress={item.onPress}
+                activeOpacity={0.7}
+              >
+                <View style={styles.menuItemLeft}>
+                  <View style={styles.menuIconContainer}>
+                    <Ionicons
+                      name={item.icon}
+                      size={AppSizes.iconMd}
+                      color={AppColors.white}
+                    />
+                  </View>
+                  <Text style={styles.menuLabel}>{item.label}</Text>
+                </View>
+                <Ionicons
+                  name="chevron-forward"
+                  size={AppSizes.iconSm}
+                  color={AppColors.gray500}
+                />
+              </TouchableOpacity>
+            ))}
+          </View>
 
-        <View style={styles.footer}>
-          <Text style={styles.footerText}>BadminConnect v1.0.0</Text>
-          <Text style={styles.footerText}>© 2024 All rights reserved</Text>
-        </View>
-      </ScrollView>
+          <TouchableOpacity
+            style={styles.logoutButton}
+            onPress={handleLogout}
+            activeOpacity={0.8}
+          >
+            <Ionicons
+              name="log-out-outline"
+              size={AppSizes.iconMd}
+              color={AppColors.error}
+            />
+            <Text style={styles.logoutText}>Đăng xuất</Text>
+          </TouchableOpacity>
+
+          <View style={styles.footer}>
+            <Text style={styles.footerText}>BadminConnect v1.0.0</Text>
+            <Text style={styles.footerText}>© 2024 All rights reserved</Text>
+          </View>
+        </ScrollView>
+      </ImageBackground>
 
       <Modal
         visible={languageModalVisible}
@@ -407,7 +416,7 @@ const ProfileScreen = () => {
                   <Ionicons
                     name="checkmark-circle"
                     size={24}
-                    color={AppColors.primary}
+                    color={AppColors.secondary}
                   />
                 )}
               </TouchableOpacity>
@@ -424,7 +433,7 @@ const ProfileScreen = () => {
                   <Ionicons
                     name="checkmark-circle"
                     size={24}
-                    color={AppColors.primary}
+                    color={AppColors.secondary}
                   />
                 )}
               </TouchableOpacity>
@@ -441,7 +450,10 @@ export default ProfileScreen;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: AppColors.gray100,
+    backgroundColor: "transparent",
+  },
+  backgroundImage: {
+    flex: 1,
   },
   loadingContainer: {
     flex: 1,
@@ -456,11 +468,16 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    backgroundColor: AppColors.white,
+    backgroundColor: "rgba(204, 250, 190, 0.85)",
     alignItems: "center",
     paddingTop: AppSizes.xxl,
     paddingBottom: AppSizes.xl,
     marginBottom: AppSizes.md,
+    shadowColor: AppColors.primary,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 3,
   },
   avatarContainer: {
     marginBottom: AppSizes.lg,
@@ -471,16 +488,26 @@ const styles = StyleSheet.create({
     borderRadius: 50,
     borderWidth: 3,
     borderColor: AppColors.primary,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.2,
+    shadowRadius: 5,
+    elevation: 5,
   },
   avatarPlaceholder: {
     width: 100,
     height: 100,
     borderRadius: 50,
-    backgroundColor: AppColors.accent,
+    backgroundColor: AppColors.secondaryLight,
     justifyContent: "center",
     alignItems: "center",
     borderWidth: 3,
     borderColor: AppColors.primary,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.2,
+    shadowRadius: 5,
+    elevation: 5,
   },
   name: {
     fontSize: AppFonts.xxxl,
@@ -504,11 +531,16 @@ const styles = StyleSheet.create({
   },
   statsContainer: {
     flexDirection: "row",
-    backgroundColor: AppColors.white,
+    backgroundColor: "rgba(204, 250, 190, 0.85)",
     paddingVertical: AppSizes.xl,
     marginBottom: AppSizes.md,
     justifyContent: "space-around",
     alignItems: "center",
+    shadowColor: AppColors.primary,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 3,
   },
   statItem: {
     alignItems: "center",
@@ -530,9 +562,14 @@ const styles = StyleSheet.create({
     backgroundColor: AppColors.gray300,
   },
   menuSection: {
-    backgroundColor: AppColors.white,
+    backgroundColor: "rgba(204, 250, 190, 0.85)",
     marginBottom: AppSizes.md,
     paddingVertical: AppSizes.sm,
+    shadowColor: AppColors.primary,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 3,
   },
   sectionTitle: {
     fontSize: AppFonts.lg,
@@ -559,9 +596,16 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: AppColors.accent,
+    backgroundColor: AppColors.secondary,
     justifyContent: "center",
     alignItems: "center",
+    borderWidth: 2,
+    borderColor: AppColors.primaryDark,
+    shadowColor: AppColors.primaryDark,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3,
+    elevation: 3,
   },
   menuLabel: {
     fontSize: AppFonts.md,
@@ -571,14 +615,19 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: AppColors.white,
+    backgroundColor: "rgba(255, 243, 224, 0.90)",
     paddingVertical: AppSizes.lg,
     marginHorizontal: AppSizes.lg,
     marginBottom: AppSizes.xl,
     borderRadius: AppSizes.radiusMd,
     gap: AppSizes.sm,
-    borderWidth: 1,
+    borderWidth: 2,
     borderColor: AppColors.error,
+    shadowColor: AppColors.error,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 3,
   },
   logoutText: {
     fontSize: AppFonts.lg,
@@ -696,11 +745,18 @@ const styles = StyleSheet.create({
     borderRadius: AppSizes.radiusMd,
     marginBottom: AppSizes.sm,
     backgroundColor: AppColors.gray100,
+    borderWidth: 1,
+    borderColor: AppColors.gray300,
   },
   languageOptionSelected: {
     backgroundColor: AppColors.accent,
     borderWidth: 2,
-    borderColor: AppColors.primary,
+    borderColor: AppColors.secondary,
+    shadowColor: AppColors.secondary,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3,
+    elevation: 3,
   },
   languageOptionText: {
     fontSize: AppFonts.md,
