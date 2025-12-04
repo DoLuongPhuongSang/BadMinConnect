@@ -3,7 +3,10 @@ const Conversation = require("../models/Conversation");
 
 // Track typing users with timeout
 const typingTimeouts = new Map(); // conversationId -> Map<userId, timeoutId>
-const onlineUsers = new Map();
+
+// Track online users
+const onlineUsers = new Map(); // userId -> Set<socketId> (user can have multiple connections)
+
 // Sanitize HTML to prevent XSS
 const sanitizeContent = (content) => {
   if (typeof content !== "string") return "";
@@ -45,9 +48,7 @@ const validateMessageData = (data) => {
       // Encrypted messages can be longer (base64 encoded)
       const maxLength = data.isEncrypted ? 10000 : 5000;
       if (data.content.length > maxLength) {
-        errors.push(
-          `content exceeds maximum length of ${maxLength} characters`
-        );
+        errors.push(`content exceeds maximum length of ${maxLength} characters`);
       }
     }
   }
@@ -85,12 +86,14 @@ module.exports = (io, socket) => {
     onlineUsers.set(socket.userId, new Set());
   }
   onlineUsers.get(socket.userId).add(socket.id);
+
   // Get user's conversations and notify others
   (async () => {
     try {
       const conversations = await Conversation.find({
         participants: socket.userId,
       }).select("_id participants");
+
       // Notify all conversation participants that this user is online
       conversations.forEach((conv) => {
         conv.participants.forEach((participantId) => {
@@ -107,6 +110,7 @@ module.exports = (io, socket) => {
       console.error("Failed to broadcast online status:", error);
     }
   })();
+
   // Join conversation
   socket.on("join_conversation", async (conversationId) => {
     try {
@@ -170,8 +174,7 @@ module.exports = (io, socket) => {
       // Verify E2EE status matches conversation settings
       if (conversation.e2eeEnabled && !isEncrypted) {
         return socket.emit("error", {
-          message:
-            "E2EE is enabled for this conversation. Message must be encrypted.",
+          message: "E2EE is enabled for this conversation. Message must be encrypted.",
         });
       }
 
@@ -200,10 +203,13 @@ module.exports = (io, socket) => {
       await message.populate("sender", "username email");
 
       // Update conversation - use atomic operation to prevent race condition
-      await Conversation.findByIdAndUpdate(conversationId, {
-        lastMessage: message._id,
-        updatedAt: new Date(),
-      });
+      await Conversation.findByIdAndUpdate(
+        conversationId,
+        {
+          lastMessage: message._id,
+          updatedAt: new Date(),
+        }
+      );
 
       // Update unread count for other participants - atomic increment
       for (const participantId of conversation.participants) {
@@ -381,14 +387,12 @@ module.exports = (io, socket) => {
     // Clear all typing indicators for this user
     typingTimeouts.forEach((conversationTyping, conversationId) => {
       const timeoutId = conversationTyping.get(socket.userId);
-
       if (timeoutId) {
         clearTimeout(timeoutId);
         conversationTyping.delete(socket.userId);
         if (conversationTyping.size === 0) {
           typingTimeouts.delete(conversationId);
         }
-
         // Emit stop typing
         io.to(conversationId).emit("user_stopped_typing", {
           userId: socket.userId,
@@ -396,13 +400,16 @@ module.exports = (io, socket) => {
         });
       }
     });
+
     // Remove this socket from online users
     if (onlineUsers.has(socket.userId)) {
       const userSockets = onlineUsers.get(socket.userId);
       userSockets.delete(socket.id);
+
       // If user has no more active connections, mark as offline
       if (userSockets.size === 0) {
         onlineUsers.delete(socket.userId);
+
         // Notify conversation participants that user is offline
         try {
           const conversations = await Conversation.find({
@@ -418,6 +425,7 @@ module.exports = (io, socket) => {
               }
             });
           });
+
           console.log(`❌ User ${socket.userId} is now offline`);
         } catch (error) {
           console.error("Failed to broadcast offline status:", error);

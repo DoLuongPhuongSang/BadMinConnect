@@ -1,6 +1,16 @@
 import api from "./api";
 
 const userService = {
+  async getProfile() {
+    const response = await api.get("/api/users/profile");
+    return response.data;
+  },
+
+  async updateProfile(data) {
+    const response = await api.put("/api/users/profile", data);
+    return response.data;
+  },
+
   async getPlayers(params = {}) {
     const { search, level, area, page = 1, limit = 20 } = params;
 
@@ -23,12 +33,6 @@ const userService = {
 
   async getPlayerById(playerId) {
     const response = await api.get(`/api/users/players/${playerId}`);
-
-    return response.data;
-  },
-
-  async updateProfile(data) {
-    const response = await api.put("/api/users/profile", data);
 
     return response.data;
   },

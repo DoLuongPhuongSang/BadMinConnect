@@ -16,11 +16,19 @@ import { AppColors, AppSizes, AppFonts } from "../constants/theme.js";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import { useMessages, useTypingIndicator } from "../hooks/useChat";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import socketService from "../services/socketService";
 
-export default function ChatDetail({ chatId, name, isOnline, onBack }) {
+export default function ChatDetail({
+  chatId,
+  name,
+  isOnline: initialIsOnline,
+  onBack,
+}) {
   const navigation = useNavigation();
   const [inputMessage, setInputMessage] = useState("");
   const [currentUserId, setCurrentUserId] = useState(null);
+  const [otherUserId, setOtherUserId] = useState(null);
+  const [isOnline, setIsOnline] = useState(initialIsOnline || false);
   const flatListRef = useRef(null);
   const typingTimeoutRef = useRef(null);
   const { messages, loading, sendMessage, markAsRead } = useMessages(chatId);
@@ -32,6 +40,45 @@ export default function ChatDetail({ chatId, name, isOnline, onBack }) {
       AsyncStorage.getItem("userId").then(setCurrentUserId);
     }, [])
   );
+
+  // Get other user's ID from first message
+  useEffect(() => {
+    if (messages.length > 0 && currentUserId) {
+      const firstMessage = messages.find(
+        (msg) => msg.sender._id !== currentUserId
+      );
+      if (firstMessage) {
+        setOtherUserId(firstMessage.sender._id);
+      }
+    }
+  }, [messages, currentUserId]);
+
+  // Listen for online/offline events
+  useEffect(() => {
+    if (!otherUserId) return;
+
+    const handleUserOnline = ({ userId }) => {
+      if (userId === otherUserId) {
+        setIsOnline(true);
+        console.log(`✅ User ${userId} came online`);
+      }
+    };
+
+    const handleUserOffline = ({ userId }) => {
+      if (userId === otherUserId) {
+        setIsOnline(false);
+        console.log(`❌ User ${userId} went offline`);
+      }
+    };
+
+    socketService.on("user_online", handleUserOnline);
+    socketService.on("user_offline", handleUserOffline);
+
+    return () => {
+      socketService.off("user_online", handleUserOnline);
+      socketService.off("user_offline", handleUserOffline);
+    };
+  }, [otherUserId]);
 
   useEffect(() => {
     if (messages.length > 0 && currentUserId) {

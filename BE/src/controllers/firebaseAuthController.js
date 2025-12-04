@@ -60,22 +60,32 @@ exports.firebaseLogin = async (req, res) => {
 
     const token = generateToken(user._id);
 
+    const userResponse = {
+      id: user._id,
+      username: user.username,
+      fullName: user.fullName,
+      email: user.email,
+      phone: user.phone,
+      dateOfBirth: user.dateOfBirth,
+      gender: user.gender,
+      avatar: user.avatar,
+      level: user.level,
+      area: user.area,
+      rating: user.rating,
+      bio: user.bio,
+      authProvider: user.authProvider,
+      isProfileComplete: !!(
+        user.phone &&
+        user.dateOfBirth &&
+        user.gender !== "Khác"
+      ),
+    };
+
     res.json({
       success: true,
       message: "Đăng nhập thành công",
       token,
-      user: {
-        id: user._id,
-        username: user.username,
-        email: user.email,
-        avatar: user.avatar,
-        authProvider: user.authProvider,
-        isProfileComplete: !!(
-          user.phone &&
-          user.dateOfBirth &&
-          user.gender !== "Khác"
-        ),
-      },
+      user: userResponse,
     });
   } catch (error) {
     console.error("Firebase login error:", error);
