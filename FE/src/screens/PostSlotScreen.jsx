@@ -405,7 +405,7 @@ export default function PostSlotScreen() {
           <View style={styles.modalContainer}>
             <View style={styles.modalContent}>
               <Typography variant="label">Chọn trình độ</Typography>
-              {['Người mới', 'Chuyên nghiệp','Trung bình', 'Chuyên nghiệp', 'Cao cấp'].map((level, index) => (
+              {['Người mới', 'Trung bình', 'Cao cấp'].map((level, index) => (
                 <TouchableOpacity
                   key={index} // Sử dụng chỉ số làm khóa
                   style={styles.optionItem}

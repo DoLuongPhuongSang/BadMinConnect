@@ -12,19 +12,26 @@ import MapView, { Marker } from "react-native-maps";
 import * as Location from "expo-location";
 import { Picker } from "@react-native-picker/picker";
 import Ionicons from "react-native-vector-icons/Ionicons";
-import { COURT_URL } from "../config/api.config";
+import { useNavigation } from "@react-navigation/native";
 
 export default function SearchScreen() {
+  const navigation = useNavigation();
+
   const [courts, setCourts] = useState([]);
-  const [filteredCourts, setFilteredCourts] = useState([]);
+  const [filtered, setFiltered] = useState([]);
+
+  const [mode, setMode] = useState("courts"); // "courts" or "slots"
+
   const [priceRange, setPriceRange] = useState("0-300000");
-  const [timeFilter, setTimeFilter] = useState("all");
-  const [typeFilter, setTypeFilter] = useState("all");
-  const [sortOption, setSortOption] = useState("rating");
+  const [levelFilter, setLevelFilter] = useState("all");
+  const [dateFilter, setDateFilter] = useState("all");
+  const [missingFilter, setMissingFilter] = useState("all");
+
   const [userLocation, setUserLocation] = useState(null);
   const [filterVisible, setFilterVisible] = useState(false);
 
-  // Lấy vị trí
+  const API_URL = process.env.EXPO_PUBLIC_API_URL;
+
   useEffect(() => {
     (async () => {
       const { status } = await Location.requestForegroundPermissionsAsync();
@@ -40,145 +47,200 @@ export default function SearchScreen() {
     })();
   }, []);
 
-  // Lấy dữ liệu sân
+  // ============================
+  // FETCH COURTS DEFAULT
+  // ============================
   useEffect(() => {
-    fetch(COURT_URL)
-      .then((res) => res.json())
-      .then((data) => {
-        const formatted = data
-          .map((c) => ({
-            ...c,
-            id: c.id || c._id,
-            lat: Number(c.lat),
-            lng: Number(c.lng),
-            price: Number(String(c.price).trim()),
-            rating: Number(c.rating),
-          }))
-          .filter((c) => c.lat && c.lng);
+    const fetchCourts = async () => {
+      try {
+        const res = await fetch(`${API_URL}/api/courts`);
+        const data = await res.json();
+
+        const formatted = data.map((c) => ({
+          id: c._id,
+          name: c.name,
+          lat: c.location.coordinates[1],
+          lng: c.location.coordinates[0],
+          price: c.priceRange?.min || 50000,
+          rating: c.rating || 4.5,
+        }));
+
         setCourts(formatted);
-        setFilteredCourts(formatted);
-      })
-      .catch((err) => console.log("Fetch error:", err));
+        setFiltered(formatted);
+      } catch (e) {
+        console.log("Fetch COURT error:", e);
+      }
+    };
+
+    fetchCourts();
   }, []);
 
-  // Lọc dữ liệu
-  useEffect(() => {
-    let result = [...courts];
+  // ============================
+  // FETCH SLOT DATA (FILTERED)
+  // ============================
+  const fetchSlotsWithFilter = async () => {
+    try {
+      const [minPrice, maxPrice] = priceRange.split("-");
 
-    // Price
-    const [minPrice, maxPrice] = priceRange.split("-").map(Number);
+      let api = `${API_URL}/api/slots?minPrice=${minPrice}&maxPrice=${maxPrice}`;
 
-    // Nếu minPrice = 0 => bao gồm minPrice
-    // Nếu minPrice > 0 => chỉ lấy giá lớn hơn minPrice
-    result = result.filter((c) => {
-      if (minPrice === 0) return c.price >= minPrice && c.price <= maxPrice;
-      return c.price > minPrice && c.price <= maxPrice;
-    });
+      if (levelFilter !== "all") api += `&level=${levelFilter}`;
 
-    // Time
-    const TIME_RANGES = {
-      morning: [5, 12],
-      afternoon: [12, 18],
-      night: [18, 23],
-    };
-    if (timeFilter !== "all") {
-      const [filterStart, filterEnd] = TIME_RANGES[timeFilter];
-      result = result.filter((c) => {
-        const openHour = Number(c.open?.split(":")[0]);
-        const closeHour = Number(c.close?.split(":")[0]);
-        return openHour < filterEnd && closeHour > filterStart;
-      });
+      // --- DATE FILTER ---
+      const today = new Date();
+      if (dateFilter === "today") {
+        api += `&date=${today.toISOString().split("T")[0]}`;
+      }
+      if (dateFilter === "tomorrow") {
+        const t = new Date(today);
+        t.setDate(t.getDate() + 1);
+        api += `&date=${t.toISOString().split("T")[0]}`;
+      }
+      if (dateFilter === "7days") {
+        const end = new Date(today);
+        end.setDate(end.getDate() + 7);
+        api += `&startDate=${today.toISOString().split("T")[0]}&endDate=${end
+          .toISOString()
+          .split("T")[0]}`;
+      }
+
+      // --- MISSING FILTER ---
+      if (missingFilter !== "all") {
+        if (missingFilter === "3+") api += `&missingMin=3`;
+        else api += `&missing=${missingFilter}`;
+      }
+
+      const res = await fetch(api);
+      const data = await res.json();
+
+      if (!data.slots) return;
+
+      const formatted = data.slots
+        .map((s) => ({
+          id: s._id,
+          title: s.title,
+          lat: s.location.coordinates[1],
+          lng: s.location.coordinates[0],
+          price: s.pricePerPerson,
+          startTime: s.startTime,
+          endTime: s.endTime,
+          level: s.level,
+          missingPlayers: s.maxPlayers - s.currentPlayers,
+          date: s.date,
+        }))
+        .filter((s) => s.lat && s.lng);
+
+      setFiltered(formatted);
+    } catch (err) {
+      console.log("Fetch SLOT error:", err);
     }
+  };
 
-    // Type
-    if (typeFilter !== "all") {
-      result = result.filter((c) => c.type === typeFilter);
-    }
+  const resetFilters = () => {
+    setMode("courts");
+    setFiltered(courts);
+    setPriceRange("0-300000");
+    setLevelFilter("all");
+    setDateFilter("all");
+    setMissingFilter("all");
+    setFilterVisible(false);
+  };
 
-    // Sort
-    if (sortOption === "rating") result.sort((a, b) => b.rating - a.rating);
-    if (sortOption === "distance" && userLocation) {
-      result.sort((a, b) => {
-        const d1 = getDistance(userLocation, a);
-        const d2 = getDistance(userLocation, b);
-        return d1 - d2;
-      });
-    }
-
-    setFilteredCourts(result);
-  }, [priceRange, timeFilter, typeFilter, sortOption, courts]);
-
-  const getDistance = (user, court) =>
+  const getDistance = (user, point) =>
     Math.sqrt(
-      Math.pow(user.latitude - court.lat, 2) +
-        Math.pow(user.longitude - court.lng, 2)
+      Math.pow(user.latitude - point.lat, 2) +
+        Math.pow(user.longitude - point.lng, 2)
     );
 
   if (!userLocation)
-    return <ActivityIndicator size="large" style={styles.loading} />;
+    return <ActivityIndicator size="large" style={{ marginTop: 50 }} />;
 
   return (
     <View style={styles.container}>
-      <TouchableOpacity
-        style={styles.filterButton}
-        onPress={() => setFilterVisible(true)}
-      >
-        <Ionicons name="filter" size={28} color="#000" />
-        <Text style={styles.filterText}>Bộ lọc</Text>
-      </TouchableOpacity>
+      {/* ============================
+            FILTER BUTTON + RESET BUTTON
+      ============================= */}
+      <View style={styles.topBar}>
+        <TouchableOpacity
+          style={styles.filterButton}
+          onPress={() => setFilterVisible(true)}
+        >
+          <Ionicons name="filter" size={26} />
+          <Text style={{ marginLeft: 6 }}>Bộ lọc</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.resetButton} onPress={resetFilters}>
+          <Ionicons name="refresh" size={22} color="#fff" />
+          <Text style={{ color: "#fff", marginLeft: 4 }}>Reset</Text>
+        </TouchableOpacity>
+      </View>
+
 
       <Modal visible={filterVisible} animationType="slide" transparent>
         <View style={styles.modalWrapper}>
           <View style={styles.modalContent}>
             <Text style={styles.modalTitle}>Bộ lọc tìm kiếm</Text>
 
-            <Text style={styles.label}>Khoảng giá</Text>
+            {/* PRICE RANGE */}
+            <Text style={styles.label}>Giá tiền / người</Text>
             <Picker
               selectedValue={priceRange}
               onValueChange={setPriceRange}
               style={styles.picker}
             >
-              <Picker.Item label="0 - 50.000đ" value="0-50000" />
-              <Picker.Item label="50.000 - 150.000đ" value="50000-150000" />
-              <Picker.Item label="150.000 - 250.000đ" value="150000-250000" />
+              <Picker.Item label="0 – 50.000đ" value="0-50000" />
+              <Picker.Item label="50.000 – 150.000đ" value="50000-150000" />
+              <Picker.Item label="150.000 – 300.000đ" value="150000-300000" />
             </Picker>
 
-            <Text style={styles.label}>Thời gian</Text>
+            {/* LEVEL */}
+            <Text style={styles.label}>Trình độ</Text>
             <Picker
-              selectedValue={timeFilter}
-              onValueChange={setTimeFilter}
+              selectedValue={levelFilter}
+              onValueChange={setLevelFilter}
               style={styles.picker}
             >
               <Picker.Item label="Tất cả" value="all" />
-              <Picker.Item label="Buổi sáng" value="morning" />
-              <Picker.Item label="Buổi chiều" value="afternoon" />
-              <Picker.Item label="Buổi tối" value="night" />
+              <Picker.Item label="Người mới" value="beginner" />
+              <Picker.Item label="Trung bình" value="intermediate" />
+              <Picker.Item label="Nâng cao" value="advanced" />
             </Picker>
 
-            <Text style={styles.label}>Loại sân</Text>
+
+            {/* NGÀY CHƠI */}
+            <Text style={styles.label}>Ngày chơi</Text>
             <Picker
-              selectedValue={typeFilter}
-              onValueChange={setTypeFilter}
+              selectedValue={dateFilter}
+              onValueChange={setDateFilter}
               style={styles.picker}
             >
               <Picker.Item label="Tất cả" value="all" />
-              <Picker.Item label="Trong nhà" value="indoor" />
-              <Picker.Item label="Ngoài trời" value="outdoor" />
+              <Picker.Item label="Hôm nay" value="today" />
+              <Picker.Item label="Ngày mai" value="tomorrow" />
+              <Picker.Item label="7 ngày tới" value="7days" />
             </Picker>
 
-            <Text style={styles.label}>Sắp xếp</Text>
+            {/* SỐ NGƯỜI THIẾU */}
+            <Text style={styles.label}>Số người thiếu</Text>
             <Picker
-              selectedValue={sortOption}
-              onValueChange={setSortOption}
+              selectedValue={missingFilter}
+              onValueChange={setMissingFilter}
               style={styles.picker}
             >
-              <Picker.Item label="Theo đánh giá ⭐" value="rating" />
-              <Picker.Item label="Gần nhất 🧭" value="distance" />
+              <Picker.Item label="Tất cả" value="all" />
+              <Picker.Item label="1 người" value="1" />
+              <Picker.Item label="2 người" value="2" />
+              <Picker.Item label="3+ người" value="3+" />
             </Picker>
 
+            {/* APPLY */}
             <TouchableOpacity
               style={styles.applyBtn}
-              onPress={() => setFilterVisible(false)}
+              onPress={() => {
+                setMode("slots");
+                fetchSlotsWithFilter();
+                setFilterVisible(false);
+              }}
             >
               <Text style={styles.applyText}>Áp dụng</Text>
             </TouchableOpacity>
@@ -186,6 +248,9 @@ export default function SearchScreen() {
         </View>
       </Modal>
 
+      {/* ============================
+            MAP
+      ============================= */}
       <MapView
         style={styles.map}
         initialRegion={{
@@ -195,19 +260,37 @@ export default function SearchScreen() {
           longitudeDelta: 0.02,
         }}
       >
+        {/* USER */}
         <Marker
           coordinate={userLocation}
           title="Bạn đang ở đây"
           pinColor="blue"
         />
-        {filteredCourts.map((court) => (
-          <Marker
-            key={court.id}
-            coordinate={{ latitude: court.lat, longitude: court.lng }}
-            title={court.name}
-            description={`Giá: ${court.price}đ - ⭐${court.rating}`}
-          />
-        ))}
+
+        {/* COURTS MARKERS */}
+        {mode === "courts" &&
+          filtered.map((court) => (
+            <Marker
+              key={court.id}
+              coordinate={{ latitude: court.lat, longitude: court.lng }}
+              title={court.name}
+              description={`Giá: ${court.price.toLocaleString()}đ`}
+            />
+          ))}
+
+        {/* SLOTS MARKERS */}
+        {mode === "slots" &&
+          filtered.map((slot) => (
+            <Marker
+              key={slot.id}
+              coordinate={{ latitude: slot.lat, longitude: slot.lng }}
+              title={slot.title}
+              description={`${slot.price.toLocaleString()}đ/người`}
+              onPress={() =>
+                navigation.navigate("SlotDetailScreen", { slotId: slot.id })
+              }
+            />
+          ))}
       </MapView>
     </View>
   );
@@ -215,26 +298,54 @@ export default function SearchScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  loading: { marginTop: 40 },
-  filterButton: {
+
+  topBar: {
     flexDirection: "row",
-    alignItems: "center",
     padding: 10,
     backgroundColor: "#f2f2f2",
     borderBottomWidth: 1,
     borderColor: "#ddd",
+    alignItems: "center",
   },
-  filterText: { marginLeft: 5, fontSize: 16 },
+
+  filterButton: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+
+  resetButton: {
+    flexDirection: "row",
+    marginLeft: "auto",
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    backgroundColor: "#004528",
+    borderRadius: 6,
+    alignItems: "center",
+  },
+
   modalWrapper: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.3)",
     justifyContent: "center",
     padding: 20,
   },
-  modalContent: { backgroundColor: "#fff", padding: 15, borderRadius: 10 },
-  modalTitle: { fontSize: 18, fontWeight: "bold", marginBottom: 10 },
+
+  modalContent: {
+    backgroundColor: "#fff",
+    borderRadius: 10,
+    padding: 15,
+  },
+
+  modalTitle: { fontSize: 18, fontWeight: "bold" },
+
   label: { marginTop: 10 },
-  picker: { backgroundColor: "#eee", borderRadius: 8, marginTop: 5 },
+
+  picker: {
+    backgroundColor: "#eee",
+    borderRadius: 8,
+    marginTop: 5,
+  },
+
   applyBtn: {
     marginTop: 15,
     backgroundColor: "#004528",
@@ -242,6 +353,8 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: "center",
   },
+
   applyText: { color: "#fff", fontWeight: "bold" },
+
   map: { flex: 1 },
 });
