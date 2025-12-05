@@ -11,6 +11,8 @@ import { useNavigation } from "@react-navigation/native";
 import MapView, { Marker } from 'react-native-maps';
 import * as ImagePicker from 'expo-image-picker';
 import { AppColors } from "../constants/theme";
+import * as FileSystem from "expo-file-system";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export default function PostSlotScreen() {
   const [title, setTitle] = useState("");
@@ -32,11 +34,21 @@ export default function PostSlotScreen() {
   const [selectedShuttle, setSelectedShuttle] = useState("");
   const [showLevelModal, setShowLevelModal] = useState(false);
   const [showShuttleModal, setShowShuttleModal] = useState(false);
+  const [showDatePicker, setShowDatePicker] = useState(false);
 
   // Chọn bản đồ
   const [showMap, setShowMap] = useState(false);
   const [marker, setMarker] = useState(null);
+  const handleDateChange = (event, selectedDate) => {
+    const currentDate = selectedDate || date;
+    setShowDatePicker(false);
+    setDate(currentDate); // Cập nhật ngày đã chọn
+  };
 
+  const formatDate = (date) => {
+    if (!date) return "";
+    return date.toLocaleDateString(); // Định dạng ngày theo định dạng địa phương
+  };
   const navigation = useNavigation();
   const [images, setImages] = useState([]); // Lưu nhiều ảnh
   const pickImage = async () => {
@@ -57,7 +69,92 @@ export default function PostSlotScreen() {
       setImages(prev => [...prev, ...selected].slice(0, 5)); // Giới hạn tối đa 5 ảnh
     }
   };
+  //hàm chuyển uri sang base64
+  const uriToBase64 = async (uri) => {
+    const base64 = await FileSystem.readAsStringAsync(uri, {
+      encoding: FileSystem.EncodingType.Base64,
+    });
+    return `data:image/jpeg;base64,${base64}`;
+  };
 
+  const submitSlot = async () => {
+    if (!title || !date || !startTime || !endTime || !address ||
+        !selectedLevel || !selectedShuttle || !missing || !price) {
+      alert("Vui lòng nhập đầy đủ thông tin bắt buộc!");
+      return;
+    }
+
+    const token = await AsyncStorage.getItem("token");
+    if (!token) {
+      alert("Bạn chưa đăng nhập!");
+      return;
+    }
+
+    // Convert images
+    let base64Images = [];
+    for (let img of images) {
+      const base64 = await uriToBase64(img);
+      base64Images.push(base64);
+    }
+
+    const body = {
+      courtId: null,
+      title,
+      description,
+      date: date.toISOString().split("T")[0],   // ⭐ FIX DATE
+      startTime: startTime.toTimeString().slice(0, 5),
+      endTime: endTime.toTimeString().slice(0, 5),
+      level:
+        selectedLevel === "Người mới"
+          ? "beginner"
+          : selectedLevel === "Trung bình"
+          ? "intermediate"
+          : "advanced",
+      playType: "doubles",
+      shuttleType: selectedShuttle === "Lông vũ" ? "feather" : "plastic",
+      maxPlayers: Number(missing) + 1,
+      missingPlayers: Number(missing),
+      pricePerPerson: Number(price),
+
+      images: base64Images,
+
+      address,
+      location: {
+        type: "Point",
+        coordinates: [
+          marker ? marker.longitude : 0,
+          marker ? marker.latitude : 0,
+        ],
+      },
+    };
+
+    try {
+      const API_URL = process.env.EXPO_PUBLIC_API_URL;
+
+      const response = await fetch(`${API_URL}/api/slots`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(body),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        console.log("Server error:", data);
+        alert("Lỗi đăng slot: " + data.message);
+        return;
+      }
+
+      alert("Đăng slot thành công!");
+      navigation.goBack();
+    } catch (err) {
+      console.log(err);
+      alert("Không thể kết nối server!");
+    }
+  };
 
   return (
     <View style={styles.wrapper}>
@@ -104,11 +201,20 @@ export default function PostSlotScreen() {
         {/* Ngày chơi */}
         <Input
           label="Ngày chơi"
-          value={date}
-          onChangeText={setDate}
-          placeholder=""
+          value={date ? formatDate(date) : ""} // Định dạng ngày để hiển thị
+          onFocus={() => setShowDatePicker(true)} // Mở DatePicker khi nhấn vào Input
+          placeholder="Chọn ngày"
           labelStyle={styles.labelPlaceholderColor}
         />
+
+        {showDatePicker && (
+          <DateTimePicker
+            value={date ? new Date(date) : new Date()} // Giá trị mặc định là ngày hiện tại
+            mode="date"
+            display="default"
+            onChange={handleDateChange}
+          />
+        )}
 
         {/* Giờ bắt đầu & Giờ kết thúc */}
         <View style={styles.row}>
@@ -299,9 +405,9 @@ export default function PostSlotScreen() {
           <View style={styles.modalContainer}>
             <View style={styles.modalContent}>
               <Typography variant="label">Chọn trình độ</Typography>
-              {['Người mới', 'Chuyên nghiệp'].map((level) => (
+              {['Người mới', 'Chuyên nghiệp','Trung bình', 'Chuyên nghiệp', 'Cao cấp'].map((level, index) => (
                 <TouchableOpacity
-                  key={level}
+                  key={index} // Sử dụng chỉ số làm khóa
                   style={styles.optionItem}
                   onPress={() => {
                     setSelectedLevel(level);
@@ -447,7 +553,7 @@ export default function PostSlotScreen() {
         />
         <Button
           title="Đăng slot"
-          onPress={() => {}}
+          onPress={submitSlot}
           style={{ flex: 1, marginLeft: 10 }}
           fullWidth
         />
@@ -627,29 +733,6 @@ export const styles = StyleSheet.create({
     shadowOpacity: 0.06,
     shadowRadius: 4,
     elevation: 3,
-  },
-  // soften borders to match design
-  timeBox: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.08)",
-    borderRadius: 10,
-    padding: 10,
-    backgroundColor: "#fff",
-    marginTop: 2,
-  },
-  inputWrapper: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.08)",
-    borderRadius: 10,
-    backgroundColor: "white",
-    paddingHorizontal: 10,
-    marginTop: 10,
-    height: 44,
   },
   mapBtn: {
     flexDirection: "row",

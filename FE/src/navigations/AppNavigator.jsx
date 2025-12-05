@@ -47,9 +47,9 @@ export const AppStackNavigator = () => {
             <Stack.Screen name="PostSlotScreen" component={PostSlotScreen} />
             <Stack.Screen name="ChatDetail" component={ChatDetail} />
             <Stack.Screen name="NotificationsScreen" component={NotificationsScreen} />
-            <Stack.Screen name="SlotDetail" component={SlotDetailScreen} />
-            <Stack.Screen name="CourtList" component={CourtListScreen} />
-            <Stack.Screen name="GroupList" component={GroupListScreen} />
+            <Stack.Screen name="SlotDetailScreen" component={SlotDetailScreen} />
+            <Stack.Screen name="CourtListScreen" component={CourtListScreen} />
+            <Stack.Screen name="GroupListScreen" component={GroupListScreen} />
 
             {/* Màn hình có header riêng */}
             <Stack.Screen

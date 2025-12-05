@@ -28,7 +28,7 @@ const HomeScreen = ({ navigation }) => {
       const token = await AsyncStorage.getItem("token");
       if (!token) return;
 
-      const socket = io("http://10.233.88.85:3000", {
+      const socket = io("http://10.199.32.85:3000", {
         auth: { token },
         transports: ["websocket"],
       });
@@ -61,8 +61,8 @@ const HomeScreen = ({ navigation }) => {
   // -----------------------------
   const categories = [
     { id: 1, title: "Slot vãng lai", color: "#E8FF38", borderColor: "#DEDE32" },
-    { id: 2, title: "Sân cầu lông", color: "#7EFF4F", borderColor: "#00A71F" },
-    { id: 3, title: "Nhóm cầu lông", color: "#5990FF", borderColor: "#002687", route: "PlayerListScreen" },
+    { id: 2, title: "Sân cầu lông", color: "#7EFF4F", borderColor: "#00A71F", route: "CourtListScreen" },
+    { id: 3, title: "Nhóm cầu lông", color: "#5990FF", borderColor: "#002687", route: "GroupListScreen" },
   ];
 
   const nearbySlots = [
@@ -152,24 +152,6 @@ const HomeScreen = ({ navigation }) => {
           </View>
         </View>
       </ScrollView>
-
-      {/* Quick access to Courts list for testing */}
-      <View style={{ padding: 12, borderTopWidth: 1, borderColor: '#EEE', backgroundColor: AppColors.white }}>
-        <TouchableOpacity
-          style={{ backgroundColor: AppColors.primary, padding: 12, borderRadius: 10, alignItems: 'center' }}
-          onPress={() => navigation.navigate('CourtList')}
-        >
-          <Text style={{ color: '#fff', fontWeight: '700' }}>Danh sách sân</Text>
-        </TouchableOpacity>
-      </View>
-      <View style={{ padding: 12, borderTopWidth: 1, borderColor: '#EEE', backgroundColor: AppColors.white }}>
-        <TouchableOpacity
-          style={{ backgroundColor: AppColors.primary, padding: 12, borderRadius: 10, alignItems: 'center' }}
-          onPress={() => navigation.navigate('GroupList')}
-        >
-          <Text style={{ color: '#fff', fontWeight: '700' }}>Danh sách nhóm</Text>
-        </TouchableOpacity>
-      </View>
 
       {/* Toast */}
       <Toast />
