@@ -149,11 +149,6 @@ export default function PostSlotScreen() {
     setMapSelectVisible(false);
   };
 
-  // Map modal selection: highlight when user taps marker
-  const onMapMarkerPress = (court) => {
-    setHighlightedCourt(court);
-  };
-
   // Submit slot
   const submitSlot = async () => {
     if (

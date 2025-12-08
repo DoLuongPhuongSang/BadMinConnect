@@ -1,7 +1,7 @@
 const Slot = require("../models/Slot");
 const Booking = require("../models/Booking");
 const Court = require("../models/Court");
-const cloudinary = require("../config/cloudinary");
+const { uploadImage } = require("../config/cloudinary");
 
 const calculateDistance = (lat1, lon1, lat2, lon2) => {
   const R = 6371;
@@ -15,77 +15,82 @@ const calculateDistance = (lat1, lon1, lat2, lon2) => {
   return R * c;
 };
 
-  exports.createSlot = async (req, res) => {
-    try {
-      const {
-        courtId,
-        title,
-        description,
-        date,
-        startTime,
-        endTime,
-        level,
-        playType,
-        shuttleType,
-        maxPlayers,
-        missingPlayers,
-        pricePerPerson,
-        location,
-        address,
-      } = req.body;
+exports.createSlot = async (req, res) => {
+  try {
+    const {
+      courtId,
+      title,
+      description,
+      date,
+      startTime,
+      endTime,
+      level,
+      playType,
+      shuttleType,
+      maxPlayers,
+      missingPlayers,
+      pricePerPerson,
+      images,
+      location,
+      address,
+    } = req.body;
 
-      // -------- LOCATION --------
-      let finalLocation;
-      try {
-        const loc = JSON.parse(location);
-        finalLocation = {
-          type: "Point",
-          coordinates: loc.coordinates,
-        };
-      } catch (e) {
-        return res.status(400).json({ message: "Location must be JSON" });
-      }
+     // Validate vị trí
+    if (!location || !location.coordinates || location.coordinates.length !== 2) {
+      return res.status(400).json({ message: "Valid location coordinates are required" });
+    }
 
-      // -------- UPLOAD IMAGES --------
-      let uploadedImages = [];
+    // === UPLOAD IMAGE BASE64 TO CLOUDINARY === //
+    let uploadedImages = [];
 
-      if (req.files?.length > 0) {
-        for (const file of req.files) {
-          const url = await cloudinary.uploadImageBuffer(file.buffer);
+    if (images && images.length > 0) {
+      for (const img of images) {
+        try {
+          const url = await uploadImage(img);
           uploadedImages.push(url);
+        } catch (err) {
+          console.error("Upload failed:", err);
         }
       }
-
-      const slot = await Slot.create({
-        court: courtId || null,
-        organizer: req.user._id,
-        title,
-        description,
-        date: new Date(date),
-        startTime,
-        endTime,
-        level,
-        playType,
-        shuttleType,
-        maxPlayers,
-        missingPlayers,
-        pricePerPerson,
-        images: uploadedImages,
-        location: finalLocation,
-        address,
-        status: "open",
-      });
-
-      const populated = await Slot.findById(slot._id)
-        .populate("organizer", "username avatar rating")
-        .populate("court", "name address");
-
-      res.status(201).json(populated);
-    } catch (err) {
-      res.status(500).json({ message: err.message });
     }
-  };
 
+    // Create slot
+    const slot = new Slot({
+      court: courtId || null,
+      organizer: req.user._id,
+      title,
+      description,
+      date: new Date(date),
+      startTime,
+      endTime,
+      level,
+      playType,
+      shuttleType,
+      maxPlayers,
+      missingPlayers,
+      pricePerPerson,
+      images: uploadedImages,
+      location: {
+        type: "Point",
+        coordinates: location.coordinates,
+      },
+      address,
+      status: "open",
+    });
+
+    await slot.save();
+
+    // === Populate để trả về dữ liệu đầy đủ === //
+    const populatedSlot = await Slot.findById(slot._id)
+      .populate("organizer", "username avatar rating")
+      .populate("court", "name address images");
+
+    res.status(201).json(populatedSlot);
+
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
 
 exports.getSlots = async (req, res) => {
   try {
@@ -218,60 +223,24 @@ exports.updateSlot = async (req, res) => {
     const { id } = req.params;
 
     const slot = await Slot.findById(id);
-    if (!slot) return res.status(404).json({ message: "Slot not found" });
+
+    if (!slot) {
+      return res.status(404).json({ message: "Slot not found" });
+    }
 
     if (slot.organizer.toString() !== req.user._id.toString()) {
-      return res.status(403).json({ message: "Not authorized" });
+      return res.status(403).json({ message: "Not authorized to update this slot" });
     }
 
-    let updateData = { ...req.body };
-
-    // -------- PARSE EXISTING IMAGES --------
-    let finalImages = slot.images;
-
-    if (req.body.existingImages) {
-      try {
-        finalImages = JSON.parse(req.body.existingImages);
-      } catch (e) {
-        return res.status(400).json({ message: "existingImages must be JSON" });
-      }
-    }
-
-    // -------- UPLOAD NEW IMAGES --------
-    if (req.files?.length > 0) {
-      for (const file of req.files) {
-        const url = await cloudinary.uploadImage(file.path);
-        finalImages.push(url);
-      }
-    }
-
-    updateData.images = finalImages;
-
-    // -------- LOCATION --------
-    if (req.body.location) {
-      try {
-        const loc = JSON.parse(req.body.location);
-        updateData.location = {
-          type: "Point",
-          coordinates: loc.coordinates,
-        };
-      } catch (e) {
-        return res.status(400).json({ message: "Location must be JSON" });
-      }
-    }
-
-    const updatedSlot = await Slot.findByIdAndUpdate(id, updateData, {
-      new: true,
-    })
+    const updatedSlot = await Slot.findByIdAndUpdate(id, req.body, { new: true })
       .populate("organizer", "username avatar rating")
       .populate("court", "name address");
 
     res.json(updatedSlot);
-  } catch (err) {
-    res.status(500).json({ message: err.message });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
   }
 };
-
 
 exports.deleteSlot = async (req, res) => {
   try {

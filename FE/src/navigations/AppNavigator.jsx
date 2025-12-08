@@ -17,7 +17,7 @@ import NotificationsScreen from "../screens/NotificationsScreen";
 import SlotDetailScreen from "../screens/SlotDetailScreen";
 import CourtListScreen from "../screens/CourtListScreen";
 import GroupListScreen from "../screens/GroupListScreen";
-
+import SlotListScreen from "../screens/SlotListScreen";
 import { AppColors, AppSizes } from "../constants/theme";
 
 const Stack = createNativeStackNavigator();
@@ -50,7 +50,7 @@ export const AppStackNavigator = () => {
             <Stack.Screen name="SlotDetailScreen" component={SlotDetailScreen} />
             <Stack.Screen name="CourtListScreen" component={CourtListScreen} />
             <Stack.Screen name="GroupListScreen" component={GroupListScreen} />
-
+            <Stack.Screen name="SlotListScreen" component={SlotListScreen} />
             {/* Màn hình có header riêng */}
             <Stack.Screen
               name="PaymentScreen"

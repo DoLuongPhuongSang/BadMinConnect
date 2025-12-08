@@ -57,7 +57,7 @@ const HomeScreen = ({ navigation }) => {
   // Dữ liệu mẫu
   // -----------------------------
   const categories = [
-    { id: 1, title: "Slot vãng lai", color: "#E8FF38", borderColor: "#DEDE32", route: "SlotDetailScreen" },
+    { id: 1, title: "Slot vãng lai", color: "#E8FF38", borderColor: "#DEDE32", route: "SlotListScreen" },
     { id: 2, title: "Sân cầu lông", color: "#7EFF4F", borderColor: "#00A71F", route: "CourtListScreen" },
     { id: 3, title: "Nhóm cầu lông", color: "#5990FF", borderColor: "#002687", route: "GroupListScreen" },
   ];
