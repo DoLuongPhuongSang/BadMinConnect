@@ -7,8 +7,10 @@ import {
   TouchableOpacity,
   FlatList,
   ActivityIndicator,
+  Linking,
 } from "react-native";
 import { Typography } from "../components/ui/Typography";
+import { Ionicons } from "@expo/vector-icons";
 import { Button } from "../components/ui/Button";
 import { AppColors } from "../constants/theme";
 import { useNavigation, useRoute } from "@react-navigation/native";
@@ -132,16 +134,20 @@ export default function SlotDetailScreen() {
 
   return (
     <View style={styles.container}>
-      <ScrollView contentContainerStyle={styles.scroll}>
-        <View style={styles.headerRow}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-            <Image source={{ uri: "https://placehold.co/20x20" }} style={{ width: 20, height: 20 }} />
-          </TouchableOpacity>
-          <Typography variant="heading2">Chi tiết slot vãng lai</Typography>
-        </View>
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <Ionicons name="chevron-back" size={24} color={AppColors.primary} />
+        </TouchableOpacity>
 
+        <Typography variant="heading2" style={styles.headerTitle}>
+          Chi tiết Slot
+        </Typography>
+
+        <View style={{ width: 24 }} />
+      </View>
+      <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.card}>
-          <Typography variant="heading1">{slot.title}</Typography>
+          <Typography variant="heading2">{slot.title}</Typography>
 
           <View style={styles.rowBetweenTop}>
             <View style={styles.tagsRow}>
@@ -168,7 +174,7 @@ export default function SlotDetailScreen() {
             />
             <View style={{ flex: 1, marginLeft: 12 }}>
               <Typography variant="smallText">Người tổ chức</Typography>
-              <Typography variant="heading2">{slot.organizer?.username || "Không rõ"}</Typography>
+              <Typography variant="heading4">{slot.organizer?.username || "Không rõ"}</Typography>
               <Typography variant="smallText" style={styles.mutedText}>
                 {slot.organizer?.phone || "Không có số điện thoại"}
               </Typography>
@@ -260,14 +266,31 @@ export default function SlotDetailScreen() {
         </View>
       </ScrollView>
 
-      <View style={styles.bottomBar}>
-        <View style={{ flex: 1, marginRight: 6 }}>
-          <Button title="Liên hệ" onPress={() => {}} variant="outline" />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Button title="Đăng ký tham gia" onPress={() => {}} />
-        </View>
-      </View>
+<View style={styles.bottomBar}>
+  <View style={{ flex: 1, marginRight: 6 }}>
+    <Button
+      title="Liên hệ"
+      onPress={() => {
+        const phoneNumber = slot.organizer?.phone;
+        if (phoneNumber) {
+          Linking.openURL(`tel:${phoneNumber}`);
+        } else {
+          alert("Người tổ chức chưa cung cấp số điện thoại");
+        }
+      }}
+      variant="outline"
+    />
+  </View>
+  <View style={{ flex: 1 }}>
+    <Button
+      title="Đăng ký tham gia"
+      onPress={() => {
+        navigation.navigate("PaymentScreen", { slotId: slot._id });
+      }}
+    />
+  </View>
+</View>
+
 
       <ImageViewing
         images={images.map((uri) => ({ uri }))}
@@ -281,8 +304,21 @@ export default function SlotDetailScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "transparent" },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderColor: "white",
+    backgroundColor: AppColors.white,
+  },
+  headerTitle: {
+    flex: 1,
+    textAlign: "center",
+  },
+
   scroll: { padding: 16, paddingBottom: 120 },
-  headerRow: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 8 },
   backButton: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
   card: { backgroundColor: AppColors.white, borderRadius: 14, padding: 16, marginBottom: 16, shadowColor: "#000", shadowOpacity: 0.05, shadowOffset: { width: 0, height: 1 }, elevation: 2 },
   rowBetweenTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
