@@ -12,7 +12,6 @@ const groupRoutes = require("./src/routes/groupRoutes");
 const jwt = require("jsonwebtoken");
 const courtRoutes = require("./src/routes/courtRoutes");
 const notificationRoutes = require("./src/routes/notificationRoutes");
-const jwt = require("jsonwebtoken");
 const paymentRoutes = require("./src/routes/paymentRoutes");
 const bookingRoutes = require("./src/routes/bookingRoutes");
 
