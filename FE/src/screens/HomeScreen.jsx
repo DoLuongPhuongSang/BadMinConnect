@@ -20,15 +20,12 @@ const HomeScreen = ({ navigation }) => {
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
 
-  // -----------------------------
-  // Socket.io realtime notification
-  // -----------------------------
   useEffect(() => {
     const initSocket = async () => {
       const token = await AsyncStorage.getItem("token");
       if (!token) return;
 
-      const socket = io("http://10.199.32.85:3000", {
+      const socket = io("http://10.121.237.85:3000", {
         auth: { token },
         transports: ["websocket"],
       });

@@ -25,14 +25,11 @@ import { useNavigation } from "@react-navigation/native";
 import MapView, { Marker } from "react-native-maps";
 import * as ImagePicker from "expo-image-picker";
 import { AppColors } from "../constants/theme";
-import * as FileSystem from "expo-file-system";
-import * as LegacyFileSystem from "expo-file-system/legacy";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export default function PostSlotScreen() {
   const navigation = useNavigation();
-  const API_URL = process.env.EXPO_PUBLIC_API_URL || "http://10.0.2.2:3000"; // fallback for emulator
-
+  const API_URL = process.env.EXPO_PUBLIC_API_URL;
   // form fields
   const [title, setTitle] = useState("");
   const [date, setDate] = useState(null);
@@ -66,12 +63,10 @@ export default function PostSlotScreen() {
   const [loadingCourts, setLoadingCourts] = useState(false);
   const [courtListVisible, setCourtListVisible] = useState(false);
   const [mapSelectVisible, setMapSelectVisible] = useState(false);
-  const [highlightedCourt, setHighlightedCourt] = useState(null); // used in map modal
+  const [highlightedCourt, setHighlightedCourt] = useState(null); 
 
   // selected court (if user chooses court from list or map) -> fills courtId/address/location
   const [selectedCourt, setSelectedCourt] = useState(null);
-
-
 
   // pick image
   const pickImage = async () => {
@@ -83,9 +78,9 @@ export default function PostSlotScreen() {
       }
 
       const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
-        allowsMultipleSelection: true,
-        quality: 0.8,
+        mediaTypes: ImagePicker.MediaTypeOptions.Images, // ✔ SỬA
+        allowsEditing: true,
+        quality: 1,
       });
 
       if (!result.canceled) {
@@ -97,21 +92,6 @@ export default function PostSlotScreen() {
       alert("Lỗi chọn ảnh");
     }
   };
-
-  // convert uri -> base64
-  const uriToBase64 = async (uri) => {
-    try {
-      const base64 = await FileSystem.readAsStringAsync(uri, {
-        encoding: "base64",
-      });
-      return `data:image/jpeg;base64,${base64}`;
-    } catch (error) {
-      console.log("Base64 conversion error:", error);
-      return null;
-    }
-  };
-
-
 
   // date formatting
   const formatDate = (d) => {
@@ -187,7 +167,7 @@ export default function PostSlotScreen() {
       !missing ||
       !price
     ) {
-      alert("Vui lòng nhập đầy đủ thông tin bắt buộc!");
+      alert("Vui lòng nhập đầy đủ thông tin!");
       return;
     }
 
@@ -198,79 +178,100 @@ export default function PostSlotScreen() {
     }
 
     try {
-      // convert images to base64
-      let base64Images = [];
-      for (let uri of images) {
-        const b = await uriToBase64(uri);
-        base64Images.push(b);
-      }
-
-      // choose courtId if selectedCourt, otherwise null
-      const courtId = selectedCourt?._id || null;
-
-      // if selectedCourt exists, prefer its coords; else fallback to manual marker
-      let coords = null;
-
-      if (selectedCourt) {
-        coords = [selectedCourt.lng, selectedCourt.lat];
-      } else if (marker) {
-        coords = [marker.longitude, marker.latitude];
-      }
-
-      if (!coords || coords.includes(undefined) || coords.includes(null)) {
-        alert("Bạn chưa chọn sân hoặc vị trí trên bản đồ!");
-        return;
-      }
-
-
-      const body = {
-        courtId,
+      const fields = {
         title,
         description,
-        date: date instanceof Date ? date.toISOString() : new Date(date).toISOString(),
+        date: date.toISOString(),
         startTime: startTime.toTimeString().slice(0, 5),
         endTime: endTime.toTimeString().slice(0, 5),
+
         level:
           selectedLevel === "Người mới"
             ? "beginner"
             : selectedLevel === "Trung bình"
             ? "intermediate"
             : "advanced",
+
         playType: "doubles",
+
         shuttleType: selectedShuttle === "Lông vũ" ? "feather" : "plastic",
+
         maxPlayers: Number(missing) + 1,
         missingPlayers: Number(missing),
         pricePerPerson: Number(price),
-        images: base64Images,
         address,
-        location: {
+        location: JSON.stringify({
           type: "Point",
-          coordinates: coords,
-        },
+          coordinates: selectedCourt
+            ? [selectedCourt.lng, selectedCourt.lat]
+            : marker
+            ? [marker.longitude, marker.latitude]
+            : [],
+        }),
       };
+
+      // --- TẠO FORM DATA ---
+      let formData = new FormData();
+
+      // append fields
+      Object.entries(fields).forEach(([key, value]) => {
+        formData.append(key, value);
+      });
+
+      // append images (expo-image-picker uri)
+      images.forEach((uri, index) => {
+        formData.append("images", {
+          uri: uri,
+          name: `slot_${Date.now()}_${index}.jpg`,
+          type: "image/jpeg",
+        });
+      });
+
+      console.log("Submitting to:", `${API_URL}/api/slots`);
 
       const res = await fetch(`${API_URL}/api/slots`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
+          // KHÔNG ĐƯỢC set Content-Type tay -> fetch tự đặt boundary
         },
-        body: JSON.stringify(body),
+        body: formData,
       });
 
       const data = await res.json();
+
       if (!res.ok) {
-        console.log("Server error response:", data);
-        alert("Lỗi đăng slot: " + (data.message || "Server error"));
+        console.log("Server error:", data);
+        alert(data.message || "Lỗi server, thử lại");
         return;
       }
 
       alert("Đăng slot thành công!");
-      navigation.goBack();
-    } catch (err) {
-      console.log("Submit err:", err);
-      alert("Không thể kết nối server!");
-    }
+      // reset form
+      setTitle("");
+      setDate(null);
+      setAddress("");
+      setMissing("");
+      setPrice("");
+      setDescription("");
+      setStartTime(null);
+      setEndTime(null);
+      setSelectedLevel("");
+      setSelectedShuttle("");
+      setImages([]);
+      setMarker(null);
+      setSelectedCourt(null);
+
+      if (navigation.canGoBack()) {
+        navigation.goBack();
+      } else {
+        navigation.navigate("HomeTabs");
+      }
+
+      } catch (err) {
+        console.log("Submit error:", err);
+        alert("Không thể kết nối tới server!");
+      }
   };
 
   // UI render helpers
