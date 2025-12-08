@@ -8,6 +8,7 @@ const NotificationController = require("./src/controllers/notification.controlle
 const authRoutes = require("./src/routes/authRoutes");
 const chatRoutes = require("./src/routes/chatRoutes");
 const userRoutes = require("./src/routes/userRoutes");
+const notificationRoutes = require("./src/routes/notificationRoutes");
 const jwt = require("jsonwebtoken");
 const courtRoutes = require("./src/routes/courtRoutes"); 
 
@@ -65,9 +66,10 @@ io.on("connection", (socket) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/chat", chatRoutes);
 app.use("/api/users", userRoutes);
-app.use("/api/courts", courtRoutes); // Thêm courtRoutes
+app.use("/api/courts", courtRoutes);
+app.use("/api/notifications", notificationRoutes);
 
-// Notification route
+// Legacy notification route (keep for backward compatibility)
 app.post("/notify", NotificationController.sendNotification);
 
 // Health check endpoint

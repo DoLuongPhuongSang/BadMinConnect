@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import {
   StyleSheet,
   Text,
@@ -13,48 +13,69 @@ import { Ionicons } from "@expo/vector-icons";
 import { AppColors } from "../constants/theme";
 import AppHeader from '../components/AppHeader';
 import Toast from "react-native-toast-message";
-import { io } from "socket.io-client";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import socketService from "../services/socketService";
+import { notificationService } from "../services/notificationService";
 
 const HomeScreen = ({ navigation }) => {
-  const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
 
   // -----------------------------
-  // Socket.io realtime notification
+  // Fetch unread count on mount
+  // -----------------------------
+  const fetchUnreadCount = useCallback(async () => {
+    try {
+      const count = await notificationService.getUnreadCount();
+      setUnreadCount(count);
+    } catch (error) {
+      console.error("Fetch unread count error:", error);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchUnreadCount();
+  }, [fetchUnreadCount]);
+
+  // -----------------------------
+  // Socket.io realtime notification - sử dụng socketService tập trung
   // -----------------------------
   useEffect(() => {
-    const initSocket = async () => {
-      const token = await AsyncStorage.getItem("token");
-      if (!token) return;
+    let unsubscribeNotification = null;
 
-      const socket = io("http://10.233.88.85:3000", {
-        auth: { token },
-        transports: ["websocket"],
-      });
+    const setupSocket = async () => {
+      try {
+        // Đảm bảo socket đã kết nối
+        await socketService.connect();
 
-      socket.on("connect", () => console.log("Socket connected:", socket.id));
+        // Lắng nghe notification event
+        unsubscribeNotification = notificationService.setupNotificationListener(
+          (data) => {
+            // Hiển thị Toast
+            Toast.show({
+              type: data.type === "chat" ? "info" : data.type === "booking" ? "success" : "info",
+              text1: data.title,
+              text2: data.body,
+              position: "top",
+              visibilityTime: 4000,
+            });
 
-      socket.on("notification", (data) => {
-        // Hiển thị Toast
-        Toast.show({
-          type: data.type === "chat" ? "info" : data.type === "booking" ? "success" : "info",
-          text1: data.title,
-          text2: data.body,
-          position: "top",
-          visibilityTime: 4000,
-        });
-
-        // Lưu vào danh sách notifications và tăng badge
-        setNotifications((prev) => [data, ...prev]);
-        setUnreadCount((prev) => prev + 1);
-      });
-
-      socket.on("disconnect", () => console.log("Socket disconnected"));
+            // Cập nhật unread count
+            fetchUnreadCount();
+          }
+        );
+      } catch (error) {
+        console.error("Setup socket notification error:", error);
+      }
     };
 
-    initSocket();
-  }, []);
+    setupSocket();
+
+    // Cleanup
+    return () => {
+      if (unsubscribeNotification) {
+        unsubscribeNotification();
+      }
+    };
+  }, [fetchUnreadCount]);
 
   // -----------------------------
   // Dữ liệu mẫu
@@ -84,8 +105,11 @@ const HomeScreen = ({ navigation }) => {
         title="BadMinConnect"
         unread={unreadCount}
         onPressNotifications={() => {
-          navigation.navigate('NotificationsScreen', { notifications });
-          setUnreadCount(0);
+          navigation.navigate('NotificationsScreen');
+          // Refresh unread count after navigating back
+          setTimeout(() => {
+            fetchUnreadCount();
+          }, 500);
         }}
       />
 
