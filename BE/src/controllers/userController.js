@@ -44,7 +44,7 @@ exports.getPlayers = async (req, res) => {
 
     const [players, total] = await Promise.all([
       User.find(query)
-        .select("username email phone avatar area level rating bio createdAt")
+        .select("username fullName email phone avatar area level rating bio createdAt")
         .sort({ rating: -1, createdAt: -1 })
         .skip(skip)
         .limit(parseInt(limit)),
@@ -75,7 +75,7 @@ exports.getPlayerById = async (req, res) => {
     const { playerId } = req.params;
 
     const player = await User.findById(playerId).select(
-      "username email phone avatar area level rating bio createdAt"
+      "username fullName email phone avatar area level rating bio createdAt"
     );
 
     if (!player) {
@@ -101,10 +101,11 @@ exports.getPlayerById = async (req, res) => {
 exports.updateProfile = async (req, res) => {
   try {
     const userId = req.user.userId;
-    const { username, phone, area, level, bio, avatar } = req.body;
+    const { username, fullName, phone, area, level, bio, avatar } = req.body;
 
     const updateData = {
       ...(username && { username }),
+      ...(fullName !== undefined && { fullName }),
       ...(phone && { phone }),
       ...(area && { area }),
       ...(level && { level }),
@@ -127,6 +128,32 @@ exports.updateProfile = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Failed to update profile",
+    });
+  }
+};
+
+exports.getProfile = async (req, res) => {
+  try {
+    const userId = req.user.userId;
+
+    const user = await User.findById(userId).select("-password");
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    res.json({
+      success: true,
+      user,
+    });
+  } catch (error) {
+    console.error("Get profile error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch profile",
     });
   }
 };

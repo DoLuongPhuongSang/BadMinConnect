@@ -9,7 +9,6 @@ import {
   TextInput,
   SafeAreaView,
 } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
 import { AppColors } from "../constants/theme";
 import AppHeader from '../components/AppHeader';
 import Toast from "react-native-toast-message";
@@ -58,8 +57,8 @@ const HomeScreen = ({ navigation }) => {
   // -----------------------------
   const categories = [
     { id: 1, title: "Slot vãng lai", color: "#E8FF38", borderColor: "#DEDE32", route: "SlotListScreen" },
-    { id: 2, title: "Sân cầu lông", color: "#7EFF4F", borderColor: "#00A71F", route: "CourtListScreen" },
-    { id: 3, title: "Nhóm cầu lông", color: "#5990FF", borderColor: "#002687", route: "GroupListScreen" },
+    { id: 2, title: "Sân cầu lông", color: "#7EFF4F", borderColor: "#00A71F", route: "CourtList" },
+    { id: 3, title: "Nhóm cầu lông", color: "#5990FF", borderColor: "#002687", route: "GroupList" },
   ];
 
   const nearbySlots = [

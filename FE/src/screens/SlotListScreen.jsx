@@ -68,7 +68,7 @@ export default function SlotListScreen() {
   };
 
   const openDetail = (slot) => {
-    navigation.navigate("SlotDetailScreen", { slotId: slot._id });
+    navigation.navigate("SlotDetail", { slotId: slot._id });
   };
 
   const SlotItem = ({ item }) => (

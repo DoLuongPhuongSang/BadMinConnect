@@ -2,16 +2,16 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import React from "react";
 import { s, vs } from "react-native-size-matters";
 import AppText from "./AppText";
-import { AppColors } from "../styles/colors";
+import { AppColors } from "../constants/theme";
 
 const AppButton = ({
   onPress,
   title,
-  backgroundColor = AppColors.black,
+  backgroundColor = AppColors.primary,
   textColor = AppColors.white,
   style,
   textStyle,
-}: any) => {
+}) => {
   return (
     <Pressable
       onPress={onPress}

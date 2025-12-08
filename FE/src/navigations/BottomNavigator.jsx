@@ -12,7 +12,7 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
-import { LinearGradient } from 'expo-linear-gradient';
+import { LinearGradient } from "expo-linear-gradient";
 import {
   View,
   TouchableOpacity,
@@ -46,13 +46,22 @@ const CustomTabBar = ({ state, descriptors, navigation }) => {
         {state.routes.map((route, index) => {
           if (route.name === "PostSlot") {
             return (
-              <View key={route.key} style={styles.centerSlot} pointerEvents="box-none">
+              <View
+                key={route.key}
+                style={styles.centerSlot}
+                pointerEvents="box-none"
+              >
                 <TouchableOpacity
                   activeOpacity={0.9}
                   onPress={() => navigation.navigate("PostSlot")}
                   style={styles.fabContainer}
                 >
-                  <LinearGradient colors={[AppColors.secondaryLight, AppColors.secondary]} style={styles.fab} start={{x:0,y:0}} end={{x:1,y:1}}>
+                  <LinearGradient
+                    colors={[AppColors.secondaryLight, AppColors.secondary]}
+                    style={styles.fab}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                  >
                     <Text style={styles.fabPlus}>+</Text>
                   </LinearGradient>
                 </TouchableOpacity>
@@ -181,7 +190,7 @@ const BottomNavigator = () => {
       <Bottom.Screen
         name="Chat"
         component={ChatScreen}
-        options={{ tabBarLabel: "Chat", tabBarBadge: 3 }}
+        options={{ tabBarLabel: "Chat" }}
       />
 
       <Bottom.Screen

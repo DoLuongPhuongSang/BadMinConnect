@@ -118,6 +118,7 @@ export const encryptMessage = (content, conversationKey) => {
   }
 
   try {
+    console.log("Message before encryption:", content);
     const encrypted = CryptoJS.AES.encrypt(content, conversationKey);
     return encrypted.toString();
   } catch (error) {

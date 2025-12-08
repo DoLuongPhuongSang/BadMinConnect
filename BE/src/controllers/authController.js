@@ -31,15 +31,26 @@ exports.register = async (req, res) => {
 
     const token = generateToken(user._id);
 
+    const userResponse = {
+      id: user._id,
+      username: user.username,
+      fullName: user.fullName,
+      email: user.email,
+      phone: user.phone,
+      dateOfBirth: user.dateOfBirth,
+      gender: user.gender,
+      avatar: user.avatar,
+      level: user.level,
+      area: user.area,
+      rating: user.rating,
+      bio: user.bio,
+    };
+
     res.status(201).json({
       success: true,
       message: "Đăng ký thành công",
       token,
-      user: {
-        id: user._id,
-        username: user.username,
-        email: user.email,
-      },
+      user: userResponse,
     });
   } catch (error) {
     console.error("Register error:", error);
@@ -73,15 +84,26 @@ exports.login = async (req, res) => {
 
     const token = generateToken(user._id);
 
+    const userResponse = {
+      id: user._id,
+      username: user.username,
+      fullName: user.fullName,
+      email: user.email,
+      phone: user.phone,
+      dateOfBirth: user.dateOfBirth,
+      gender: user.gender,
+      avatar: user.avatar,
+      level: user.level,
+      area: user.area,
+      rating: user.rating,
+      bio: user.bio,
+    };
+
     res.json({
       success: true,
       message: "Đăng nhập thành công",
       token,
-      user: {
-        id: user._id,
-        username: user.username,
-        email: user.email,
-      },
+      user: userResponse,
     });
   } catch (error) {
     console.error("Login error:", error);
@@ -240,16 +262,24 @@ exports.getCurrentUser = async (req, res) => {
       });
     }
 
+    const userResponse = {
+      id: user._id,
+      username: user.username,
+      fullName: user.fullName,
+      email: user.email,
+      phone: user.phone,
+      dateOfBirth: user.dateOfBirth,
+      gender: user.gender,
+      avatar: user.avatar,
+      level: user.level,
+      area: user.area,
+      rating: user.rating,
+      bio: user.bio,
+    };
+
     res.json({
       success: true,
-      user: {
-        id: user._id,
-        username: user.username,
-        email: user.email,
-        phone: user.phone,
-        dateOfBirth: user.dateOfBirth,
-        gender: user.gender,
-      },
+      user: userResponse,
     });
   } catch (error) {
     console.error("Get current user error:", error);

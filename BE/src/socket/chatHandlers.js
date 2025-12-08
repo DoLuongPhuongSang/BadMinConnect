@@ -4,6 +4,9 @@ const Conversation = require("../models/Conversation");
 // Track typing users with timeout
 const typingTimeouts = new Map(); // conversationId -> Map<userId, timeoutId>
 
+// Track online users
+const onlineUsers = new Map(); // userId -> Set<socketId> (user can have multiple connections)
+
 // Sanitize HTML to prevent XSS
 const sanitizeContent = (content) => {
   if (typeof content !== "string") return "";
@@ -78,6 +81,36 @@ const clearTypingIndicator = (io, conversationId, userId) => {
 };
 
 module.exports = (io, socket) => {
+  // Track user as online when connected
+  if (!onlineUsers.has(socket.userId)) {
+    onlineUsers.set(socket.userId, new Set());
+  }
+  onlineUsers.get(socket.userId).add(socket.id);
+
+  // Get user's conversations and notify others
+  (async () => {
+    try {
+      const conversations = await Conversation.find({
+        participants: socket.userId,
+      }).select("_id participants");
+
+      // Notify all conversation participants that this user is online
+      conversations.forEach((conv) => {
+        conv.participants.forEach((participantId) => {
+          if (participantId.toString() !== socket.userId) {
+            io.to(participantId.toString()).emit("user_online", {
+              userId: socket.userId,
+            });
+          }
+        });
+      });
+
+      console.log(`✅ User ${socket.userId} is now online`);
+    } catch (error) {
+      console.error("Failed to broadcast online status:", error);
+    }
+  })();
+
   // Join conversation
   socket.on("join_conversation", async (conversationId) => {
     try {
@@ -350,7 +383,7 @@ module.exports = (io, socket) => {
   });
 
   // Cleanup on disconnect
-  socket.on("disconnect", () => {
+  socket.on("disconnect", async () => {
     // Clear all typing indicators for this user
     typingTimeouts.forEach((conversationTyping, conversationId) => {
       const timeoutId = conversationTyping.get(socket.userId);
@@ -367,5 +400,37 @@ module.exports = (io, socket) => {
         });
       }
     });
+
+    // Remove this socket from online users
+    if (onlineUsers.has(socket.userId)) {
+      const userSockets = onlineUsers.get(socket.userId);
+      userSockets.delete(socket.id);
+
+      // If user has no more active connections, mark as offline
+      if (userSockets.size === 0) {
+        onlineUsers.delete(socket.userId);
+
+        // Notify conversation participants that user is offline
+        try {
+          const conversations = await Conversation.find({
+            participants: socket.userId,
+          }).select("_id participants");
+
+          conversations.forEach((conv) => {
+            conv.participants.forEach((participantId) => {
+              if (participantId.toString() !== socket.userId) {
+                io.to(participantId.toString()).emit("user_offline", {
+                  userId: socket.userId,
+                });
+              }
+            });
+          });
+
+          console.log(`❌ User ${socket.userId} is now offline`);
+        } catch (error) {
+          console.error("Failed to broadcast offline status:", error);
+        }
+      }
+    }
   });
 };

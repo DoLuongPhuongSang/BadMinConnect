@@ -9,11 +9,13 @@ import HomeScreen from "../screens/HomeScreen";
 import ChatScreen from "../screens/ChatScreen";
 import PaymentScreen from "../screens/PaymentScreen";
 import ProfileScreen from "../screens/ProfileScreen";
-import SearchScreen from "../screens/SearchScreen"; 
+import EditProfileScreen from "../screens/EditProfileScreen";
+import ChangePasswordScreen from "../screens/ChangePasswordScreen";
+import SearchScreen from "../screens/SearchScreen";
 import PostSlotScreen from "../screens/PostSlotScreen";
 import PlayerListScreen from "../screens/PlayerListScreen";
 import ChatDetail from "../components/ChatDetail";
-import NotificationsScreen from "../screens/NotificationsScreen"; 
+import NotificationsScreen from "../screens/NotificationsScreen";
 import SlotDetailScreen from "../screens/SlotDetailScreen";
 import CourtListScreen from "../screens/CourtListScreen";
 import GroupListScreen from "../screens/GroupListScreen";
@@ -41,16 +43,30 @@ export const AppStackNavigator = () => {
             {/* Các màn hình riêng lẻ */}
             <Stack.Screen name="HomeScreen" component={HomeScreen} />
             <Stack.Screen name="ChatScreen" component={ChatScreen} />
-            <Stack.Screen name="PlayerListScreen" component={PlayerListScreen} />
+            <Stack.Screen
+              name="PlayerListScreen"
+              component={PlayerListScreen}
+            />
             <Stack.Screen name="ProfileScreen" component={ProfileScreen} />
+            <Stack.Screen
+              name="EditProfileScreen"
+              component={EditProfileScreen}
+            />
+            <Stack.Screen
+              name="ChangePasswordScreen"
+              component={ChangePasswordScreen}
+            />
             <Stack.Screen name="SearchScreen" component={SearchScreen} />
             <Stack.Screen name="PostSlotScreen" component={PostSlotScreen} />
             <Stack.Screen name="ChatDetail" component={ChatDetail} />
             <Stack.Screen name="NotificationsScreen" component={NotificationsScreen} />
-            <Stack.Screen name="SlotDetailScreen" component={SlotDetailScreen} />
-            <Stack.Screen name="CourtListScreen" component={CourtListScreen} />
-            <Stack.Screen name="GroupListScreen" component={GroupListScreen} />
+
             <Stack.Screen name="SlotListScreen" component={SlotListScreen} />
+
+            <Stack.Screen name="SlotDetail" component={SlotDetailScreen} />
+            <Stack.Screen name="CourtList" component={CourtListScreen} />
+            <Stack.Screen name="GroupList" component={GroupListScreen} />
+
             {/* Màn hình có header riêng */}
             <Stack.Screen
               name="PaymentScreen"
