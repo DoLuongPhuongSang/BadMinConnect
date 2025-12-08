@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import {
   StyleSheet,
   Text,
@@ -8,11 +8,14 @@ import {
   TouchableOpacity,
   ScrollView,
   Alert,
+  ActivityIndicator,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { RadioButton } from "react-native-paper";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { useRoute } from "@react-navigation/native";
 import BookingTimePicker from "../components/BookingTimePicker";
+import bookingService from "../services/bookingService";
 import {
   AppColors,
   AppSizes,
@@ -21,9 +24,22 @@ import {
 } from "../constants/theme.js";
 
 const PaymentScreen = ({ navigation }) => {
+  const route = useRoute();
   const [paymentMethod, setPaymentMethod] = useState("momo");
   const [pickerVisible, setPickerVisible] = useState(false);
   const [bookingTime, setBookingTime] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [courtInfo, setCourtInfo] = useState(null);
+
+  // Get params from navigation
+  useEffect(() => {
+    if (route.params) {
+      const { courtId, slotId, court } = route.params;
+      if (court) {
+        setCourtInfo(court);
+      }
+    }
+  }, [route.params]);
 
   // Tính toán tự động số giờ và tổng tiền
   const bookingDetails = useMemo(() => {
@@ -50,7 +66,7 @@ const PaymentScreen = ({ navigation }) => {
     );
   };
 
-  const handleConfirmPayment = () => {
+  const handleConfirmPayment = async () => {
     if (!bookingTime) {
       Alert.alert(
         "Thiếu thông tin",
@@ -60,35 +76,108 @@ const PaymentScreen = ({ navigation }) => {
       return;
     }
 
-    const paymentMethodText =
-      paymentMethod === "momo" ? "Ví Momo / ZaloPay" : "Thanh toán tại sân";
+    // Validate required params
+    const { courtId, slotId } = route.params || {};
+    if (!courtId && !slotId) {
+      Alert.alert(
+        "Lỗi",
+        "Thiếu thông tin sân hoặc slot. Vui lòng thử lại.",
+        [{ text: "OK" }]
+      );
+      return;
+    }
 
-    Alert.alert(
-      "✅ Đặt sân thành công!",
-      `Sân: Cầu Lông Thành Công\n\nNgày: ${bookingTime.date.toLocaleDateString(
-        "vi-VN"
-      )}\n\nThời gian: ${bookingTime.startTime.toLocaleTimeString("vi-VN", {
-        hour: "2-digit",
-        minute: "2-digit",
-      })} - ${bookingTime.endTime.toLocaleTimeString("vi-VN", {
-        hour: "2-digit",
-        minute: "2-digit",
-      })}\n\nThời lượng: ${
-        bookingDetails.formattedDuration
-      }\n\nTổng tiền: ${formatCurrency(
-        bookingDetails.totalAmount
-      )}\n\nPhương thức: ${paymentMethodText}`,
-      [
-        {
-          text: "Xem chi tiết",
-          onPress: () => console.log("View details"),
-        },
-        {
-          text: "Đóng",
-          style: "cancel",
-        },
-      ]
-    );
+    setLoading(true);
+
+    try {
+      // Prepare booking data
+      const bookingData = {
+        slotId: slotId || null,
+        courtId: courtId || null,
+        bookingDate: bookingTime.date.toISOString(),
+        startTime: bookingTime.startTime.toTimeString().slice(0, 5), // HH:mm format
+        endTime: bookingTime.endTime.toTimeString().slice(0, 5), // HH:mm format
+        duration: bookingDetails.duration,
+        totalPrice: bookingDetails.totalAmount,
+        paymentMethod: paymentMethod === "momo" ? "momo" : paymentMethod === "zalopay" ? "zalopay" : "cash",
+      };
+
+      // Create booking (payment will be processed automatically if online payment)
+      const result = await bookingService.createBooking(bookingData);
+
+      setLoading(false);
+
+      if (result.success) {
+        const booking = result.data.booking || result.data;
+        const paymentMethodText =
+          paymentMethod === "momo"
+            ? "Ví Momo"
+            : paymentMethod === "zalopay"
+            ? "ZaloPay"
+            : "Thanh toán tại sân";
+
+        const isPaid = booking.paymentStatus === "paid";
+        const isPending = booking.paymentStatus === "pending";
+
+        Alert.alert(
+          isPaid ? "✅ Đặt sân thành công!" : isPending ? "⏳ Đặt sân đang chờ thanh toán" : "✅ Đặt sân thành công!",
+          `Sân: ${courtInfo?.name || "Sân cầu lông"}\n\nNgày: ${bookingTime.date.toLocaleDateString(
+            "vi-VN"
+          )}\n\nThời gian: ${bookingTime.startTime.toLocaleTimeString("vi-VN", {
+            hour: "2-digit",
+            minute: "2-digit",
+          })} - ${bookingTime.endTime.toLocaleTimeString("vi-VN", {
+            hour: "2-digit",
+            minute: "2-digit",
+          })}\n\nThời lượng: ${
+            bookingDetails.formattedDuration
+          }\n\nTổng tiền: ${formatCurrency(
+            bookingDetails.totalAmount
+          )}\n\nPhương thức: ${paymentMethodText}\n\nTrạng thái: ${
+            isPaid ? "Đã thanh toán" : isPending ? "Chờ thanh toán" : "Đã xác nhận"
+          }`,
+          [
+            {
+              text: "Xem chi tiết",
+              onPress: () => {
+                navigation.navigate("HomeScreen");
+              },
+            },
+            {
+              text: "Đóng",
+              style: "cancel",
+              onPress: () => {
+                navigation.goBack();
+              },
+            },
+          ]
+        );
+      } else {
+        // Handle error
+        Alert.alert(
+          "Lỗi",
+          result.error || "Có lỗi xảy ra khi tạo booking. Vui lòng thử lại.",
+          [
+            {
+              text: "Thử lại",
+              onPress: () => {},
+            },
+            {
+              text: "Đóng",
+              style: "cancel",
+            },
+          ]
+        );
+      }
+    } catch (error) {
+      setLoading(false);
+      console.error("Payment error:", error);
+      Alert.alert(
+        "Lỗi",
+        "Có lỗi xảy ra. Vui lòng thử lại.",
+        [{ text: "OK" }]
+      );
+    }
   };
 
   return (
@@ -118,7 +207,11 @@ const PaymentScreen = ({ navigation }) => {
           <View style={styles.card}>
             {/* Court Image */}
             <Image
-              source={require("../images/img-1.png")}
+              source={
+                courtInfo?.images?.[0]
+                  ? { uri: courtInfo.images[0] }
+                  : require("../images/img-1.png")
+              }
               style={styles.image}
             />
 
@@ -132,7 +225,9 @@ const PaymentScreen = ({ navigation }) => {
                 />
                 <View style={styles.infoContent}>
                   <Text style={styles.label}>Tên sân:</Text>
-                  <Text style={styles.value}>Sân Cầu Lông Thành Công</Text>
+                  <Text style={styles.value}>
+                    {courtInfo?.name || "Sân cầu lông"}
+                  </Text>
                 </View>
               </View>
 
@@ -233,7 +328,19 @@ const PaymentScreen = ({ navigation }) => {
                       size={24}
                       color={AppColors.primary}
                     />
-                    <Text style={styles.radioLabel}>Ví Momo / ZaloPay</Text>
+                    <Text style={styles.radioLabel}>Ví Momo</Text>
+                  </View>
+                </View>
+
+                <View style={styles.radioItem}>
+                  <RadioButton.Android value="zalopay" color={AppColors.primary} />
+                  <View style={styles.radioContent}>
+                    <MaterialCommunityIcons
+                      name="wallet"
+                      size={24}
+                      color={AppColors.primary}
+                    />
+                    <Text style={styles.radioLabel}>ZaloPay</Text>
                   </View>
                 </View>
 
@@ -253,18 +360,24 @@ const PaymentScreen = ({ navigation }) => {
 
             {/* Confirm Button */}
             <TouchableOpacity
-              style={[styles.button, !bookingTime && styles.buttonDisabled]}
+              style={[styles.button, (!bookingTime || loading) && styles.buttonDisabled]}
               onPress={handleConfirmPayment}
-              disabled={!bookingTime}
+              disabled={!bookingTime || loading}
               activeOpacity={0.8}
             >
-              <MaterialCommunityIcons
-                name="check-circle"
-                size={22}
-                color={AppColors.white}
-              />
+              {loading ? (
+                <ActivityIndicator color={AppColors.white} size="small" />
+              ) : (
+                <MaterialCommunityIcons
+                  name="check-circle"
+                  size={22}
+                  color={AppColors.white}
+                />
+              )}
               <Text style={styles.buttonText}>
-                {bookingDetails
+                {loading
+                  ? "Đang xử lý..."
+                  : bookingDetails
                   ? `Thanh toán ${formatCurrency(bookingDetails.totalAmount)}`
                   : "Xác nhận thanh toán"}
               </Text>

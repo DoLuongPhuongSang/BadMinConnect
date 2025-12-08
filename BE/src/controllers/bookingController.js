@@ -1,5 +1,6 @@
 const Booking = require("../models/Booking");
 const Slot = require("../models/Slot");
+const paymentService = require("../services/payment.service");
 
 exports.createBooking = async (req, res) => {
   try {
@@ -23,21 +24,70 @@ exports.createBooking = async (req, res) => {
       endTime,
       duration,
       totalPrice,
-      paymentMethod,
+      paymentMethod: paymentMethod || "cash",
       paymentStatus: "pending",
       status: "pending",
     });
 
     await booking.save();
 
+    // If payment method is online (momo/zalopay), process payment immediately
+    if (paymentMethod === "momo" || paymentMethod === "zalopay") {
+      try {
+        const paymentResult = await paymentService.processPayment(
+          totalPrice,
+          paymentMethod,
+          booking._id.toString()
+        );
+
+        // Update booking status after successful payment
+        booking.paymentStatus = "paid";
+        booking.status = "confirmed";
+        await booking.save();
+
+        const populatedBooking = await Booking.findById(booking._id)
+          .populate("user", "username email phone avatar")
+          .populate("slot", "title date startTime endTime")
+          .populate("court", "name address");
+
+        return res.status(201).json({
+          success: true,
+          message: paymentResult.message,
+          booking: populatedBooking,
+          payment: paymentResult,
+        });
+      } catch (paymentError) {
+        // Payment failed, but booking is created with pending status
+        const populatedBooking = await Booking.findById(booking._id)
+          .populate("user", "username email phone avatar")
+          .populate("slot", "title date startTime endTime")
+          .populate("court", "name address");
+
+        return res.status(201).json({
+          success: false,
+          message: paymentError.message || "Thanh toán thất bại. Booking đã được tạo với trạng thái chờ thanh toán.",
+          booking: populatedBooking,
+          paymentError: paymentError.error,
+        });
+      }
+    }
+
+    // For cash payment, just return the booking
     const populatedBooking = await Booking.findById(booking._id)
       .populate("user", "username email phone avatar")
       .populate("slot", "title date startTime endTime")
       .populate("court", "name address");
 
-    res.status(201).json(populatedBooking);
+    res.status(201).json({
+      success: true,
+      message: "Booking đã được tạo. Vui lòng thanh toán tại sân.",
+      booking: populatedBooking,
+    });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ 
+      success: false,
+      message: error.message 
+    });
   }
 };
 

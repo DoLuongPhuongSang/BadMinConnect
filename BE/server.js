@@ -10,7 +10,9 @@ const chatRoutes = require("./src/routes/chatRoutes");
 const userRoutes = require("./src/routes/userRoutes");
 const notificationRoutes = require("./src/routes/notificationRoutes");
 const jwt = require("jsonwebtoken");
-const courtRoutes = require("./src/routes/courtRoutes"); 
+const courtRoutes = require("./src/routes/courtRoutes");
+const paymentRoutes = require("./src/routes/paymentRoutes");
+const bookingRoutes = require("./src/routes/bookingRoutes"); 
 
 // Hàm giải mã token để lấy userId
 function getUserIdFromToken(token) {
@@ -68,6 +70,8 @@ app.use("/api/chat", chatRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/courts", courtRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/payments", paymentRoutes);
+app.use("/api/bookings", bookingRoutes);
 
 // Legacy notification route (keep for backward compatibility)
 app.post("/notify", NotificationController.sendNotification);
