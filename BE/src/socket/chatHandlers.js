@@ -1,5 +1,6 @@
 const Message = require("../models/Message");
 const Conversation = require("../models/Conversation");
+const { sendNotificationToUser } = require("../services/notification.service");
 
 // Track typing users with timeout
 const typingTimeouts = new Map(); // conversationId -> Map<userId, timeoutId>
@@ -256,6 +257,51 @@ module.exports = (io, socket) => {
           });
         }
       });
+
+      // Send notifications to participants (except sender)
+      const senderName = message.sender?.username || message.sender?.fullName || "Ai đó";
+      let messagePreview = "";
+
+      if (message.type === "text" || message.type === "court_share") {
+        // For encrypted messages, show a generic preview
+        if (message.isEncrypted) {
+          messagePreview = "Tin nhắn được mã hóa";
+        } else {
+          // Limit preview to 50 characters
+          messagePreview = message.content.length > 50
+            ? message.content.substring(0, 50) + "..."
+            : message.content;
+        }
+      } else if (message.type === "image") {
+        messagePreview = "📷 Đã gửi một hình ảnh";
+      } else if (message.type === "file") {
+        messagePreview = "📎 Đã gửi một tệp tin";
+      }
+
+      // Send notification to each participant (except sender)
+      for (const participantId of conversation.participants) {
+        if (participantId.toString() !== socket.userId.toString()) {
+          const title = conversation.type === "personal" 
+            ? senderName 
+            : conversation.name || "Nhóm chat";
+          
+          await sendNotificationToUser(
+            io,
+            participantId.toString(),
+            "chat",
+            title,
+            messagePreview,
+            {
+              conversationId: conversationId.toString(),
+              messageId: message._id.toString(),
+              senderId: socket.userId.toString(),
+              senderName: senderName,
+            }
+          ).catch((err) => {
+            console.error(`Failed to send notification to user ${participantId}:`, err);
+          });
+        }
+      }
     } catch (error) {
       console.error("Send message error:", error);
       socket.emit("error", { message: "Failed to send message" });

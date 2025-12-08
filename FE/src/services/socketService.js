@@ -148,6 +148,10 @@ class SocketService {
   getOnlineStatus(userIds) {
     this.emit("get_online_status", { userIds });
   }
+
+  onNotification(callback) {
+    this.on("notification", callback);
+  }
 }
 
 export default new SocketService();

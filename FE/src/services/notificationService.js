@@ -1,12 +1,9 @@
-// import * as Notifications from "expo-notifications";
-// import * as Permissions from "expo-permissions";
-import { io } from "socket.io-client";
-import Toast from "react-native-toast-message";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import api from "./api";
+import socketService from "./socketService";
 
 class NotificationService {
   constructor() {
-    this.socket = null;
+    this.notificationListeners = new Set();
   }
 
   // ------------------------------
@@ -22,41 +19,91 @@ class NotificationService {
   }
 
   // ------------------------------
-  // Socket realtime vẫn giữ
+  // Socket realtime - sử dụng socketService tập trung
   // ------------------------------
-  async connectSocket() {
-    const token = await AsyncStorage.getItem("token");
-    if (!token) return;
+  setupNotificationListener(callback) {
+    if (!callback) return;
 
-    this.socket = io("http://10.0.121.115:3000", {
-      auth: { token },
-      transports: ["websocket"],
-    });
+    const handler = (data) => {
+      callback(data);
+    };
 
-    this.socket.on("connect", () =>
-      console.log("Socket connected:", this.socket.id)
-    );
-    this.socket.on("notification", (data) =>
-      Toast.show({ type: "info", text1: data.title, text2: data.body })
-    );
-    this.socket.on("disconnect", () =>
-      console.log("Socket disconnected")
-    );
+    socketService.onNotification(handler);
+    this.notificationListeners.add(handler);
+
+    return () => {
+      socketService.off("notification", handler);
+      this.notificationListeners.delete(handler);
+    };
   }
 
-  async sendNotification(userId, title, body) {
+  removeNotificationListener(handler) {
+    if (handler) {
+      socketService.off("notification", handler);
+      this.notificationListeners.delete(handler);
+    }
+  }
+
+  // ------------------------------
+  // API Methods
+  // ------------------------------
+  async getNotifications(page = 1, limit = 20, read = null) {
     try {
-      const token = await AsyncStorage.getItem("token");
-      const res = await fetch("http://10.233.88.85:3000/notify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ userId, title, body }),
-      });
-      const data = await res.json();
-      console.log("Notification API response:", data);
-      return data;
+      const params = { page, limit };
+      if (read !== null) {
+        params.read = read;
+      }
+      const response = await api.get("/api/notifications", { params });
+      return response.data;
     } catch (error) {
-      console.error("Notification API error:", error);
+      console.error("Get notifications error:", error);
+      throw error;
+    }
+  }
+
+  async markAsRead(notificationId) {
+    try {
+      const response = await api.put(`/api/notifications/${notificationId}/read`);
+      return response.data;
+    } catch (error) {
+      console.error("Mark as read error:", error);
+      throw error;
+    }
+  }
+
+  async markAllAsRead() {
+    try {
+      const response = await api.put("/api/notifications/read-all");
+      return response.data;
+    } catch (error) {
+      console.error("Mark all as read error:", error);
+      throw error;
+    }
+  }
+
+  async getUnreadCount() {
+    try {
+      const response = await api.get("/api/notifications/unread-count");
+      return response.data.unreadCount || 0;
+    } catch (error) {
+      console.error("Get unread count error:", error);
+      return 0;
+    }
+  }
+
+  async sendNotification(userId, title, body, type = "system", data = {}) {
+    try {
+      const response = await api.post("/api/notifications/send", {
+        userId,
+        title,
+        body,
+        type,
+        data,
+      });
+      return response.data;
+    } catch (error) {
+      console.error("Send notification error:", error);
+      throw error;
     }
   }
 }
