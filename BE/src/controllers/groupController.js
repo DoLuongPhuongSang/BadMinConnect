@@ -1,0 +1,479 @@
+const Group = require("../models/Group");
+const GroupMember = require("../models/GroupMember");
+const User = require("../models/User");
+
+const groupController = {
+  async getAllGroups(req, res) {
+    try {
+      const { search, level, sortBy = "members", page = 1, limit = 20 } = req.query;
+      const userId = req.user.id;
+
+      const query = {};
+
+      if (search) {
+        query.$text = { $search: search };
+      }
+
+      if (level && level !== "Tất cả") {
+        query.level = level;
+      }
+
+      const sortOptions = {
+        members: { memberCount: -1 },
+        newest: { createdAt: -1 },
+      };
+      const sort = sortOptions[sortBy] || sortOptions.members;
+
+      const skip = (page - 1) * parseInt(limit);
+
+      const groups = await Group.find(query)
+        .sort(sort)
+        .skip(skip)
+        .limit(parseInt(limit))
+        .populate("createdBy", "username fullName avatar")
+        .lean();
+
+      const groupIds = groups.map((g) => g._id);
+      const memberships = await GroupMember.find({
+        group: { $in: groupIds },
+        user: userId,
+      }).lean();
+
+      const membershipMap = {};
+      memberships.forEach((m) => {
+        membershipMap[m.group.toString()] = m.status;
+      });
+
+      const admins = await GroupMember.find({
+        group: { $in: groupIds },
+        role: { $in: ["owner", "admin"] },
+      })
+        .populate("user", "username fullName")
+        .lean();
+
+      const adminMap = {};
+      admins.forEach((a) => {
+        const groupId = a.group.toString();
+        if (!adminMap[groupId]) {
+          adminMap[groupId] = [];
+        }
+        adminMap[groupId].push(a.user.fullName || a.user.username);
+      });
+
+      const groupsWithStatus = groups.map((group) => ({
+        ...group,
+        status: membershipMap[group._id.toString()] || "none",
+        admins: adminMap[group._id.toString()] || [],
+      }));
+
+      const total = await Group.countDocuments(query);
+
+      res.json({
+        success: true,
+        data: groupsWithStatus,
+        pagination: {
+          total,
+          page: parseInt(page),
+          limit: parseInt(limit),
+          pages: Math.ceil(total / parseInt(limit)),
+        },
+      });
+    } catch (error) {
+      console.error("Get all groups error:", error);
+      res.status(500).json({
+        success: false,
+        message: "Lỗi khi lấy danh sách nhóm",
+        error: error.message,
+      });
+    }
+  },
+
+  async getMyGroups(req, res) {
+    try {
+      const userId = req.user.id;
+
+      const memberships = await GroupMember.find({
+        user: userId,
+        status: "joined",
+      })
+        .populate({
+          path: "group",
+          populate: {
+            path: "createdBy",
+            select: "username fullName avatar",
+          },
+        })
+        .lean();
+
+      const groups = memberships.map((m) => ({
+        ...m.group,
+        status: "joined",
+        role: m.role,
+        joinedAt: m.joinedAt,
+      }));
+
+      const groupIds = groups.map((g) => g._id);
+      const admins = await GroupMember.find({
+        group: { $in: groupIds },
+        role: { $in: ["owner", "admin"] },
+      })
+        .populate("user", "username fullName")
+        .lean();
+
+      const adminMap = {};
+      admins.forEach((a) => {
+        const groupId = a.group.toString();
+        if (!adminMap[groupId]) {
+          adminMap[groupId] = [];
+        }
+        adminMap[groupId].push(a.user.fullName || a.user.username);
+      });
+
+      const groupsWithAdmins = groups.map((group) => ({
+        ...group,
+        admins: adminMap[group._id.toString()] || [],
+      }));
+
+      res.json({
+        success: true,
+        data: groupsWithAdmins,
+      });
+    } catch (error) {
+      console.error("Get my groups error:", error);
+      res.status(500).json({
+        success: false,
+        message: "Lỗi khi lấy nhóm của bạn",
+        error: error.message,
+      });
+    }
+  },
+
+  async getPendingGroups(req, res) {
+    try {
+      const userId = req.user.id;
+
+      const memberships = await GroupMember.find({
+        user: userId,
+        status: "pending",
+      })
+        .populate({
+          path: "group",
+          populate: {
+            path: "createdBy",
+            select: "username fullName avatar",
+          },
+        })
+        .lean();
+
+      const groups = memberships.map((m) => ({
+        ...m.group,
+        status: "pending",
+      }));
+
+      const groupIds = groups.map((g) => g._id);
+      const admins = await GroupMember.find({
+        group: { $in: groupIds },
+        role: { $in: ["owner", "admin"] },
+      })
+        .populate("user", "username fullName")
+        .lean();
+
+      const adminMap = {};
+      admins.forEach((a) => {
+        const groupId = a.group.toString();
+        if (!adminMap[groupId]) {
+          adminMap[groupId] = [];
+        }
+        adminMap[groupId].push(a.user.fullName || a.user.username);
+      });
+
+      const groupsWithAdmins = groups.map((group) => ({
+        ...group,
+        admins: adminMap[group._id.toString()] || [],
+      }));
+
+      res.json({
+        success: true,
+        data: groupsWithAdmins,
+      });
+    } catch (error) {
+      console.error("Get pending groups error:", error);
+      res.status(500).json({
+        success: false,
+        message: "Lỗi khi lấy yêu cầu chờ duyệt",
+        error: error.message,
+      });
+    }
+  },
+
+  async getGroupById(req, res) {
+    try {
+      const { id } = req.params;
+      const userId = req.user.id;
+
+      const group = await Group.findById(id)
+        .populate("createdBy", "username fullName avatar")
+        .lean();
+
+      if (!group) {
+        return res.status(404).json({
+          success: false,
+          message: "Không tìm thấy nhóm",
+        });
+      }
+
+      const membership = await GroupMember.findOne({
+        group: id,
+        user: userId,
+      }).lean();
+
+      const admins = await GroupMember.find({
+        group: id,
+        role: { $in: ["owner", "admin"] },
+      })
+        .populate("user", "username fullName")
+        .lean();
+
+      const adminList = admins.map((a) => a.user.fullName || a.user.username);
+
+      res.json({
+        success: true,
+        data: {
+          ...group,
+          status: membership ? membership.status : "none",
+          role: membership ? membership.role : null,
+          admins: adminList,
+        },
+      });
+    } catch (error) {
+      console.error("Get group by ID error:", error);
+      res.status(500).json({
+        success: false,
+        message: "Lỗi khi lấy thông tin nhóm",
+        error: error.message,
+      });
+    }
+  },
+
+  async createGroup(req, res) {
+    try {
+      const { name, description, location, level } = req.body;
+      const userId = req.user.id;
+
+      const newGroup = new Group({
+        name,
+        description,
+        location,
+        level,
+        createdBy: userId,
+        memberCount: 1,
+      });
+
+      await newGroup.save();
+
+      const ownerMembership = new GroupMember({
+        group: newGroup._id,
+        user: userId,
+        status: "joined",
+        role: "owner",
+        joinedAt: new Date(),
+      });
+
+      await ownerMembership.save();
+
+      const populatedGroup = await Group.findById(newGroup._id)
+        .populate("createdBy", "username fullName avatar")
+        .lean();
+
+      const currentUser = await User.findById(userId);
+
+      res.status(201).json({
+        success: true,
+        message: "Tạo nhóm thành công",
+        data: {
+          ...populatedGroup,
+          status: "joined",
+          role: "owner",
+          admins: [currentUser.fullName || currentUser.username],
+        },
+      });
+    } catch (error) {
+      console.error("Create group error:", error);
+      res.status(500).json({
+        success: false,
+        message: "Lỗi khi tạo nhóm",
+        error: error.message,
+      });
+    }
+  },
+
+  async joinGroup(req, res) {
+    try {
+      const { id } = req.params;
+      const userId = req.user.id;
+
+      const group = await Group.findById(id);
+      if (!group) {
+        return res.status(404).json({
+          success: false,
+          message: "Không tìm thấy nhóm",
+        });
+      }
+
+      const existingMembership = await GroupMember.findOne({
+        group: id,
+        user: userId,
+      });
+
+      if (existingMembership) {
+        return res.status(400).json({
+          success: false,
+          message: "Bạn đã gửi yêu cầu hoặc đã là thành viên",
+        });
+      }
+
+      const newMembership = new GroupMember({
+        group: id,
+        user: userId,
+        status: "pending",
+        role: "member",
+      });
+
+      await newMembership.save();
+
+      res.json({
+        success: true,
+        message: "Gửi yêu cầu tham gia thành công",
+        data: {
+          status: "pending",
+        },
+      });
+    } catch (error) {
+      console.error("Join group error:", error);
+      res.status(500).json({
+        success: false,
+        message: "Lỗi khi gửi yêu cầu tham gia",
+        error: error.message,
+      });
+    }
+  },
+
+  async cancelRequest(req, res) {
+    try {
+      const { id } = req.params;
+      const userId = req.user.id;
+
+      const membership = await GroupMember.findOneAndDelete({
+        group: id,
+        user: userId,
+        status: "pending",
+      });
+
+      if (!membership) {
+        return res.status(404).json({
+          success: false,
+          message: "Không tìm thấy yêu cầu tham gia",
+        });
+      }
+
+      res.json({
+        success: true,
+        message: "Hủy yêu cầu thành công",
+      });
+    } catch (error) {
+      console.error("Cancel request error:", error);
+      res.status(500).json({
+        success: false,
+        message: "Lỗi khi hủy yêu cầu",
+        error: error.message,
+      });
+    }
+  },
+
+  async leaveGroup(req, res) {
+    try {
+      const { id } = req.params;
+      const userId = req.user.id;
+
+      const membership = await GroupMember.findOne({
+        group: id,
+        user: userId,
+        status: "joined",
+      });
+
+      if (!membership) {
+        return res.status(404).json({
+          success: false,
+          message: "Bạn không phải thành viên của nhóm",
+        });
+      }
+
+      if (membership.role === "owner") {
+        return res.status(403).json({
+          success: false,
+          message: "Chủ nhóm không thể rời nhóm. Vui lòng chuyển quyền sở hữu trước.",
+        });
+      }
+
+      await GroupMember.findByIdAndDelete(membership._id);
+
+      await Group.findByIdAndUpdate(id, {
+        $inc: { memberCount: -1 },
+      });
+
+      res.json({
+        success: true,
+        message: "Rời nhóm thành công",
+      });
+    } catch (error) {
+      console.error("Leave group error:", error);
+      res.status(500).json({
+        success: false,
+        message: "Lỗi khi rời nhóm",
+        error: error.message,
+      });
+    }
+  },
+
+  async getGroupMembers(req, res) {
+    try {
+      const { id } = req.params;
+      const { status = "joined" } = req.query;
+
+      const group = await Group.findById(id);
+      if (!group) {
+        return res.status(404).json({
+          success: false,
+          message: "Không tìm thấy nhóm",
+        });
+      }
+
+      const members = await GroupMember.find({
+        group: id,
+        status,
+      })
+        .populate("user", "username fullName avatar level area")
+        .sort({ role: 1, joinedAt: 1 })
+        .lean();
+
+      res.json({
+        success: true,
+        data: members.map((m) => ({
+          ...m.user,
+          role: m.role,
+          status: m.status,
+          joinedAt: m.joinedAt,
+        })),
+      });
+    } catch (error) {
+      console.error("Get group members error:", error);
+      res.status(500).json({
+        success: false,
+        message: "Lỗi khi lấy danh sách thành viên",
+        error: error.message,
+      });
+    }
+  },
+};
+
+module.exports = groupController;

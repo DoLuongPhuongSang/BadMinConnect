@@ -8,8 +8,9 @@ const NotificationController = require("./src/controllers/notification.controlle
 const authRoutes = require("./src/routes/authRoutes");
 const chatRoutes = require("./src/routes/chatRoutes");
 const userRoutes = require("./src/routes/userRoutes");
+const groupRoutes = require("./src/routes/groupRoutes");
 const jwt = require("jsonwebtoken");
-const courtRoutes = require("./src/routes/courtRoutes"); 
+const courtRoutes = require("./src/routes/courtRoutes");
 
 // Hàm giải mã token để lấy userId
 function getUserIdFromToken(token) {
@@ -30,11 +31,13 @@ const server = http.createServer(app);
 connectDB();
 
 // Middleware
-app.use(cors({
-  origin: "*",
-  methods: ["GET", "POST", "PUT", "DELETE"],
-  allowedHeaders: ["Content-Type", "Authorization"],
-}));
+app.use(
+  cors({
+    origin: "*",
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -65,7 +68,8 @@ io.on("connection", (socket) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/chat", chatRoutes);
 app.use("/api/users", userRoutes);
-app.use("/api/courts", courtRoutes); // Thêm courtRoutes
+app.use("/api/courts", courtRoutes);
+app.use("/api/groups", groupRoutes);
 
 // Notification route
 app.post("/notify", NotificationController.sendNotification);
