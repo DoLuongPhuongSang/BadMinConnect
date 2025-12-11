@@ -35,8 +35,23 @@ exports.createSlot = async (req, res) => {
       address,
     } = req.body;
 
-     // Validate vị trí
-    if (!location || !location.coordinates || location.coordinates.length !== 2) {
+    // --- Parse JSON from FormData ---
+    let parsedLocation = null;
+
+    if (location) {
+      try {
+        parsedLocation = JSON.parse(location);
+      } catch (err) {
+        return res.status(400).json({ message: "Invalid JSON for location" });
+      }
+    }
+
+    // --- Validate location ---
+    if (
+      !parsedLocation ||
+      !parsedLocation.coordinates ||
+      parsedLocation.coordinates.length !== 2
+    ) {
       return res.status(400).json({ message: "Valid location coordinates are required" });
     }
 
@@ -54,7 +69,7 @@ exports.createSlot = async (req, res) => {
       }
     }
 
-    // Create slot
+    // --- Create slot ---
     const slot = new Slot({
       court: courtId || null,
       organizer: req.user._id,
@@ -72,7 +87,7 @@ exports.createSlot = async (req, res) => {
       images: uploadedImages,
       location: {
         type: "Point",
-        coordinates: location.coordinates,
+        coordinates: parsedLocation.coordinates,
       },
       address,
       status: "open",
@@ -80,7 +95,6 @@ exports.createSlot = async (req, res) => {
 
     await slot.save();
 
-    // === Populate để trả về dữ liệu đầy đủ === //
     const populatedSlot = await Slot.findById(slot._id)
       .populate("organizer", "username avatar rating")
       .populate("court", "name address images");
