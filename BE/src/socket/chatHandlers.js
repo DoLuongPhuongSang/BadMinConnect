@@ -1,6 +1,8 @@
 const Message = require("../models/Message");
 const Conversation = require("../models/Conversation");
+const User = require("../models/User");
 const { sendNotificationToUser } = require("../services/notification.service");
+const { encryptMessageAsymmetric } = require("../utils/crypto");
 
 // Track typing users with timeout
 const typingTimeouts = new Map(); // conversationId -> Map<userId, timeoutId>
@@ -46,8 +48,8 @@ const validateMessageData = (data) => {
     } else if (data.content.trim().length === 0) {
       errors.push("content cannot be empty");
     } else {
-      // Encrypted messages can be longer (base64 encoded)
-      const maxLength = data.isEncrypted ? 10000 : 5000;
+      // All messages are now encrypted asymmetrically
+      const maxLength = 5000; // Reasonable limit for plaintext before encryption
       if (data.content.length > maxLength) {
         errors.push(`content exceeds maximum length of ${maxLength} characters`);
       }
@@ -159,7 +161,7 @@ module.exports = (io, socket) => {
         });
       }
 
-      const { conversationId, content, type, courtInfo, isEncrypted } = data;
+      const { conversationId, content, type, courtInfo } = data;
 
       // Check conversation exists and user is participant
       const conversation = await Conversation.findById(conversationId);
@@ -172,31 +174,47 @@ module.exports = (io, socket) => {
         return socket.emit("error", { message: "Not authorized" });
       }
 
-      // Verify E2EE status matches conversation settings
-      if (conversation.e2eeEnabled && !isEncrypted) {
-        return socket.emit("error", {
-          message: "E2EE is enabled for this conversation. Message must be encrypted.",
-        });
-      }
-
       // Clear typing indicator when message is sent
       clearTypingIndicator(io, conversationId, socket.userId);
 
-      // Sanitize content only for non-encrypted text messages
-      let finalContent = content;
-      if (!isEncrypted && type === "text") {
-        finalContent = sanitizeContent(content);
-      }
-      // Encrypted content is already safe (cipher text), no need to sanitize
+      // Get all participants except sender
+      const recipientIds = conversation.participants.filter(
+        participantId => participantId.toString() !== socket.userId.toString()
+      );
 
-      // Create message
+      // Get public keys for all recipients
+      const recipients = await User.find({
+        _id: { $in: recipientIds }
+      }).select('publicKey');
+
+      // Encrypt message for each recipient using their public key
+      const encryptedContent = recipients.map(recipient => {
+        try {
+          const encrypted = encryptMessageAsymmetric(content, recipient.publicKey);
+          return {
+            recipientId: recipient._id,
+            content: encrypted
+          };
+        } catch (error) {
+          console.error(`Failed to encrypt for recipient ${recipient._id}:`, error);
+          // Skip this recipient if encryption fails
+          return null;
+        }
+      }).filter(Boolean); // Remove null entries
+
+      if (encryptedContent.length === 0) {
+        return socket.emit("error", {
+          message: "Failed to encrypt message for any recipients"
+        });
+      }
+
+      // Create message with encrypted content per recipient
       const message = new Message({
         conversationId,
         sender: socket.userId,
-        content: finalContent,
+        encryptedContent,
         type: type || "text",
         courtInfo,
-        isEncrypted: isEncrypted || false,
         readBy: [{ user: socket.userId }],
       });
 
@@ -232,10 +250,9 @@ module.exports = (io, socket) => {
           _id: message._id,
           conversationId: message.conversationId,
           sender: message.sender,
-          content: message.content,
+          encryptedContent: message.encryptedContent,
           type: message.type,
           courtInfo: message.courtInfo,
-          isEncrypted: message.isEncrypted,
           readBy: message.readBy,
           createdAt: message.createdAt,
           updatedAt: message.updatedAt,
@@ -263,15 +280,8 @@ module.exports = (io, socket) => {
       let messagePreview = "";
 
       if (message.type === "text" || message.type === "court_share") {
-        // For encrypted messages, show a generic preview
-        if (message.isEncrypted) {
-          messagePreview = "Tin nhắn được mã hóa";
-        } else {
-          // Limit preview to 50 characters
-          messagePreview = message.content.length > 50
-            ? message.content.substring(0, 50) + "..."
-            : message.content;
-        }
+        // All messages are now encrypted with asymmetric encryption
+        messagePreview = "🔒 Tin nhắn được mã hóa";
       } else if (message.type === "image") {
         messagePreview = "📷 Đã gửi một hình ảnh";
       } else if (message.type === "file") {
