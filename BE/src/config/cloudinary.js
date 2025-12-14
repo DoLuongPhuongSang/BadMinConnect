@@ -6,16 +6,17 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET || "",
 });
 
-const uploadImage = async (file) => {
+const uploadImage = async (file, folder = "badminconnect/courts", options = {}) => {
   try {
     const result = await cloudinary.uploader.upload(file, {
-      folder: "badminconnect/courts",
+      folder,
       resource_type: "auto",
       transformation: [
-        { width: 800, height: 600, crop: "limit" },
+        { width: options.width || 800, height: options.height || 600, crop: "limit" },
         { quality: "auto" },
         { fetch_format: "auto" },
       ],
+      ...options,
     });
     return result.secure_url;
   } catch (error) {

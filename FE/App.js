@@ -13,7 +13,7 @@ import { SocketProvider } from "./src/contexts/SocketContext";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { notificationService } from "./src/services/notificationService";
-import Toast from 'react-native-toast-message';
+import Toast from "react-native-toast-message";
 
 export default function App() {
   // Kết nối socket realtime khi component mount
@@ -24,8 +24,6 @@ export default function App() {
     // notificationService.requestPushPermission();
     // notificationService.listenForegroundMessages();
   }, []);
-
-
 
   // Tải font
   const [fontsLoaded] = useFonts({

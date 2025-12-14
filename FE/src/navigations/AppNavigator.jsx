@@ -21,6 +21,7 @@ import CourtListScreen from "../screens/CourtListScreen";
 import GroupListScreen from "../screens/GroupListScreen";
 
 import { AppColors, AppSizes } from "../constants/theme";
+import GroupChatScreen from "../screens/GroupChatScreen";
 
 const Stack = createNativeStackNavigator();
 
@@ -65,7 +66,8 @@ export const AppStackNavigator = () => {
             />
             <Stack.Screen name="SlotDetail" component={SlotDetailScreen} />
             <Stack.Screen name="CourtList" component={CourtListScreen} />
-            <Stack.Screen name="GroupList" component={GroupListScreen} />
+            <Stack.Screen name="GroupListScreen" component={GroupListScreen} />
+            <Stack.Screen name="GroupChatScreen" component={GroupChatScreen} />
 
             {/* Màn hình có header riêng */}
             <Stack.Screen

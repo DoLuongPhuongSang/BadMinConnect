@@ -135,11 +135,28 @@ export default function EditProfileScreen() {
         return;
       }
 
+      let avatarUrl = avatar;
+
+      // Upload avatar to Cloudinary if it's a local file URI
+      if (avatar && avatar.startsWith('file://')) {
+        try {
+          const uploadResponse = await userService.uploadAvatar(avatar);
+          if (uploadResponse.success && uploadResponse.imageUrl) {
+            avatarUrl = uploadResponse.imageUrl;
+          }
+        } catch (uploadError) {
+          console.error("Avatar upload error:", uploadError);
+          Alert.alert("Lỗi", "Không thể tải ảnh lên. Vui lòng thử lại.");
+          setIsLoading(false);
+          return;
+        }
+      }
+
       const updateData = {
         fullName: formData.fullName.trim(),
         username: formData.username.trim(),
         phone: formData.phone.replace(/[\s\-\(\)]/g, ""),
-        avatar: avatar,
+        avatar: avatarUrl,
         level: badmintonLevel,
       };
 

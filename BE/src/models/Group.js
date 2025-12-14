@@ -40,6 +40,10 @@ const groupSchema = new mongoose.Schema(
       default: 1,
       min: 0,
     },
+    conversationId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Conversation",
+    },
   },
   {
     timestamps: true,

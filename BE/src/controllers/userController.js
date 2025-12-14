@@ -1,4 +1,5 @@
 const User = require("../models/User");
+const { uploadImage } = require("../config/cloudinary");
 
 exports.saveFcmToken = async (req, res) => {
   try {
@@ -154,6 +155,39 @@ exports.getProfile = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Failed to fetch profile",
+    });
+  }
+};
+
+exports.uploadAvatar = async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: "No image file provided"
+      });
+    }
+
+    // Convert buffer to base64 dataURI
+    const b64 = Buffer.from(req.file.buffer).toString("base64");
+    const dataURI = `data:${req.file.mimetype};base64,${b64}`;
+
+    // Upload to Cloudinary with avatar-specific settings
+    const imageUrl = await uploadImage(dataURI, "badminconnect/avatars", {
+      width: 400,
+      height: 400,
+    });
+
+    res.json({
+      success: true,
+      imageUrl,
+    });
+  } catch (error) {
+    console.error("Upload avatar error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to upload avatar",
+      error: error.message,
     });
   }
 };

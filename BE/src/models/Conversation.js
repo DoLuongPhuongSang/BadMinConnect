@@ -50,6 +50,11 @@ const conversationSchema = new mongoose.Schema(
       type: String,
     },
 
+    groupId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Group",
+    },
+
     // E2EE: Encrypted conversation keys for each participant
     // Map of userId -> encrypted conversation key
     encryptedKeys: {

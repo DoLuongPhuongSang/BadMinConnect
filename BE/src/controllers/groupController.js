@@ -1,6 +1,7 @@
 const Group = require("../models/Group");
 const GroupMember = require("../models/GroupMember");
 const User = require("../models/User");
+const Conversation = require("../models/Conversation");
 
 const groupController = {
   async getAllGroups(req, res) {
@@ -271,6 +272,22 @@ const groupController = {
 
       await newGroup.save();
 
+      // Create Conversation for this group
+      const conversation = new Conversation({
+        type: "group",
+        participants: [userId],
+        name: newGroup.name,
+        avatar: newGroup.image,
+        groupId: newGroup._id,
+        e2eeEnabled: false, // Disable E2EE for group chats
+      });
+
+      await conversation.save();
+
+      // Link conversation to group
+      newGroup.conversationId = conversation._id;
+      await newGroup.save();
+
       const ownerMembership = new GroupMember({
         group: newGroup._id,
         user: userId,
@@ -295,6 +312,7 @@ const groupController = {
           status: "joined",
           role: "owner",
           admins: [currentUser.fullName || currentUser.username],
+          conversationId: conversation._id,
         },
       });
     } catch (error) {
@@ -335,17 +353,30 @@ const groupController = {
       const newMembership = new GroupMember({
         group: id,
         user: userId,
-        status: "pending",
+        status: "joined",
         role: "member",
+        joinedAt: new Date(),
       });
 
       await newMembership.save();
 
+      // Add user to conversation participants
+      if (group.conversationId) {
+        await Conversation.findByIdAndUpdate(group.conversationId, {
+          $addToSet: { participants: userId },
+        });
+      }
+
+      // Increment member count
+      await Group.findByIdAndUpdate(id, {
+        $inc: { memberCount: 1 },
+      });
+
       res.json({
         success: true,
-        message: "Gửi yêu cầu tham gia thành công",
+        message: "Tham gia nhóm thành công",
         data: {
-          status: "pending",
+          status: "joined",
         },
       });
     } catch (error) {
@@ -416,6 +447,14 @@ const groupController = {
       }
 
       await GroupMember.findByIdAndDelete(membership._id);
+
+      // Remove user from conversation participants
+      const group = await Group.findById(id);
+      if (group && group.conversationId) {
+        await Conversation.findByIdAndUpdate(group.conversationId, {
+          $pull: { participants: userId },
+        });
+      }
 
       await Group.findByIdAndUpdate(id, {
         $inc: { memberCount: -1 },

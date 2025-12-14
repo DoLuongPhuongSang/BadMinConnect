@@ -157,13 +157,14 @@ export default function GroupListScreen() {
         if (response.success) {
           setGroups(prevGroups =>
             prevGroups.map(group =>
-              group._id === groupId ? { ...group, status: 'pending' } : group
+              group._id === groupId ? { ...group, status: 'joined', memberCount: (group.memberCount || 0) + 1 } : group
             )
           );
+          Alert.alert('Thành công', 'Bạn đã tham gia nhóm!');
         }
       } catch (err) {
         console.error('Join group error:', err);
-        Alert.alert('Lỗi', err.response?.data?.message || 'Không thể gửi yêu cầu tham gia');
+        Alert.alert('Lỗi', err.response?.data?.message || 'Không thể tham gia nhóm');
       }
     } else if (currentStatus === 'joined') {
       const group = groups.find(g => g._id === groupId);
@@ -476,7 +477,7 @@ export default function GroupListScreen() {
         onChatGroup={() => {
           if (selectedGroup) {
             setShowDetailModal(false);
-            navigation.navigate('ChatScreen', { group: selectedGroup });
+            navigation.navigate('GroupChatScreen', { group: selectedGroup });
           }
         }}
         onViewMembers={() => {

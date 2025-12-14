@@ -74,6 +74,7 @@ export default function ChatList({ onSelectChat }) {
     const name = getConversationName(item);
     const lastMessage = getLastMessageText(item);
     const timestamp = getTimestamp(item.updatedAt);
+
     return (
       <TouchableOpacity
         style={styles.chatItem}
@@ -84,6 +85,7 @@ export default function ChatList({ onSelectChat }) {
             avatar: item.avatar,
             type: item.type,
             participants: item.participants,
+            groupData: item.groupId, // Pass populated group data
           })
         }
         activeOpacity={0.7}
