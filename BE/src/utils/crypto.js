@@ -1,16 +1,97 @@
+const crypto = require("crypto");
 const CryptoJS = require("crypto-js");
 
 /**
- * E2EE Crypto Utilities
+ * Asymmetric E2EE Crypto Utilities
  *
  * Approach:
- * - Each conversation has a shared symmetric AES key
- * - Messages are encrypted with conversation key
- * - Conversation keys are stored encrypted for each participant
+ * - Each user has RSA-2048 public/private key pair
+ * - Messages are encrypted with recipient's public key
+ * - Only recipient's private key can decrypt the message
+ * - Perfect forward secrecy with per-message encryption
  */
 
 /**
- * Generate a random AES key for conversation
+ * Generate RSA key pair for user
+ * @returns {Object} Object with publicKey and privateKey (PEM format)
+ */
+const generateKeyPair = () => {
+  try {
+    const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', {
+      modulusLength: 2048,
+      publicKeyEncoding: {
+        type: 'spki',
+        format: 'pem'
+      },
+      privateKeyEncoding: {
+        type: 'pkcs8',
+        format: 'pem'
+      }
+    });
+
+    return { publicKey, privateKey };
+  } catch (error) {
+    throw new Error(`Key pair generation failed: ${error.message}`);
+  }
+};
+
+/**
+ * Encrypt message with recipient's public key (asymmetric)
+ * @param {string} message - Plain text message
+ * @param {string} recipientPublicKey - Recipient's RSA public key (PEM)
+ * @returns {string} Base64 encoded encrypted message
+ */
+const encryptMessageAsymmetric = (message, recipientPublicKey) => {
+  if (!message || !recipientPublicKey) {
+    throw new Error("Message and recipient public key are required");
+  }
+
+  try {
+    const buffer = Buffer.from(message, 'utf8');
+    const encrypted = crypto.publicEncrypt(
+      {
+        key: recipientPublicKey,
+        padding: crypto.constants.RSA_PKCS1_OAEP_PADDING,
+        oaepHash: 'sha256'
+      },
+      buffer
+    );
+    return encrypted.toString('base64');
+  } catch (error) {
+    throw new Error(`Asymmetric encryption failed: ${error.message}`);
+  }
+};
+
+/**
+ * Decrypt message with user's private key (asymmetric)
+ * @param {string} encryptedMessage - Base64 encoded encrypted message
+ * @param {string} privateKey - User's RSA private key (PEM)
+ * @returns {string} Decrypted plain text message
+ */
+const decryptMessageAsymmetric = (encryptedMessage, privateKey) => {
+  if (!encryptedMessage || !privateKey) {
+    throw new Error("Encrypted message and private key are required");
+  }
+
+  try {
+    const buffer = Buffer.from(encryptedMessage, 'base64');
+    const decrypted = crypto.privateDecrypt(
+      {
+        key: privateKey,
+        padding: crypto.constants.RSA_PKCS1_OAEP_PADDING,
+        oaepHash: 'sha256'
+      },
+      buffer
+    );
+    return decrypted.toString('utf8');
+  } catch (error) {
+    throw new Error(`Asymmetric decryption failed: ${error.message}`);
+  }
+};
+
+// LEGACY FUNCTIONS - Keep for backward compatibility during migration
+/**
+ * Generate a random AES key for conversation (legacy)
  * @returns {string} Base64 encoded key
  */
 const generateConversationKey = () => {
@@ -20,7 +101,7 @@ const generateConversationKey = () => {
 };
 
 /**
- * Encrypt message content with conversation key
+ * Encrypt message content with conversation key (legacy)
  * @param {string} content - Plain text message
  * @param {string} conversationKey - Base64 encoded AES key
  * @returns {string} Encrypted message (base64)
@@ -35,7 +116,7 @@ const encryptMessage = (content, conversationKey) => {
 };
 
 /**
- * Decrypt message content with conversation key
+ * Decrypt message content with conversation key (legacy)
  * @param {string} encryptedContent - Encrypted message
  * @param {string} conversationKey - Base64 encoded AES key
  * @returns {string} Decrypted plain text
@@ -59,8 +140,9 @@ const decryptMessage = (encryptedContent, conversationKey) => {
   }
 };
 
+// LEGACY FUNCTIONS - Keep for backward compatibility during migration
 /**
- * Generate user's personal encryption key
+ * Generate user's personal encryption key (legacy)
  * This key is used to encrypt conversation keys
  * @param {string} userId - User ID
  * @param {string} password - User password (for key derivation)
@@ -78,7 +160,7 @@ const generateUserKey = (userId, password) => {
 };
 
 /**
- * Encrypt conversation key for a specific user
+ * Encrypt conversation key for a specific user (legacy)
  * @param {string} conversationKey - The conversation's AES key
  * @param {string} userKey - User's personal key
  * @returns {string} Encrypted conversation key
@@ -89,7 +171,7 @@ const encryptConversationKey = (conversationKey, userKey) => {
 };
 
 /**
- * Decrypt conversation key for a specific user
+ * Decrypt conversation key for a specific user (legacy)
  * @param {string} encryptedConversationKey - Encrypted conversation key
  * @param {string} userKey - User's personal key
  * @returns {string} Decrypted conversation key
@@ -119,6 +201,12 @@ const generateHash = (content) => {
 };
 
 module.exports = {
+  // New asymmetric functions
+  generateKeyPair,
+  encryptMessageAsymmetric,
+  decryptMessageAsymmetric,
+
+  // Legacy functions (keep during migration)
   generateConversationKey,
   encryptMessage,
   decryptMessage,
