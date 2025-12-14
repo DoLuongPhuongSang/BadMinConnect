@@ -1,6 +1,7 @@
 const { Server } = require("socket.io");
 const jwt = require("jsonwebtoken");
 const chatHandlers = require("../socket/chatHandlers");
+const groupChatHandlers = require("../socket/groupChatHandlers");
 
 const initializeSocket = (server) => {
   const io = new Server(server, {
@@ -43,6 +44,7 @@ const initializeSocket = (server) => {
     }
     socket.join(socket.userId.toString());
     chatHandlers(io, socket);
+    groupChatHandlers(io, socket);
     socket.on("disconnect", () => {
       console.log(`User disconnected: ${socket.userId}`);
     });

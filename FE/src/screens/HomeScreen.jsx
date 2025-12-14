@@ -9,7 +9,6 @@ import {
   TextInput,
   SafeAreaView,
 } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
 import { AppColors } from "../constants/theme";
 import AppHeader from "../components/AppHeader";
 import Toast from "react-native-toast-message";
@@ -114,7 +113,7 @@ const HomeScreen = ({ navigation }) => {
       title: "Nhóm cầu lông",
       color: "#5990FF",
       borderColor: "#002687",
-      route: "GroupList",
+      route: "GroupListScreen",
     },
   ];
 
@@ -265,7 +264,7 @@ const HomeScreen = ({ navigation }) => {
             borderRadius: 10,
             alignItems: "center",
           }}
-          onPress={() => navigation.navigate("GroupList")}
+          onPress={() => navigation.navigate("GroupListScreen")}
         >
           <Text style={{ color: "#fff", fontWeight: "700" }}>
             Danh sách nhóm

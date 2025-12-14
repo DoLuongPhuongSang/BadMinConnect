@@ -1,6 +1,7 @@
 const Slot = require("../models/Slot");
 const Booking = require("../models/Booking");
 const Court = require("../models/Court");
+const { uploadImage } = require("../config/cloudinary");
 
 const calculateDistance = (lat1, lon1, lat2, lon2) => {
   const R = 6371;
@@ -34,10 +35,41 @@ exports.createSlot = async (req, res) => {
       address,
     } = req.body;
 
-    if (!location || !location.coordinates || location.coordinates.length !== 2) {
+    // --- Parse JSON from FormData ---
+    let parsedLocation = null;
+
+    if (location) {
+      try {
+        parsedLocation = JSON.parse(location);
+      } catch (err) {
+        return res.status(400).json({ message: "Invalid JSON for location" });
+      }
+    }
+
+    // --- Validate location ---
+    if (
+      !parsedLocation ||
+      !parsedLocation.coordinates ||
+      parsedLocation.coordinates.length !== 2
+    ) {
       return res.status(400).json({ message: "Valid location coordinates are required" });
     }
 
+    // === UPLOAD IMAGE BASE64 TO CLOUDINARY === //
+    let uploadedImages = [];
+
+    if (images && images.length > 0) {
+      for (const img of images) {
+        try {
+          const url = await uploadImage(img);
+          uploadedImages.push(url);
+        } catch (err) {
+          console.error("Upload failed:", err);
+        }
+      }
+    }
+
+    // --- Create slot ---
     const slot = new Slot({
       court: courtId || null,
       organizer: req.user._id,
@@ -52,10 +84,10 @@ exports.createSlot = async (req, res) => {
       maxPlayers,
       missingPlayers,
       pricePerPerson,
-      images,
+      images: uploadedImages,
       location: {
         type: "Point",
-        coordinates: location.coordinates,
+        coordinates: parsedLocation.coordinates,
       },
       address,
       status: "open",
@@ -65,9 +97,10 @@ exports.createSlot = async (req, res) => {
 
     const populatedSlot = await Slot.findById(slot._id)
       .populate("organizer", "username avatar rating")
-      .populate("court", "name address");
+      .populate("court", "name address images");
 
     res.status(201).json(populatedSlot);
+
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

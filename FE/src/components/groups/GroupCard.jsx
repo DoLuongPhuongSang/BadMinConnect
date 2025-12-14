@@ -45,7 +45,13 @@ const GroupCard = ({ item, onPress, onToggleJoin, showDeleteIcon, onDelete }) =>
         onPress={() => onPress(item)}
         activeOpacity={0.7}
       >
-        <Image source={item.image} style={styles.image} />
+        {item.image ? (
+          <Image source={{ uri: item.image }} style={styles.image} />
+        ) : (
+          <View style={[styles.image, styles.imagePlaceholder]}>
+            <Ionicons name="images-outline" size={32} color={AppColors.gray400} />
+          </View>
+        )}
         <View style={styles.cardBody}>
           <Text style={styles.name}>{item.name}</Text>
           <View style={styles.metaRow}>
@@ -125,6 +131,11 @@ const styles = StyleSheet.create({
     marginRight: AppSizes.md,
     borderWidth: 2,
     borderColor: AppColors.primary,
+  },
+  imagePlaceholder: {
+    backgroundColor: AppColors.gray100,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   cardBody: {
     flex: 1,

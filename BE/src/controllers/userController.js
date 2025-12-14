@@ -1,8 +1,9 @@
 const User = require("../models/User");
+const { uploadImage } = require("../config/cloudinary");
 
 exports.saveFcmToken = async (req, res) => {
   try {
-    const userId = req.user.id;  
+    const userId = req.user.id;
     const { fcmToken } = req.body;
 
     if (!fcmToken) {
@@ -44,7 +45,9 @@ exports.getPlayers = async (req, res) => {
 
     const [players, total] = await Promise.all([
       User.find(query)
-        .select("username fullName email phone avatar area level rating bio createdAt")
+        .select(
+          "username fullName email phone avatar area level rating bio createdAt"
+        )
         .sort({ rating: -1, createdAt: -1 })
         .skip(skip)
         .limit(parseInt(limit)),
@@ -113,11 +116,10 @@ exports.updateProfile = async (req, res) => {
       ...(avatar !== undefined && { avatar }),
     };
 
-    const user = await User.findByIdAndUpdate(
-      userId,
-      updateData,
-      { new: true, runValidators: true }
-    ).select("-password");
+    const user = await User.findByIdAndUpdate(userId, updateData, {
+      new: true,
+      runValidators: true,
+    }).select("-password");
 
     res.json({
       success: true,
@@ -154,6 +156,39 @@ exports.getProfile = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Failed to fetch profile",
+    });
+  }
+};
+
+exports.uploadAvatar = async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: "No image file provided",
+      });
+    }
+
+    // Convert buffer to base64 dataURI
+    const b64 = Buffer.from(req.file.buffer).toString("base64");
+    const dataURI = `data:${req.file.mimetype};base64,${b64}`;
+
+    // Upload to Cloudinary with avatar-specific settings
+    const imageUrl = await uploadImage(dataURI, "badminconnect/avatars", {
+      width: 400,
+      height: 400,
+    });
+
+    res.json({
+      success: true,
+      imageUrl,
+    });
+  } catch (error) {
+    console.error("Upload avatar error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to upload avatar",
+      error: error.message,
     });
   }
 };

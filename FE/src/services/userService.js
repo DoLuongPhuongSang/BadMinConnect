@@ -11,6 +11,28 @@ const userService = {
     return response.data;
   },
 
+  async uploadAvatar(uri) {
+    const formData = new FormData();
+
+    // Extract filename from URI
+    const filename = uri.split("/").pop();
+    const match = /\.(\w+)$/.exec(filename);
+    const type = match ? `image/${match[1]}` : "image/jpeg";
+
+    formData.append("avatar", {
+      uri,
+      name: filename,
+      type,
+    });
+
+    const response = await api.post("/api/users/upload-avatar", formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    });
+    return response.data;
+  },
+
   async getPlayers(params = {}) {
     const { search, level, area, page = 1, limit = 20 } = params;
 
@@ -26,7 +48,9 @@ const userService = {
 
     queryParams.append("limit", limit);
 
-    const response = await api.get(`/api/users/players?${queryParams.toString()}`);
+    const response = await api.get(
+      `/api/users/players?${queryParams.toString()}`
+    );
 
     return response.data;
   },

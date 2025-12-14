@@ -63,7 +63,9 @@ class NotificationService {
 
   async markAsRead(notificationId) {
     try {
-      const response = await api.put(`/api/notifications/${notificationId}/read`);
+      const response = await api.put(
+        `/api/notifications/${notificationId}/read`
+      );
       return response.data;
     } catch (error) {
       console.error("Mark as read error:", error);

@@ -149,8 +149,36 @@ class SocketService {
     this.emit("get_online_status", { userIds });
   }
 
+  // Group chat methods
+  joinGroupRoom(groupId) {
+    this.emit("join_group_room", groupId);
+  }
+
+  leaveGroupRoom(groupId) {
+    this.emit("leave_group_room", groupId);
+  }
+
+  sendGroupMessage(data) {
+    this.emit("send_group_message", data);
+  }
+
+  startTypingGroup(groupId) {
+    this.emit("typing_start_group", { groupId });
+  }
+
+  stopTypingGroup(groupId) {
+    this.emit("typing_stop_group", { groupId });
+  }
+
+  markGroupMessagesRead(groupId, messageIds) {
+    this.emit("mark_group_messages_read", { groupId, messageIds });
+  }
   onNotification(callback) {
     this.on("notification", callback);
+  }
+
+  offNotification(callback) {
+    this.off("notification", callback);
   }
 }
 

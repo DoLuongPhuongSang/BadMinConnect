@@ -16,6 +16,16 @@ const ChatScreen = () => {
     }
   }, [route.params?.selectedChat]);
 
+  const handleSelectChat = (chat) => {
+    // If it's a group, navigate to GroupChatScreen
+    if (chat.type === "group" && chat.groupData) {
+      navigation.navigate("GroupChatScreen", { group: chat.groupData });
+    } else {
+      // Otherwise, show ChatDetail for 1:1 conversations
+      setSelectedChat(chat);
+    }
+  };
+
   return (
     <ImageBackground
       source={require("../images/background.png")}
@@ -31,7 +41,7 @@ const ChatScreen = () => {
             onBack={() => setSelectedChat(null)}
           />
         ) : (
-          <ChatList onSelectChat={setSelectedChat} />
+          <ChatList onSelectChat={handleSelectChat} />
         )}
       </View>
     </ImageBackground>

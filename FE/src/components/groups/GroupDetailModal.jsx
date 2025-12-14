@@ -20,9 +20,12 @@ const GroupDetailModal = ({
   onCancelRequest,
   onChatGroup,
   onViewMembers,
+  onGroupSettings,
   onLeaveGroup,
 }) => {
   if (!group) return null;
+
+  const isAdmin = group.role === "admin" || group.role === "owner";
 
   return (
     <Modal
@@ -46,7 +49,13 @@ const GroupDetailModal = ({
           </View>
 
           <ScrollView style={styles.modalBody} showsVerticalScrollIndicator={false}>
-            <Image source={group.image} style={styles.detailImage} />
+            {group.image ? (
+              <Image source={{ uri: group.image }} style={styles.detailImage} />
+            ) : (
+              <View style={[styles.detailImage, styles.imagePlaceholder]}>
+                <Ionicons name="images-outline" size={64} color={AppColors.gray400} />
+              </View>
+            )}
 
             <View style={styles.detailSection}>
               <View style={styles.detailRow}>
@@ -149,6 +158,17 @@ const GroupDetailModal = ({
                   <Text style={styles.actionButtonSecondaryText}>Xem thành viên</Text>
                 </TouchableOpacity>
 
+                {isAdmin && onGroupSettings && (
+                  <TouchableOpacity
+                    style={styles.actionButtonSecondary}
+                    onPress={onGroupSettings}
+                    activeOpacity={0.8}
+                  >
+                    <Ionicons name="settings" size={22} color={AppColors.secondary} />
+                    <Text style={styles.actionButtonSecondaryText}>Cài đặt nhóm</Text>
+                  </TouchableOpacity>
+                )}
+
                 <TouchableOpacity
                   style={styles.actionButtonDanger}
                   onPress={onLeaveGroup}
@@ -218,6 +238,11 @@ const styles = StyleSheet.create({
     marginBottom: AppSizes.lg,
     borderWidth: 2,
     borderColor: AppColors.secondary,
+  },
+  imagePlaceholder: {
+    backgroundColor: AppColors.gray100,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   detailSection: {
     marginBottom: AppSizes.lg,

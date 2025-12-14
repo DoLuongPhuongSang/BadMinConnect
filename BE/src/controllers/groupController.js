@@ -1,6 +1,8 @@
 const Group = require("../models/Group");
 const GroupMember = require("../models/GroupMember");
 const User = require("../models/User");
+const Conversation = require("../models/Conversation");
+const { uploadImage } = require("../config/cloudinary");
 
 const groupController = {
   async getAllGroups(req, res) {
@@ -41,7 +43,10 @@ const groupController = {
 
       const membershipMap = {};
       memberships.forEach((m) => {
-        membershipMap[m.group.toString()] = m.status;
+        membershipMap[m.group.toString()] = {
+          status: m.status,
+          role: m.role,
+        };
       });
 
       const admins = await GroupMember.find({
@@ -60,11 +65,15 @@ const groupController = {
         adminMap[groupId].push(a.user.fullName || a.user.username);
       });
 
-      const groupsWithStatus = groups.map((group) => ({
-        ...group,
-        status: membershipMap[group._id.toString()] || "none",
-        admins: adminMap[group._id.toString()] || [],
-      }));
+      const groupsWithStatus = groups.map((group) => {
+        const membership = membershipMap[group._id.toString()];
+        return {
+          ...group,
+          status: membership?.status || "none",
+          role: membership?.role || null,
+          admins: adminMap[group._id.toString()] || [],
+        };
+      });
 
       const total = await Group.countDocuments(query);
 
@@ -257,7 +266,7 @@ const groupController = {
 
   async createGroup(req, res) {
     try {
-      const { name, description, location, level } = req.body;
+      const { name, description, location, level, image } = req.body;
       const userId = req.user.id;
 
       const newGroup = new Group({
@@ -265,10 +274,27 @@ const groupController = {
         description,
         location,
         level,
+        image,
         createdBy: userId,
         memberCount: 1,
       });
 
+      await newGroup.save();
+
+      // Create Conversation for this group
+      const conversation = new Conversation({
+        type: "group",
+        participants: [userId],
+        name: newGroup.name,
+        avatar: newGroup.image,
+        groupId: newGroup._id,
+        e2eeEnabled: false, // Disable E2EE for group chats
+      });
+
+      await conversation.save();
+
+      // Link conversation to group
+      newGroup.conversationId = conversation._id;
       await newGroup.save();
 
       const ownerMembership = new GroupMember({
@@ -295,6 +321,7 @@ const groupController = {
           status: "joined",
           role: "owner",
           admins: [currentUser.fullName || currentUser.username],
+          conversationId: conversation._id,
         },
       });
     } catch (error) {
@@ -335,17 +362,30 @@ const groupController = {
       const newMembership = new GroupMember({
         group: id,
         user: userId,
-        status: "pending",
+        status: "joined",
         role: "member",
+        joinedAt: new Date(),
       });
 
       await newMembership.save();
 
+      // Add user to conversation participants
+      if (group.conversationId) {
+        await Conversation.findByIdAndUpdate(group.conversationId, {
+          $addToSet: { participants: userId },
+        });
+      }
+
+      // Increment member count
+      await Group.findByIdAndUpdate(id, {
+        $inc: { memberCount: 1 },
+      });
+
       res.json({
         success: true,
-        message: "Gửi yêu cầu tham gia thành công",
+        message: "Tham gia nhóm thành công",
         data: {
-          status: "pending",
+          status: "joined",
         },
       });
     } catch (error) {
@@ -417,6 +457,14 @@ const groupController = {
 
       await GroupMember.findByIdAndDelete(membership._id);
 
+      // Remove user from conversation participants
+      const group = await Group.findById(id);
+      if (group && group.conversationId) {
+        await Conversation.findByIdAndUpdate(group.conversationId, {
+          $pull: { participants: userId },
+        });
+      }
+
       await Group.findByIdAndUpdate(id, {
         $inc: { memberCount: -1 },
       });
@@ -470,6 +518,341 @@ const groupController = {
       res.status(500).json({
         success: false,
         message: "Lỗi khi lấy danh sách thành viên",
+        error: error.message,
+      });
+    }
+  },
+
+  async uploadGroupImage(req, res) {
+    try {
+      if (!req.file) {
+        return res.status(400).json({
+          success: false,
+          message: "No image file provided",
+        });
+      }
+
+      const b64 = Buffer.from(req.file.buffer).toString("base64");
+      const dataURI = `data:${req.file.mimetype};base64,${b64}`;
+
+      const imageUrl = await uploadImage(dataURI, "badminconnect/groups", {
+        width: 800,
+        height: 450,
+      });
+
+      res.json({
+        success: true,
+        imageUrl,
+      });
+    } catch (error) {
+      console.error("Upload group image error:", error);
+      res.status(500).json({
+        success: false,
+        message: "Failed to upload group image",
+        error: error.message,
+      });
+    }
+  },
+
+  async updateGroup(req, res) {
+    try {
+      const { id } = req.params;
+      const userId = req.user.id;
+      const { name, description, location, level, image } = req.body;
+
+      const membership = await GroupMember.findOne({
+        group: id,
+        user: userId,
+        status: "joined",
+        role: { $in: ["owner", "admin"] },
+      });
+
+      if (!membership) {
+        return res.status(403).json({
+          success: false,
+          message: "Chỉ admin hoặc nhóm trưởng mới có thể chỉnh sửa nhóm",
+        });
+      }
+
+      const updateData = {
+        ...(name && { name }),
+        ...(description !== undefined && { description }),
+        ...(location && { location }),
+        ...(level && { level }),
+        ...(image !== undefined && { image }),
+      };
+
+      const group = await Group.findByIdAndUpdate(id, updateData, {
+        new: true,
+        runValidators: true,
+      });
+
+      if (!group) {
+        return res.status(404).json({
+          success: false,
+          message: "Không tìm thấy nhóm",
+        });
+      }
+
+      if (group.conversationId) {
+        await Conversation.findByIdAndUpdate(group.conversationId, {
+          name: group.name,
+          avatar: group.image,
+        });
+      }
+
+      res.json({
+        success: true,
+        data: group,
+      });
+    } catch (error) {
+      console.error("Update group error:", error);
+      res.status(500).json({
+        success: false,
+        message: "Lỗi khi cập nhật nhóm",
+        error: error.message,
+      });
+    }
+  },
+
+  async kickMember(req, res) {
+    try {
+      const { id, userId: targetUserId } = req.params;
+      const currentUserId = req.user.id;
+
+      const currentMembership = await GroupMember.findOne({
+        group: id,
+        user: currentUserId,
+        status: "joined",
+        role: { $in: ["owner", "admin"] },
+      });
+
+      if (!currentMembership) {
+        return res.status(403).json({
+          success: false,
+          message: "Chỉ admin hoặc nhóm trưởng mới có thể kick thành viên",
+        });
+      }
+
+      const targetMembership = await GroupMember.findOne({
+        group: id,
+        user: targetUserId,
+      });
+
+      if (!targetMembership) {
+        return res.status(404).json({
+          success: false,
+          message: "Không tìm thấy thành viên",
+        });
+      }
+
+      if (targetMembership.role === "owner") {
+        return res.status(403).json({
+          success: false,
+          message: "Không thể kick nhóm trưởng",
+        });
+      }
+
+      if (
+        currentMembership.role === "admin" &&
+        targetMembership.role === "admin"
+      ) {
+        return res.status(403).json({
+          success: false,
+          message: "Admin không thể kick admin khác",
+        });
+      }
+
+      await GroupMember.findByIdAndDelete(targetMembership._id);
+
+      const group = await Group.findByIdAndUpdate(
+        id,
+        { $inc: { memberCount: -1 } },
+        { new: true }
+      );
+
+      if (group.conversationId) {
+        await Conversation.findByIdAndUpdate(group.conversationId, {
+          $pull: { participants: targetUserId },
+        });
+      }
+
+      res.json({
+        success: true,
+        message: "Đã kick thành viên khỏi nhóm",
+      });
+    } catch (error) {
+      console.error("Kick member error:", error);
+      res.status(500).json({
+        success: false,
+        message: "Lỗi khi kick thành viên",
+        error: error.message,
+      });
+    }
+  },
+
+  async promoteToAdmin(req, res) {
+    try {
+      const { id, userId: targetUserId } = req.params;
+      const currentUserId = req.user.id;
+
+      const currentMembership = await GroupMember.findOne({
+        group: id,
+        user: currentUserId,
+        status: "joined",
+        role: "owner",
+      });
+
+      if (!currentMembership) {
+        return res.status(403).json({
+          success: false,
+          message: "Chỉ nhóm trưởng mới có thể thăng cấp admin",
+        });
+      }
+
+      const targetMembership = await GroupMember.findOne({
+        group: id,
+        user: targetUserId,
+        status: "joined",
+      });
+
+      if (!targetMembership) {
+        return res.status(404).json({
+          success: false,
+          message: "Không tìm thấy thành viên",
+        });
+      }
+
+      if (targetMembership.role === "owner") {
+        return res.status(400).json({
+          success: false,
+          message: "Không thể thay đổi quyền của nhóm trưởng",
+        });
+      }
+
+      targetMembership.role = "admin";
+      await targetMembership.save();
+
+      res.json({
+        success: true,
+        message: "Đã thăng cấp thành admin",
+      });
+    } catch (error) {
+      console.error("Promote to admin error:", error);
+      res.status(500).json({
+        success: false,
+        message: "Lỗi khi thăng cấp admin",
+        error: error.message,
+      });
+    }
+  },
+
+  async demoteFromAdmin(req, res) {
+    try {
+      const { id, userId: targetUserId } = req.params;
+      const currentUserId = req.user.id;
+
+      const currentMembership = await GroupMember.findOne({
+        group: id,
+        user: currentUserId,
+        status: "joined",
+        role: "owner",
+      });
+
+      if (!currentMembership) {
+        return res.status(403).json({
+          success: false,
+          message: "Chỉ nhóm trưởng mới có thể hạ cấp admin",
+        });
+      }
+
+      const targetMembership = await GroupMember.findOne({
+        group: id,
+        user: targetUserId,
+        status: "joined",
+      });
+
+      if (!targetMembership) {
+        return res.status(404).json({
+          success: false,
+          message: "Không tìm thấy thành viên",
+        });
+      }
+
+      if (targetMembership.role === "owner") {
+        return res.status(400).json({
+          success: false,
+          message: "Không thể thay đổi quyền của nhóm trưởng",
+        });
+      }
+
+      if (targetMembership.role !== "admin") {
+        return res.status(400).json({
+          success: false,
+          message: "Thành viên này không phải admin",
+        });
+      }
+
+      targetMembership.role = "member";
+      await targetMembership.save();
+
+      res.json({
+        success: true,
+        message: "Đã hạ cấp xuống thành viên",
+      });
+    } catch (error) {
+      console.error("Demote from admin error:", error);
+      res.status(500).json({
+        success: false,
+        message: "Lỗi khi hạ cấp admin",
+        error: error.message,
+      });
+    }
+  },
+
+  async deleteGroup(req, res) {
+    try {
+      const { id } = req.params;
+      const userId = req.user.id;
+
+      const membership = await GroupMember.findOne({
+        group: id,
+        user: userId,
+        status: "joined",
+        role: "owner",
+      });
+
+      if (!membership) {
+        return res.status(403).json({
+          success: false,
+          message: "Chỉ nhóm trưởng mới có thể xóa nhóm",
+        });
+      }
+
+      const group = await Group.findById(id);
+      if (!group) {
+        return res.status(404).json({
+          success: false,
+          message: "Không tìm thấy nhóm",
+        });
+      }
+
+      if (group.conversationId) {
+        await Conversation.findByIdAndDelete(group.conversationId);
+      }
+
+      await GroupMember.deleteMany({ group: id });
+      await Group.findByIdAndDelete(id);
+
+      res.json({
+        success: true,
+        message: "Đã xóa nhóm thành công",
+      });
+    } catch (error) {
+      console.error("Delete group error:", error);
+      res.status(500).json({
+        success: false,
+        message: "Lỗi khi xóa nhóm",
         error: error.message,
       });
     }

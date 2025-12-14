@@ -13,20 +13,10 @@ import { SocketProvider } from "./src/contexts/SocketContext";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { notificationService } from "./src/services/notificationService";
-import Toast from 'react-native-toast-message';
+import Toast from "react-native-toast-message";
+import { NotificationProvider } from "./src/contexts/NotificationContext";
 
 export default function App() {
-  // Kết nối socket realtime khi component mount
-  useEffect(() => {
-    notificationService.connectSocket();
-
-    // Tạm comment khi test trên Expo Go
-    // notificationService.requestPushPermission();
-    // notificationService.listenForegroundMessages();
-  }, []);
-
-
-
   // Tải font
   const [fontsLoaded] = useFonts({
     "Roboto-Bold": require("./src/assets/fonts/static/Roboto-Bold.ttf"),
@@ -52,7 +42,9 @@ export default function App() {
         <View style={styles.contentContainer}>
           <Provider store={rootStoreReduxToolkit}>
             <SocketProvider>
-              <AppStackNavigator />
+              <NotificationProvider>
+                <AppStackNavigator />
+              </NotificationProvider>
             </SocketProvider>
           </Provider>
         </View>
