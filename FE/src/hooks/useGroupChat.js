@@ -1,7 +1,7 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
-import socketService from '../services/socketService';
-import groupMessageService from '../services/groupMessageService';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useState, useEffect, useCallback, useRef } from "react";
+import socketService from "../services/socketService";
+import groupMessageService from "../services/groupMessageService";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export const useGroupMessages = (groupId) => {
   const [messages, setMessages] = useState([]);
@@ -10,7 +10,7 @@ export const useGroupMessages = (groupId) => {
   const [currentUserId, setCurrentUserId] = useState(null);
 
   useEffect(() => {
-    AsyncStorage.getItem('userId').then(setCurrentUserId);
+    AsyncStorage.getItem("userId").then(setCurrentUserId);
   }, []);
 
   // Fetch initial messages
@@ -23,8 +23,8 @@ export const useGroupMessages = (groupId) => {
         setMessages(response.data || []);
       }
     } catch (err) {
-      console.error('Fetch group messages error:', err);
-      setError(err.response?.data?.message || 'Không thể tải tin nhắn');
+      console.error("Fetch group messages error:", err);
+      setError(err.response?.data?.message || "Không thể tải tin nhắn");
     } finally {
       setLoading(false);
     }
@@ -43,16 +43,16 @@ export const useGroupMessages = (groupId) => {
       setMessages((prev) => [...prev, message]);
     };
 
-    socketService.on('new_group_message', handleNewMessage);
+    socketService.on("new_group_message", handleNewMessage);
 
     return () => {
-      socketService.off('new_group_message', handleNewMessage);
+      socketService.off("new_group_message", handleNewMessage);
     };
   }, [groupId]);
 
   // Send message
   const sendMessage = useCallback(
-    (content, type = 'text', courtInfo = null) => {
+    (content, type = "text", courtInfo = null) => {
       if (!groupId) return;
 
       socketService.sendGroupMessage({
@@ -121,12 +121,12 @@ export const useGroupTypingIndicator = (groupId) => {
       }
     };
 
-    socketService.on('user_typing_group', handleUserTyping);
-    socketService.on('user_stopped_typing_group', handleUserStoppedTyping);
+    socketService.on("user_typing_group", handleUserTyping);
+    socketService.on("user_stopped_typing_group", handleUserStoppedTyping);
 
     return () => {
-      socketService.off('user_typing_group', handleUserTyping);
-      socketService.off('user_stopped_typing_group', handleUserStoppedTyping);
+      socketService.off("user_typing_group", handleUserTyping);
+      socketService.off("user_stopped_typing_group", handleUserStoppedTyping);
 
       // Clear all timeouts
       typingTimeoutsRef.current.forEach((timeout) => clearTimeout(timeout));

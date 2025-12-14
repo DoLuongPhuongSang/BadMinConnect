@@ -15,6 +15,7 @@ const paymentRoutes = require("./src/routes/paymentRoutes");
 const bookingRoutes = require("./src/routes/bookingRoutes");
 const courtRoutes = require("./src/routes/courtRoutes");
 const slotRoutes = require("./src/routes/slotRoutes");
+const groupMessageRoutes = require("./src/routes/groupMessageRoutes");
 
 // Hàm giải mã token để lấy userId
 function getUserIdFromToken(token) {
@@ -78,6 +79,7 @@ app.use("/api/notifications", notificationRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/bookings", bookingRoutes);
 app.use("/api/slots", slotRoutes);
+app.use("/api/group-messages", groupMessageRoutes);
 
 // Legacy notification route (keep for backward compatibility)
 app.post("/notify", NotificationController.sendNotification);

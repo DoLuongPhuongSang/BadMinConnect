@@ -427,7 +427,7 @@ export default function GroupListScreen() {
 
         <TouchableOpacity
           style={styles.fab}
-          onPress={() => setShowCreateModal(true)}
+          onPress={() => navigation.navigate('CreateGroupScreen')}
           activeOpacity={0.9}
         >
           <LinearGradient
@@ -440,20 +440,6 @@ export default function GroupListScreen() {
           </LinearGradient>
         </TouchableOpacity>
       </ImageBackground>
-
-      <CreateGroupModal
-        visible={showCreateModal}
-        onClose={handleCloseCreateModal}
-        onSubmit={handleSubmitGroup}
-        groupName={newGroupName}
-        setGroupName={setNewGroupName}
-        groupLocation={newGroupLocation}
-        setGroupLocation={setNewGroupLocation}
-        groupLevel={newGroupLevel}
-        setGroupLevel={setNewGroupLevel}
-        formErrors={formErrors}
-        setFormErrors={setFormErrors}
-      />
 
       <GroupDetailModal
         visible={showDetailModal}
@@ -483,7 +469,13 @@ export default function GroupListScreen() {
         onViewMembers={() => {
           if (selectedGroup) {
             setShowDetailModal(false);
-            navigation.navigate('PlayerListScreen', { group: selectedGroup });
+            navigation.navigate('GroupMembersScreen', { group: selectedGroup });
+          }
+        }}
+        onGroupSettings={() => {
+          if (selectedGroup) {
+            setShowDetailModal(false);
+            navigation.navigate('GroupSettingsScreen', { group: selectedGroup });
           }
         }}
         onLeaveGroup={() => {

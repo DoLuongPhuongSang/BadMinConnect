@@ -99,6 +99,77 @@ const groupService = {
       throw error;
     }
   },
+
+  async uploadGroupImage(uri) {
+    const formData = new FormData();
+
+    const filename = uri.split("/").pop();
+    const match = /\.(\w+)$/.exec(filename);
+    const type = match ? `image/${match[1]}` : "image/jpeg";
+
+    formData.append("image", {
+      uri,
+      name: filename,
+      type,
+    });
+
+    const response = await api.post("/api/groups/upload-image", formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    });
+    return response.data;
+  },
+
+  async updateGroup(groupId, groupData) {
+    try {
+      const response = await api.put(`/api/groups/${groupId}`, groupData);
+      return response.data;
+    } catch (error) {
+      console.error("Update group error:", error);
+      throw error;
+    }
+  },
+
+  async kickMember(groupId, userId) {
+    try {
+      const response = await api.delete(`/api/groups/${groupId}/members/${userId}`);
+      return response.data;
+    } catch (error) {
+      console.error("Kick member error:", error);
+      throw error;
+    }
+  },
+
+  async promoteToAdmin(groupId, userId) {
+    try {
+      const response = await api.put(`/api/groups/${groupId}/members/${userId}/promote`);
+      return response.data;
+    } catch (error) {
+      console.error("Promote to admin error:", error);
+      throw error;
+    }
+  },
+
+  async demoteFromAdmin(groupId, userId) {
+    try {
+      const response = await api.put(`/api/groups/${groupId}/members/${userId}/demote`);
+      return response.data;
+    } catch (error) {
+      console.error("Demote from admin error:", error);
+      throw error;
+    }
+  },
+
+  async deleteGroup(groupId) {
+    try {
+      const response = await api.delete(`/api/groups/${groupId}`);
+      return response.data;
+    } catch (error) {
+      console.error("Delete group error:", error);
+      throw error;
+    }
+  },
 };
 
 export default groupService;
