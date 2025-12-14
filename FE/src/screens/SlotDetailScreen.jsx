@@ -9,10 +9,11 @@ import {
   ActivityIndicator,
   Linking,
 } from "react-native";
+import { useSelector } from "react-redux";
 import { Typography } from "../components/ui/Typography";
 import { Ionicons } from "@expo/vector-icons";
 import { Button } from "../components/ui/Button";
-import { AppColors } from "../constants/theme";
+import { AppColors, getTheme } from "../constants/theme";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import ImageViewing from "react-native-image-viewing";
 
@@ -62,6 +63,8 @@ export default function SlotDetailScreen() {
   const navigation = useNavigation();
   const route = useRoute();
   const { slotId } = route.params;
+  const darkMode = useSelector((state) => state.ui.darkMode);
+  const theme = getTheme(darkMode);
 
   const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
@@ -133,13 +136,13 @@ export default function SlotDetailScreen() {
       : ["https://placehold.co/381x125"];
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
+    <View style={[styles.container, { backgroundColor: theme.cardBg }]}>
+      <View style={[styles.header, { backgroundColor: theme.sectionBg }]}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="chevron-back" size={24} color={AppColors.primary} />
+          <Ionicons name="chevron-back" size={24} color={darkMode ? AppColors.secondaryLight : AppColors.primary} />
         </TouchableOpacity>
 
-        <Typography variant="heading2" style={styles.headerTitle}>
+        <Typography variant="heading2" style={[styles.headerTitle, { color: theme.textPrimary }]}>
           Chi tiết Slot
         </Typography>
 

@@ -9,6 +9,7 @@ import {
   ScrollView,
   Alert,
 } from "react-native";
+import { useSelector } from "react-redux";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { RadioButton } from "react-native-paper";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
@@ -18,9 +19,13 @@ import {
   AppSizes,
   AppFonts,
   COURT_PRICING,
+  getTheme,
 } from "../constants/theme.js";
 
 const PaymentScreen = ({ navigation }) => {
+  const darkMode = useSelector((state) => state.ui.darkMode);
+  const theme = getTheme(darkMode);
+  
   const [paymentMethod, setPaymentMethod] = useState("momo");
   const [pickerVisible, setPickerVisible] = useState(false);
   const [bookingTime, setBookingTime] = useState(null);

@@ -63,7 +63,7 @@ export const AppStackNavigator = () => {
 
             <Stack.Screen name="SlotListScreen" component={SlotListScreen} />
 
-            <Stack.Screen name="SlotDetail" component={SlotDetailScreen} />
+            <Stack.Screen name="SlotDetailScreen" component={SlotDetailScreen} />
             <Stack.Screen name="CourtList" component={CourtListScreen} />
             <Stack.Screen name="GroupList" component={GroupListScreen} />
 
