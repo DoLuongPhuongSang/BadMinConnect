@@ -1,4 +1,3 @@
-// PostSlotScreen.js
 import React, { useEffect, useState } from "react";
 import {
   View,
@@ -78,7 +77,7 @@ export default function PostSlotScreen() {
       }
 
       const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images, // ✔ SỬA
+        mediaTypes: ImagePicker.MediaTypeOptions.Images, 
         allowsEditing: true,
         quality: 1,
       });

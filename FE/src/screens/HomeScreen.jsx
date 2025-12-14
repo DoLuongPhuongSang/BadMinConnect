@@ -9,7 +9,8 @@ import {
   TextInput,
   SafeAreaView,
 } from "react-native";
-import { AppColors } from "../constants/theme";
+import { AppColors, getTheme } from "../constants/theme";
+import { useSelector } from "react-redux";
 import AppHeader from '../components/AppHeader';
 import Toast from "react-native-toast-message";
 import { io } from "socket.io-client";
@@ -18,6 +19,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 const HomeScreen = ({ navigation }) => {
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
+  const darkMode = useSelector((state) => state.ui.darkMode);
+  const theme = getTheme(darkMode);
 
   useEffect(() => {
     const initSocket = async () => {
@@ -74,7 +77,7 @@ const HomeScreen = ({ navigation }) => {
   ];
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.cardBg }]}> 
       {/* Header */}
       <AppHeader
         title="BadMinConnect"
@@ -105,14 +108,14 @@ const HomeScreen = ({ navigation }) => {
                   style={styles.categoryIcon}
                 />
               </View>
-              <Text style={styles.categoryText}>{category.title}</Text>
+              <Text style={[styles.categoryText, { color: theme.textPrimary }]}>{category.title}</Text>
             </TouchableOpacity>
           ))}
         </View>
 
         {/* Nearby Slots */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Slot vãng lai sân ở gần</Text>
+        <View style={[styles.section, { backgroundColor: theme.sectionBg, borderColor: darkMode ? AppColors.borderDark : AppColors.black }]}>
+          <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>Slot vãng lai sân ở gần</Text>
           <View style={styles.locationList}>
             {nearbySlots.map((loc, index) => (
               <View key={index}>
@@ -121,7 +124,7 @@ const HomeScreen = ({ navigation }) => {
                   onPress={() => navigation.navigate("SlotDetail")}
                 >
                   <Image source={{ uri: "https://placehold.co/20x20" }} style={styles.locationIcon} />
-                  <Text style={styles.locationText}>{loc}</Text>
+                  <Text style={[styles.locationText, { color: theme.textPrimary }]}>{loc}</Text>
                 </TouchableOpacity>
                 {index < nearbySlots.length - 1 && <View style={styles.separator} />}
               </View>
@@ -130,8 +133,8 @@ const HomeScreen = ({ navigation }) => {
         </View>
 
         {/* VIP Slots */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Slot đăng tin VIP</Text>
+        <View style={[styles.section, { backgroundColor: theme.sectionBg, borderColor: darkMode ? AppColors.borderDark : AppColors.black }]}>
+          <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>Slot đăng tin VIP</Text>
           <View style={styles.locationList}>
             {vipSlots.map((loc, index) => (
               <View key={index}>
@@ -140,7 +143,7 @@ const HomeScreen = ({ navigation }) => {
                   onPress={() => navigation.navigate("SlotDetail")}
                 >
                   <Image source={{ uri: "https://placehold.co/20x20" }} style={styles.locationIcon} />
-                  <Text style={styles.locationText}>{loc}</Text>
+                  <Text style={[styles.locationText, { color: theme.textPrimary }]}>{loc}</Text>
                 </TouchableOpacity>
                 {index < vipSlots.length - 1 && <View style={styles.separator} />}
               </View>

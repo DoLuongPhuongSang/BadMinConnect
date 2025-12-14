@@ -20,14 +20,16 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import { useCallback } from "react";
+import { useSelector } from "react-redux";
+import { toggleDarkMode } from "../../store/reducers/uiReducer";
 
 const ProfileScreen = () => {
   const dispatch = useDispatch();
   const navigation = useNavigation();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const darkMode = useSelector(state => state.ui.darkMode);
   const [languageModalVisible, setLanguageModalVisible] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [selectedLanguage, setSelectedLanguage] = useState("vi");
 
@@ -56,20 +58,26 @@ const ProfileScreen = () => {
     }
   };
 
-  const loadSettings = async () => {
-    try {
-      const savedDarkMode = await AsyncStorage.getItem("darkMode");
-      const savedNotifications = await AsyncStorage.getItem("notifications");
-      const savedLanguage = await AsyncStorage.getItem("language");
+const loadSettings = async () => {
+  try {
+    const savedDarkMode = await AsyncStorage.getItem("darkMode");
+    const savedNotifications = await AsyncStorage.getItem("notifications");
+    const savedLanguage = await AsyncStorage.getItem("language");
 
-      if (savedDarkMode !== null) setDarkMode(savedDarkMode === "true");
-      if (savedNotifications !== null)
-        setNotificationsEnabled(savedNotifications === "true");
-      if (savedLanguage !== null) setSelectedLanguage(savedLanguage);
-    } catch (error) {
-      console.error("Failed to load settings:", error);
+    if (savedDarkMode !== null) {
+      dispatch(toggleDarkMode(savedDarkMode === "true"));
     }
-  };
+
+    if (savedNotifications !== null)
+      setNotificationsEnabled(savedNotifications === "true");
+
+    if (savedLanguage !== null)
+      setSelectedLanguage(savedLanguage);
+  } catch (error) {
+    console.error("Failed to load settings:", error);
+  }
+};
+
 
   const handleEditProfile = () => {
     navigation.navigate("EditProfileScreen");
@@ -79,16 +87,11 @@ const ProfileScreen = () => {
     navigation.navigate("ChangePasswordScreen");
   };
 
-  const handleToggleDarkMode = async (value) => {
-    setDarkMode(value);
-    await AsyncStorage.setItem("darkMode", value.toString());
-    Alert.alert(
-      "Thông báo",
-      `Chế độ ${
-        value ? "tối" : "sáng"
-      } sẽ được áp dụng sau khi khởi động lại app`
-    );
-  };
+const handleToggleDarkMode = async (value) => {
+  dispatch(toggleDarkMode(value));
+  await AsyncStorage.setItem("darkMode", value.toString());
+};
+
 
   const handleToggleNotifications = async (value) => {
     setNotificationsEnabled(value);
@@ -103,6 +106,16 @@ const ProfileScreen = () => {
       "Thông báo",
       "Ngôn ngữ sẽ được áp dụng sau khi khởi động lại app"
     );
+  };
+
+  // Theme values derived from darkMode (used for dynamic styling)
+  const theme = {
+    headerBg: darkMode ? "rgba(20, 20, 20, 0.15)" : "rgba(204, 250, 190, 0.85)",
+    sectionBg: darkMode ? "rgba(20, 20, 20, 0.15)" : "rgba(204, 250, 190, 0.85)",
+    cardBg: darkMode ? "rgba(20, 20, 20, 0.15)" : AppColors.white,
+    textPrimary: darkMode ? "#FFFFFF" : AppColors.textPrimary,
+    textSecondary: darkMode ? "#99A1AF" : AppColors.textSecondary,
+    iconBg: darkMode ? AppColors.primaryDark : AppColors.secondary,
   };
 
   const handleLogout = async () => {
@@ -196,7 +209,7 @@ const ProfileScreen = () => {
   return (
     <SafeAreaView style={styles.container}>
       <ImageBackground
-        source={require("../images/background1.png")}
+        source={require("../images/background.png")}
         style={styles.backgroundImage}
         resizeMode="cover"
       >
@@ -204,7 +217,7 @@ const ProfileScreen = () => {
           style={styles.scrollView}
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.header}>
+          <View style={[styles.header, { backgroundColor: theme.headerBg }]}>
             <View style={styles.avatarContainer}>
               {user?.avatar ? (
                 <Image source={{ uri: user.avatar }} style={styles.avatar} />
@@ -247,7 +260,7 @@ const ProfileScreen = () => {
             )}
           </View>
 
-          <View style={styles.statsContainer}>
+          <View style={[styles.statsContainer, { backgroundColor: theme.sectionBg }]}>
             <View style={styles.statItem}>
               <Text style={styles.statValue}>0</Text>
               <Text style={styles.statLabel}>Sân đã đặt</Text>
@@ -264,8 +277,8 @@ const ProfileScreen = () => {
             </View>
           </View>
 
-          <View style={styles.menuSection}>
-            <Text style={styles.sectionTitle}>Tài khoản</Text>
+          <View style={[styles.menuSection, { backgroundColor: theme.sectionBg }]}>
+            <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>Tài khoản</Text>
             {menuItems.map((item, index) => (
               <TouchableOpacity
                 key={index}
@@ -274,14 +287,14 @@ const ProfileScreen = () => {
                 activeOpacity={0.7}
               >
                 <View style={styles.menuItemLeft}>
-                  <View style={styles.menuIconContainer}>
+                  <View style={[styles.menuIconContainer, { backgroundColor: theme.iconBg }]}>
                     <Ionicons
                       name={item.icon}
                       size={AppSizes.iconMd}
                       color={AppColors.white}
                     />
                   </View>
-                  <Text style={styles.menuLabel}>{item.label}</Text>
+                  <Text style={[styles.menuLabel, { color: theme.textPrimary }]}>{item.label}</Text>
                 </View>
                 <Ionicons
                   name="chevron-forward"
@@ -292,19 +305,19 @@ const ProfileScreen = () => {
             ))}
           </View>
 
-          <View style={styles.menuSection}>
-            <Text style={styles.sectionTitle}>Cài đặt</Text>
+          <View style={[styles.menuSection, { backgroundColor: theme.sectionBg }]}>
+            <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>Cài đặt</Text>
             {settingsItems.map((item, index) => (
               <View key={index} style={styles.menuItem}>
                 <View style={styles.menuItemLeft}>
-                  <View style={styles.menuIconContainer}>
+                  <View style={[styles.menuIconContainer, { backgroundColor: theme.iconBg }]}>
                     <Ionicons
                       name={item.icon}
                       size={AppSizes.iconMd}
                       color={AppColors.white}
                     />
                   </View>
-                  <Text style={styles.menuLabel}>{item.label}</Text>
+                  <Text style={[styles.menuLabel, { color: theme.textPrimary }]}>{item.label}</Text>
                 </View>
                 {item.type === "toggle" ? (
                   <Switch
@@ -324,7 +337,7 @@ const ProfileScreen = () => {
                     style={styles.languageButton}
                     activeOpacity={0.7}
                   >
-                    <Text style={styles.languageValue}>{item.value}</Text>
+                    <Text style={[styles.languageValue, { color: theme.textSecondary }]}>{item.value}</Text>
                     <Ionicons
                       name="chevron-forward"
                       size={AppSizes.iconSm}
@@ -336,8 +349,8 @@ const ProfileScreen = () => {
             ))}
           </View>
 
-          <View style={styles.menuSection}>
-            <Text style={styles.sectionTitle}>Khác</Text>
+          <View style={[styles.menuSection, { backgroundColor: theme.sectionBg }]}>
+            <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>Khác</Text>
             {otherItems.map((item, index) => (
               <TouchableOpacity
                 key={index}
@@ -346,14 +359,14 @@ const ProfileScreen = () => {
                 activeOpacity={0.7}
               >
                 <View style={styles.menuItemLeft}>
-                  <View style={styles.menuIconContainer}>
+                  <View style={[styles.menuIconContainer, { backgroundColor: theme.iconBg }]}>
                     <Ionicons
                       name={item.icon}
                       size={AppSizes.iconMd}
                       color={AppColors.white}
                     />
                   </View>
-                  <Text style={styles.menuLabel}>{item.label}</Text>
+                  <Text style={[styles.menuLabel, { color: theme.textPrimary }]}>{item.label}</Text>
                 </View>
                 <Ionicons
                   name="chevron-forward"
@@ -468,7 +481,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    backgroundColor: "rgba(204, 250, 190, 0.85)",
+    // backgroundColor: "rgba(204, 250, 190, 0.85)",
     alignItems: "center",
     paddingTop: AppSizes.xxl,
     paddingBottom: AppSizes.xl,

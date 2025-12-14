@@ -116,3 +116,18 @@ export const COURT_PRICING = {
   openingHour: 6,
   closingHour: 22,
 };
+
+// Return a small theme object derived from darkMode for dynamic styling
+export function getTheme(darkMode) {
+  return {
+    headerBg: darkMode ? "rgba(20,20,20,0.15)" : "rgba(204,250,190,0.85)",
+    sectionBg: darkMode ? "rgba(10,10,10,0.6)" : "rgba(204,250,190,0.85)",
+    cardBg: darkMode ? "rgba(15,15,15,0.8)" : AppColors.white,
+    textPrimary: darkMode ? AppColors.textWhite : AppColors.textPrimary,
+    textSecondary: darkMode ? "#99A1AF" : AppColors.textSecondary,
+    iconBg: darkMode ? AppColors.primaryDark : AppColors.secondary,
+    navActive: darkMode ? AppColors.textWhite : AppColors.primary,
+    navInactive: darkMode ? "#99A1AF" : AppColors.gray500,
+    navBg: darkMode ? AppColors.primaryDark : AppColors.white,
+  };
+}
