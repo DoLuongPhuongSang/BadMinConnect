@@ -15,11 +15,11 @@ const userService = {
     const formData = new FormData();
 
     // Extract filename from URI
-    const filename = uri.split('/').pop();
+    const filename = uri.split("/").pop();
     const match = /\.(\w+)$/.exec(filename);
-    const type = match ? `image/${match[1]}` : 'image/jpeg';
+    const type = match ? `image/${match[1]}` : "image/jpeg";
 
-    formData.append('avatar', {
+    formData.append("avatar", {
       uri,
       name: filename,
       type,
@@ -27,7 +27,7 @@ const userService = {
 
     const response = await api.post("/api/users/upload-avatar", formData, {
       headers: {
-        'Content-Type': 'multipart/form-data',
+        "Content-Type": "multipart/form-data",
       },
     });
     return response.data;
@@ -48,7 +48,9 @@ const userService = {
 
     queryParams.append("limit", limit);
 
-    const response = await api.get(`/api/users/players?${queryParams.toString()}`);
+    const response = await api.get(
+      `/api/users/players?${queryParams.toString()}`
+    );
 
     return response.data;
   },

@@ -19,7 +19,7 @@ import NotificationsScreen from "../screens/NotificationsScreen";
 import SlotDetailScreen from "../screens/SlotDetailScreen";
 import CourtListScreen from "../screens/CourtListScreen";
 import GroupListScreen from "../screens/GroupListScreen";
-
+import SlotListScreen from "../screens/SlotListScreen";
 import { AppColors, AppSizes } from "../constants/theme";
 import GroupChatScreen from "../screens/GroupChatScreen";
 
@@ -64,6 +64,9 @@ export const AppStackNavigator = () => {
               name="NotificationsScreen"
               component={NotificationsScreen}
             />
+
+            <Stack.Screen name="SlotListScreen" component={SlotListScreen} />
+
             <Stack.Screen name="SlotDetail" component={SlotDetailScreen} />
             <Stack.Screen name="CourtList" component={CourtListScreen} />
             <Stack.Screen name="GroupListScreen" component={GroupListScreen} />

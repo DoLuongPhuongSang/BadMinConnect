@@ -23,7 +23,7 @@ class SocketService {
 
       this.socket = io(SOCKET_URL, {
         auth: { token },
-        transports: ['websocket', 'polling'],
+        transports: ["websocket", "polling"],
         reconnection: true,
         reconnectionDelay: 2000,
         reconnectionDelayMax: 10000,
@@ -58,7 +58,7 @@ class SocketService {
     if (this.socket) {
       // Remove all event listeners
       this.listeners.forEach((callbacks, event) => {
-        callbacks.forEach(callback => {
+        callbacks.forEach((callback) => {
           this.socket.off(event, callback);
         });
       });
@@ -106,7 +106,7 @@ class SocketService {
       // Remove all callbacks for this event
       const callbacks = this.listeners.get(event);
       if (callbacks) {
-        callbacks.forEach(cb => this.socket.off(event, cb));
+        callbacks.forEach((cb) => this.socket.off(event, cb));
         this.listeners.delete(event);
       }
     }
@@ -129,6 +129,7 @@ class SocketService {
   }
 
   sendMessage(data) {
+    console.log("📨 Emitting send_message:", data);
     this.emit("send_message", data);
   }
 

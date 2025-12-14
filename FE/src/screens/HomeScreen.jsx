@@ -9,7 +9,6 @@ import {
   TextInput,
   SafeAreaView,
 } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
 import { AppColors } from "../constants/theme";
 import AppHeader from "../components/AppHeader";
 import Toast from "react-native-toast-message";

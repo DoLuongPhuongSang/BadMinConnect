@@ -15,6 +15,7 @@ export type TypographyVariant =
   | 'heading1'
   | 'heading2'
   | 'heading3'
+  | 'heading4'
   | 'label'
   | 'labelgg'
   | 'placeholder'
@@ -38,6 +39,11 @@ export const FONTS: Record<TypographyVariant, TextStyle> = {
   heading3: {
     fontFamily: FONT_FAMILY.extrabold,
     fontSize: 14,
+    color: '#5F8F3C',
+  },
+  heading4: {
+    fontFamily: FONT_FAMILY.extrabold,
+    fontSize: 16,
     color: '#5F8F3C',
   },
   label: {

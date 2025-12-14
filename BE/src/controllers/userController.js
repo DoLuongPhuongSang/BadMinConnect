@@ -3,7 +3,7 @@ const { uploadImage } = require("../config/cloudinary");
 
 exports.saveFcmToken = async (req, res) => {
   try {
-    const userId = req.user.id;  
+    const userId = req.user.id;
     const { fcmToken } = req.body;
 
     if (!fcmToken) {
@@ -45,7 +45,9 @@ exports.getPlayers = async (req, res) => {
 
     const [players, total] = await Promise.all([
       User.find(query)
-        .select("username fullName email phone avatar area level rating bio createdAt")
+        .select(
+          "username fullName email phone avatar area level rating bio createdAt"
+        )
         .sort({ rating: -1, createdAt: -1 })
         .skip(skip)
         .limit(parseInt(limit)),
@@ -114,11 +116,10 @@ exports.updateProfile = async (req, res) => {
       ...(avatar !== undefined && { avatar }),
     };
 
-    const user = await User.findByIdAndUpdate(
-      userId,
-      updateData,
-      { new: true, runValidators: true }
-    ).select("-password");
+    const user = await User.findByIdAndUpdate(userId, updateData, {
+      new: true,
+      runValidators: true,
+    }).select("-password");
 
     res.json({
       success: true,
@@ -164,7 +165,7 @@ exports.uploadAvatar = async (req, res) => {
     if (!req.file) {
       return res.status(400).json({
         success: false,
-        message: "No image file provided"
+        message: "No image file provided",
       });
     }
 

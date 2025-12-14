@@ -10,7 +10,11 @@ router.use(protect);
 router.get("/profile", userController.getProfile);
 
 // Upload avatar
-router.post("/upload-avatar", upload.single("avatar"), userController.uploadAvatar);
+router.post(
+  "/upload-avatar",
+  upload.single("avatar"),
+  userController.uploadAvatar
+);
 
 // Cập nhật profile của người dùng hiện tại
 router.put("/profile", userController.updateProfile);
