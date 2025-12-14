@@ -18,6 +18,8 @@ web-build/
 *.orig.*
 *.ipa
 *.apk
+/android
+/ios
 
 # Metro
 .metro-health-check*
@@ -52,3 +54,5 @@ Thumbs.db
 # Logs
 logs/
 *.log
+/android
+/ios

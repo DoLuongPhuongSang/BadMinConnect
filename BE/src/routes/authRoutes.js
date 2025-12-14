@@ -22,6 +22,6 @@ router.post(
 // Protected routes
 router.get("/me", protect, authController.getCurrentUser);
 router.post("/logout", protect, authController.logout);
-router.patch("/update-key", protect, authController.updateUserKey);
+router.patch("/update-key", protect, authController.updateUserKeys);
 
 module.exports = router;

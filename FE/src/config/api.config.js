@@ -6,7 +6,7 @@ const getApiUrl = () => {
   }
 
   // Fallback to local development
-  return "http://10.0.121.115:3000";
+  return "http://localhost:3000";
 };
 
 export const API_BASE_URL = getApiUrl();

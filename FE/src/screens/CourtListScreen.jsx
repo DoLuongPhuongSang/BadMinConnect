@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -6,76 +6,333 @@ import {
   FlatList,
   Image,
   TouchableOpacity,
+  ActivityIndicator,
+  RefreshControl,
+  Alert,
+  Modal,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import { Picker } from '@react-native-picker/picker';
 import { AppColors } from '../constants/theme';
+import { getCourts, getCourtsOnMap } from '../services/courtService';
+import * as Location from 'expo-location';
 
-const courts = [
-  {
-    id: '1',
-    name: 'Sân Cầu Lông Phú Thọ',
-    address: '123 Đường 3/2, Phường 12, Quận 10, TP.HCM',
-    price: '80,000đ/giờ',
-    time: '19:00 - 21:00',
-    image: 'https://placehold.co/96x96',
-  },
-  {
-    id: '2',
-    name: 'Sân Tân Bình Premium',
-    address: '45 Trần Văn Ơn, Tân Bình, TP.HCM',
-    price: '120,000đ/giờ',
-    time: '20:00 - 22:00',
-    image: 'https://placehold.co/96x96',
-  },
-  {
-    id: '3',
-    name: 'Sân Quận 11',
-    address: '789 Lê Đại Hành, Quận 11, TP.HCM',
-    price: '70,000đ/giờ',
-    time: '08:00 - 10:00',
-    image: 'https://placehold.co/96x96',
-  },
-];
+const CourtCard = ({ item, onPress }) => {
+  // Format price display
+  const formatPrice = (priceRange) => {
+    if (!priceRange) return "Liên hệ";
+    const min = priceRange.min || 0;
+    const max = priceRange.max || 0;
+    if (min === max) return `${min.toLocaleString()}đ/giờ`;
+    return `${min.toLocaleString()}đ - ${max.toLocaleString()}đ/giờ`;
+  };
 
-const CourtCard = ({ item, onPress }) => (
-  <TouchableOpacity style={styles.card} onPress={() => onPress(item)}>
-    <Image source={{ uri: item.image }} style={styles.image} />
-    <View style={styles.cardBody}>
-      <Text style={styles.name}>{item.name}</Text>
-      <Text style={styles.address} numberOfLines={2}>
-        {item.address}
-      </Text>
-      <View style={styles.row}>
-        <Text style={styles.price}>{item.price}</Text>
-        <Text style={styles.time}>{item.time}</Text>
+  // Get primary image or fallback
+  const imageUri = item.images && item.images.length > 0
+    ? item.images[0]
+    : 'https://placehold.co/96x96/cccccc/ffffff?text=No+Image';
+
+  return (
+    <TouchableOpacity style={styles.card} onPress={() => onPress(item)}>
+      <Image source={{ uri: imageUri }} style={styles.image} />
+      <View style={styles.cardBody}>
+        <Text style={styles.name} numberOfLines={2}>{item.name}</Text>
+        <Text style={styles.address} numberOfLines={2}>
+          {item.address}
+        </Text>
+        <View style={styles.row}>
+          <Text style={styles.price}>{formatPrice(item.priceRange)}</Text>
+          <View style={styles.ratingContainer}>
+            <Text style={styles.rating}>⭐ {item.rating?.toFixed(1) || 'N/A'}</Text>
+          </View>
+        </View>
+        <View style={styles.courtInfo}>
+          <Text style={styles.courtType}>
+            {item.type === 'indoor' ? '🏠 Trong nhà' : '🌳 Ngoài trời'}
+          </Text>
+          <Text style={styles.totalCourts}>
+            {item.totalCourts} sân
+          </Text>
+        </View>
       </View>
-    </View>
-  </TouchableOpacity>
-);
+    </TouchableOpacity>
+  );
+};
 
 export default function CourtListScreen() {
   const navigation = useNavigation();
+  const [courts, setCourts] = useState([]);
+  const [filteredCourts, setFilteredCourts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState(null);
+
+  // Filter states
+  const [filterVisible, setFilterVisible] = useState(false);
+  const [priceRange, setPriceRange] = useState("0-999999");
+  const [typeFilter, setTypeFilter] = useState("all");
+  const [sortOption, setSortOption] = useState("rating");
+  const [userLocation, setUserLocation] = useState(null);
+
+  // Get user location
+  useEffect(() => {
+    (async () => {
+      try {
+        const { status } = await Location.requestForegroundPermissionsAsync();
+        if (status === 'granted') {
+          const current = await Location.getCurrentPositionAsync({});
+          setUserLocation({
+            latitude: current.coords.latitude,
+            longitude: current.coords.longitude,
+          });
+        }
+      } catch (error) {
+        console.log('Location permission denied or error:', error);
+      }
+    })();
+  }, []);
+
+  // Fetch courts data
+  const fetchCourts = async (showRefresh = false) => {
+    try {
+      if (showRefresh) {
+        setRefreshing(true);
+      } else {
+        setLoading(true);
+      }
+      setError(null);
+
+      const data = await getCourts();
+      setCourts(data);
+      setFilteredCourts(data);
+    } catch (err) {
+      console.error('Error fetching courts:', err);
+      setError('Không thể tải danh sách sân. Vui lòng thử lại.');
+      Alert.alert(
+        'Lỗi',
+        'Không thể tải danh sách sân. Vui lòng kiểm tra kết nối mạng và thử lại.',
+        [{ text: 'OK' }]
+      );
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchCourts();
+  }, []);
+
+  // Apply filters and sorting
+  useEffect(() => {
+    let result = [...courts];
+
+    // Price filter
+    const [minPrice, maxPrice] = priceRange.split('-').map(Number);
+    result = result.filter(court => {
+      const courtPrice = court.priceRange?.max || court.priceRange?.min || 0;
+      return courtPrice >= minPrice && courtPrice <= maxPrice;
+    });
+
+    // Type filter
+    if (typeFilter !== 'all') {
+      result = result.filter(court => court.type === typeFilter);
+    }
+
+    // Sorting
+    result.sort((a, b) => {
+      switch (sortOption) {
+        case 'rating':
+          return (b.rating || 0) - (a.rating || 0);
+        case 'price_low':
+          const priceA = a.priceRange?.min || 0;
+          const priceB = b.priceRange?.min || 0;
+          return priceA - priceB;
+        case 'price_high':
+          const priceAHigh = a.priceRange?.max || 0;
+          const priceBHigh = b.priceRange?.max || 0;
+          return priceBHigh - priceAHigh;
+        case 'distance':
+          if (userLocation) {
+            const distA = getDistance(userLocation, { lat: a.lat, lng: a.lng });
+            const distB = getDistance(userLocation, { lat: b.lat, lng: b.lng });
+            return distA - distB;
+          }
+          return 0;
+        default:
+          return 0;
+      }
+    });
+
+    setFilteredCourts(result);
+  }, [courts, priceRange, typeFilter, sortOption, userLocation]);
+
+  // Calculate distance between two points
+  const getDistance = (userLoc, courtLoc) => {
+    if (!userLoc || !courtLoc.lat || !courtLoc.lng) return Infinity;
+
+    const R = 6371; // Earth's radius in km
+    const dLat = (courtLoc.lat - userLoc.latitude) * Math.PI / 180;
+    const dLon = (courtLoc.lng - userLoc.longitude) * Math.PI / 180;
+    const a =
+      Math.sin(dLat/2) * Math.sin(dLat/2) +
+      Math.cos(userLoc.latitude * Math.PI / 180) * Math.cos(courtLoc.lat * Math.PI / 180) *
+      Math.sin(dLon/2) * Math.sin(dLon/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    return R * c;
+  };
+
+  const handleRefresh = () => {
+    fetchCourts(true);
+  };
 
   const openDetail = (court) => {
-    // Navigate to SlotDetail (re-using detail screen). Pass court as param.
-    navigation.navigate('SlotDetail', { court });
+    // Navigate to court detail screen with court ID
+    navigation.navigate('CourtDetail', { courtId: court._id });
   };
+
+  const renderEmpty = () => (
+    <View style={styles.emptyContainer}>
+      <Text style={styles.emptyText}>Không có sân cầu lông nào</Text>
+      <Text style={styles.emptySubtext}>Vui lòng thử lại sau</Text>
+    </View>
+  );
+
+  const renderError = () => (
+    <View style={styles.errorContainer}>
+      <Text style={styles.errorText}>{error}</Text>
+      <TouchableOpacity style={styles.retryButton} onPress={() => fetchCourts()}>
+        <Text style={styles.retryText}>Thử lại</Text>
+      </TouchableOpacity>
+    </View>
+  );
+
+  if (loading && !refreshing) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color={AppColors.primary || '#0D9488'} />
+        <Text style={styles.loadingText}>Đang tải danh sách sân...</Text>
+      </View>
+    );
+  }
+
+  if (error && courts.length === 0) {
+    return renderError();
+  }
 
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Danh sách sân cầu lông</Text>
 
+      {/* Filter Header */}
+      <TouchableOpacity
+        style={styles.filterButton}
+        onPress={() => setFilterVisible(true)}
+      >
+        <Ionicons name="filter" size={20} color="#333" />
+        <Text style={styles.filterText}>Bộ lọc</Text>
+        {(priceRange !== "0-999999" || typeFilter !== "all" || sortOption !== "rating") && (
+          <View style={styles.filterBadge}>
+            <Text style={styles.filterBadgeText}>!</Text>
+          </View>
+        )}
+      </TouchableOpacity>
+
+      {/* Filter Modal */}
+      <Modal visible={filterVisible} animationType="slide" transparent>
+        <View style={styles.modalWrapper}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>Bộ lọc tìm kiếm</Text>
+
+            <Text style={styles.label}>Khoảng giá</Text>
+            <Picker
+              selectedValue={priceRange}
+              onValueChange={setPriceRange}
+              style={styles.picker}
+            >
+              <Picker.Item label="Tất cả" value="0-999999" />
+              <Picker.Item label="Dưới 100.000đ" value="0-100000" />
+              <Picker.Item label="100.000đ - 200.000đ" value="100000-200000" />
+              <Picker.Item label="Trên 200.000đ" value="200000-999999" />
+            </Picker>
+
+            <Text style={styles.label}>Loại sân</Text>
+            <Picker
+              selectedValue={typeFilter}
+              onValueChange={setTypeFilter}
+              style={styles.picker}
+            >
+              <Picker.Item label="Tất cả" value="all" />
+              <Picker.Item label="Trong nhà" value="indoor" />
+              <Picker.Item label="Ngoài trời" value="outdoor" />
+            </Picker>
+
+            <Text style={styles.label}>Sắp xếp</Text>
+            <Picker
+              selectedValue={sortOption}
+              onValueChange={setSortOption}
+              style={styles.picker}
+            >
+              <Picker.Item label="Đánh giá cao nhất" value="rating" />
+              <Picker.Item label="Giá thấp nhất" value="price_low" />
+              <Picker.Item label="Giá cao nhất" value="price_high" />
+              {userLocation && <Picker.Item label="Gần nhất" value="distance" />}
+            </Picker>
+
+            <View style={styles.modalButtons}>
+              <TouchableOpacity
+                style={styles.resetButton}
+                onPress={() => {
+                  setPriceRange("0-999999");
+                  setTypeFilter("all");
+                  setSortOption("rating");
+                }}
+              >
+                <Text style={styles.resetText}>Đặt lại</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.applyButton}
+                onPress={() => setFilterVisible(false)}
+              >
+                <Text style={styles.applyText}>Áp dụng</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
       <FlatList
-        data={courts}
-        keyExtractor={(i) => i.id}
-        contentContainerStyle={styles.list}
+        data={filteredCourts}
+        keyExtractor={(item) => item._id || item.id}
+        contentContainerStyle={filteredCourts.length === 0 ? styles.emptyList : styles.list}
         renderItem={({ item }) => (
           <CourtCard item={item} onPress={openDetail} />
         )}
         ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            colors={[AppColors.primary || '#0D9488']}
+            tintColor={AppColors.primary || '#0D9488'}
+          />
+        }
+        ListEmptyComponent={courts.length === 0 ? renderEmpty : renderNoResults}
+        showsVerticalScrollIndicator={false}
       />
     </View>
   );
+
+  function renderNoResults() {
+    return (
+      <View style={styles.emptyContainer}>
+        <Text style={styles.emptyText}>Không tìm thấy sân phù hợp</Text>
+        <Text style={styles.emptySubtext}>Thử điều chỉnh bộ lọc</Text>
+      </View>
+    );
+  }
 }
 
 const styles = StyleSheet.create({
@@ -92,6 +349,12 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   list: {
+    paddingBottom: 24,
+  },
+  emptyList: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
     paddingBottom: 24,
   },
   card: {
@@ -130,13 +393,168 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    marginBottom: 4,
+  },
+  courtInfo: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   price: {
     color: AppColors.primary || '#0D9488',
     fontWeight: '600',
+    fontSize: 14,
   },
-  time: {
-    color: '#717182',
+  ratingContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  rating: {
+    color: '#FFA500',
+    fontWeight: '600',
     fontSize: 13,
+  },
+  courtType: {
+    color: '#717182',
+    fontSize: 12,
+  },
+  totalCourts: {
+    color: '#717182',
+    fontSize: 12,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#F8F9FA',
+  },
+  loadingText: {
+    marginTop: 12,
+    fontSize: 16,
+    color: '#717182',
+  },
+  emptyContainer: {
+    alignItems: 'center',
+    paddingVertical: 40,
+  },
+  emptyText: {
+    fontSize: 16,
+    color: '#717182',
+    marginBottom: 4,
+  },
+  emptySubtext: {
+    fontSize: 14,
+    color: '#999',
+  },
+  errorContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#F8F9FA',
+    padding: 20,
+  },
+  errorText: {
+    fontSize: 16,
+    color: '#FF4444',
+    textAlign: 'center',
+    marginBottom: 20,
+  },
+  retryButton: {
+    backgroundColor: AppColors.primary || '#0D9488',
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 8,
+  },
+  retryText: {
+    color: '#fff',
+    fontWeight: '600',
+  },
+  filterButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-end',
+    backgroundColor: '#f0f0f0',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+    marginBottom: 12,
+  },
+  filterText: {
+    marginLeft: 4,
+    fontSize: 14,
+    color: '#333',
+  },
+  filterBadge: {
+    backgroundColor: AppColors.primary || '#0D9488',
+    borderRadius: 10,
+    width: 8,
+    height: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginLeft: 4,
+  },
+  filterBadgeText: {
+    color: '#fff',
+    fontSize: 10,
+    fontWeight: 'bold',
+  },
+  modalWrapper: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.3)',
+    justifyContent: 'flex-end',
+  },
+  modalContent: {
+    backgroundColor: '#fff',
+    padding: 20,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    maxHeight: '70%',
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 20,
+    textAlign: 'center',
+  },
+  label: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#333',
+    marginBottom: 8,
+    marginTop: 16,
+  },
+  picker: {
+    backgroundColor: '#f8f9fa',
+    borderRadius: 8,
+    marginBottom: 4,
+  },
+  modalButtons: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 20,
+  },
+  resetButton: {
+    flex: 1,
+    backgroundColor: '#f0f0f0',
+    paddingVertical: 12,
+    borderRadius: 8,
+    marginRight: 10,
+    alignItems: 'center',
+  },
+  resetText: {
+    color: '#666',
+    fontWeight: '600',
+  },
+  applyButton: {
+    flex: 1,
+    backgroundColor: AppColors.primary || '#0D9488',
+    paddingVertical: 12,
+    borderRadius: 8,
+    marginLeft: 10,
+    alignItems: 'center',
+  },
+  applyText: {
+    color: '#fff',
+    fontWeight: '600',
   },
 });

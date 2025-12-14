@@ -170,6 +170,56 @@ exports.createConversation = async (req, res) => {
   }
 };
 
+exports.getConversationKey = async (req, res) => {
+  try {
+    const { conversationId } = req.params;
+    const userId = req.user.userId;
+
+    const conversation = await Conversation.findById(conversationId);
+
+    if (!conversation) {
+      return res.status(404).json({
+        success: false,
+        message: "Conversation not found",
+      });
+    }
+
+    if (!conversation.participants.includes(userId)) {
+      return res.status(403).json({
+        success: false,
+        message: "Not authorized",
+      });
+    }
+
+    // Get public keys of other participants (excluding current user)
+    const otherParticipantIds = conversation.participants.filter(
+      (id) => id.toString() !== userId.toString()
+    );
+
+    const otherParticipants = await User.find({
+      _id: { $in: otherParticipantIds },
+    }).select("_id username email publicKey");
+
+    const participantKeys = otherParticipants.map((user) => ({
+      userId: user._id,
+      username: user.username,
+      email: user.email,
+      publicKey: user.publicKey,
+    }));
+
+    res.json({
+      success: true,
+      participantKeys,
+    });
+  } catch (error) {
+    console.error("Get conversation key error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch conversation keys",
+    });
+  }
+};
+
 exports.searchUsers = async (req, res) => {
   try {
     const { query } = req.query;

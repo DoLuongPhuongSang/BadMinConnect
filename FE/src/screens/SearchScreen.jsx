@@ -7,12 +7,21 @@ import {
   Modal,
   ActivityIndicator,
   Alert,
+  Platform,
+  ScrollView,
 } from "react-native";
-import MapView, { Marker } from "react-native-maps";
 import * as Location from "expo-location";
 import { Picker } from "@react-native-picker/picker";
 import Ionicons from "react-native-vector-icons/Ionicons";
 import { COURT_URL } from "../config/api.config";
+
+// Conditionally import react-native-maps only on native platforms
+let MapView, Marker;
+if (Platform.OS !== "web") {
+  const Maps = require("react-native-maps");
+  MapView = Maps.default;
+  Marker = Maps.Marker;
+}
 
 export default function SearchScreen() {
   const [courts, setCourts] = useState([]);
@@ -186,29 +195,45 @@ export default function SearchScreen() {
         </View>
       </Modal>
 
-      <MapView
-        style={styles.map}
-        initialRegion={{
-          latitude: userLocation.latitude,
-          longitude: userLocation.longitude,
-          latitudeDelta: 0.02,
-          longitudeDelta: 0.02,
-        }}
-      >
-        <Marker
-          coordinate={userLocation}
-          title="Bạn đang ở đây"
-          pinColor="blue"
-        />
-        {filteredCourts.map((court) => (
+      {Platform.OS !== "web" && MapView ? (
+        <MapView
+          style={styles.map}
+          initialRegion={{
+            latitude: userLocation.latitude,
+            longitude: userLocation.longitude,
+            latitudeDelta: 0.02,
+            longitudeDelta: 0.02,
+          }}
+        >
           <Marker
-            key={court.id}
-            coordinate={{ latitude: court.lat, longitude: court.lng }}
-            title={court.name}
-            description={`Giá: ${court.price}đ - ⭐${court.rating}`}
+            coordinate={userLocation}
+            title="Bạn đang ở đây"
+            pinColor="blue"
           />
-        ))}
-      </MapView>
+          {filteredCourts.map((court) => (
+            <Marker
+              key={court.id}
+              coordinate={{ latitude: court.lat, longitude: court.lng }}
+              title={court.name}
+              description={`Giá: ${court.price}đ - ⭐${court.rating}`}
+            />
+          ))}
+        </MapView>
+      ) : (
+        <ScrollView style={styles.listContainer}>
+          {filteredCourts.map((court) => (
+            <View key={court.id} style={styles.courtItem}>
+              <Text style={styles.courtName}>{court.name}</Text>
+              <Text style={styles.courtInfo}>
+                Giá: {court.price}đ - ⭐{court.rating}
+              </Text>
+              <Text style={styles.courtLocation}>
+                📍 {court.lat}, {court.lng}
+              </Text>
+            </View>
+          ))}
+        </ScrollView>
+      )}
     </View>
   );
 }
@@ -244,4 +269,14 @@ const styles = StyleSheet.create({
   },
   applyText: { color: "#fff", fontWeight: "bold" },
   map: { flex: 1 },
+  listContainer: { flex: 1 },
+  courtItem: {
+    padding: 15,
+    borderBottomWidth: 1,
+    borderColor: "#ddd",
+    backgroundColor: "#fff",
+  },
+  courtName: { fontSize: 16, fontWeight: "bold", marginBottom: 5 },
+  courtInfo: { fontSize: 14, color: "#666", marginBottom: 3 },
+  courtLocation: { fontSize: 12, color: "#999" },
 });
