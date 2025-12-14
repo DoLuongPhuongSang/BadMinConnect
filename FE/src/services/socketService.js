@@ -173,6 +173,13 @@ class SocketService {
   markGroupMessagesRead(groupId, messageIds) {
     this.emit("mark_group_messages_read", { groupId, messageIds });
   }
+  onNotification(callback) {
+    this.on("notification", callback);
+  }
+
+  offNotification(callback) {
+    this.off("notification", callback);
+  }
 }
 
 export default new SocketService();
