@@ -57,6 +57,7 @@ exports.register = async (req, res) => {
       message: "Đăng ký thành công",
       token,
       user: userResponse,
+      privateKey: user.privateKey, // Send private key to client for E2EE decryption
     });
   } catch (error) {
     console.error("Register error:", error);
@@ -72,7 +73,7 @@ exports.register = async (req, res) => {
 exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
-    const user = await User.findOne({ email }).select("+password");
+    const user = await User.findOne({ email }).select("+password +privateKey");
 
     if (!user) {
       return res.status(401).json({
@@ -86,6 +87,15 @@ exports.login = async (req, res) => {
         success: false,
         message: "Mật khẩu không chính xác",
       });
+    }
+
+    // Auto-generate RSA keys for old users without keys
+    if (!user.publicKey || !user.privateKey) {
+      console.log(`🔑 Generating RSA keys for existing user: ${user.username}`);
+      const { publicKey, privateKey } = generateKeyPair();
+      user.publicKey = publicKey;
+      user.privateKey = privateKey;
+      await user.save();
     }
 
     const token = generateToken(user._id);
@@ -111,6 +121,7 @@ exports.login = async (req, res) => {
       message: "Đăng nhập thành công",
       token,
       user: userResponse,
+      privateKey: user.privateKey, // Send private key to client for E2EE decryption
     });
   } catch (error) {
     console.error("Login error:", error);

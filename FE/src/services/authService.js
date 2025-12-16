@@ -2,9 +2,8 @@ import api, { setAuthToken, clearAuthToken } from "./api";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import socketService from "./socketService";
 import {
-  generateUserKey,
-  storeUserKey,
-  clearUserKey,
+  storeUserPrivateKey,
+  clearUserPrivateKey,
 } from "../utils/crypto";
 
 export const authService = {
@@ -21,18 +20,15 @@ export const authService = {
         await AsyncStorage.setItem("user", JSON.stringify(response.data.user));
         await AsyncStorage.setItem("userId", response.data.user.id);
 
-        // E2EE: Generate userKey with REAL userId and store
-        try {
-          const userKey = generateUserKey(response.data.user.id, data.password);
-          await storeUserKey(userKey);
-          console.log("✅ E2EE: User encryption key generated and stored locally");
-
-          // Update server with userKey (using REAL userId)
-          await api.patch("/api/auth/update-key", { userKey });
-          console.log("✅ E2EE: User encryption key updated on server");
-        } catch (cryptoError) {
-          console.error("⚠️ E2EE: Failed to setup encryption key:", cryptoError);
-          // Don't fail registration if E2EE setup fails
+        // E2EE: Store private key from server response
+        if (response.data.privateKey) {
+          try {
+            await storeUserPrivateKey(response.data.privateKey);
+            console.log("✅ E2EE: Private key stored securely");
+          } catch (cryptoError) {
+            console.error("⚠️ E2EE: Failed to store private key:", cryptoError);
+            // Don't fail registration if E2EE setup fails
+          }
         }
 
         // Reconnect socket with new token
@@ -64,18 +60,15 @@ export const authService = {
         await AsyncStorage.setItem("user", JSON.stringify(response.data.user));
         await AsyncStorage.setItem("userId", response.data.user.id);
 
-        // E2EE: Generate userKey with REAL userId and store
-        try {
-          const userKey = generateUserKey(response.data.user.id, data.password);
-          await storeUserKey(userKey);
-          console.log("✅ E2EE: User encryption key generated and stored locally");
-
-          // Update server with userKey (using REAL userId)
-          await api.patch("/api/auth/update-key", { userKey });
-          console.log("✅ E2EE: User encryption key updated on server");
-        } catch (cryptoError) {
-          console.error("⚠️ E2EE: Failed to setup encryption key:", cryptoError);
-          // Don't fail login if E2EE setup fails
+        // E2EE: Store private key from server response
+        if (response.data.privateKey) {
+          try {
+            await storeUserPrivateKey(response.data.privateKey);
+            console.log("✅ E2EE: Private key stored securely");
+          } catch (cryptoError) {
+            console.error("⚠️ E2EE: Failed to store private key:", cryptoError);
+            // Don't fail login if E2EE setup fails
+          }
         }
 
         // Reconnect socket with new token
@@ -129,13 +122,13 @@ export const authService = {
       await api.post("/api/auth/logout");
       socketService.disconnect();
       await clearAuthToken();
-      await clearUserKey(); // Clear E2EE encryption key
+      await clearUserPrivateKey(); // Clear E2EE private key
       return { success: true };
     } catch (error) {
       console.error("❌ Logout error:", error.response?.data || error.message);
       socketService.disconnect();
       await clearAuthToken();
-      await clearUserKey(); // Clear E2EE encryption key even on error
+      await clearUserPrivateKey(); // Clear E2EE private key even on error
       throw error;
     }
   },

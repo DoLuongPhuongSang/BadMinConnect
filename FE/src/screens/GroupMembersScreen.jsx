@@ -52,7 +52,7 @@ export default function GroupMembersScreen() {
       const userJson = await AsyncStorage.getItem("user");
       if (userJson) {
         const user = JSON.parse(userJson);
-        setCurrentUserId(user._id);
+        setCurrentUserId(user.id || user._id);
       }
     } catch (error) {
       console.error("Load current user error:", error);

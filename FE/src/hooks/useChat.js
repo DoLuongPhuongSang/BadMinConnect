@@ -74,11 +74,10 @@ export const useMessages = (conversationId) => {
         setUserPrivateKey(privateKey);
 
         // Get current user ID from storage or context
-        // TODO: Get from auth context or storage
-        const storedUser = await AsyncStorage.getItem('@user');
+        const storedUser = await AsyncStorage.getItem('user');
         if (storedUser) {
           const userData = JSON.parse(storedUser);
-          setCurrentUserId(userData.id);
+          setCurrentUserId(userData.id || userData._id);
         }
       } catch (err) {
         console.error("Failed to load user data:", err);
@@ -156,7 +155,8 @@ export const useMessages = (conversationId) => {
         socketService.leaveConversation(conversationId);
       };
     }
-  }, [conversationId, currentUserId, userPrivateKey, fetchMessages]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [conversationId, currentUserId, userPrivateKey]);
 
   // Listen for new messages and decrypt
   useSocketEvent(
