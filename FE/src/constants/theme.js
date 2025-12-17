@@ -120,14 +120,41 @@ export const COURT_PRICING = {
 // Return a small theme object derived from darkMode for dynamic styling
 export function getTheme(darkMode) {
   return {
+    //  MAIN COLORS
+    primary: darkMode
+      ? AppColors.secondary   // sáng hơn cho dark mode
+      : AppColors.primary,         // xanh chủ đạo của bạn
+
+    primaryDark: AppColors.primaryDark,
+
+    // BACKGROUND
     headerBg: darkMode ? "rgba(20,20,20,0.15)" : "rgba(204,250,190,0.85)",
     sectionBg: darkMode ? "rgba(10,10,10,0.6)" : "rgba(204,250,190,0.85)",
-    cardBg: darkMode ? "rgba(15, 15, 15, 0.48)" : AppColors.white,
+    cardBg: darkMode ? "rgba(15,15,15,0.48)" : AppColors.white,
+
+    // TEXT
     textPrimary: darkMode ? AppColors.textWhite : AppColors.textPrimary,
     textSecondary: darkMode ? "#99A1AF" : AppColors.textSecondary,
+    textheading: darkMode ? "#B2F781" : AppColors.textheading,
+
+    // NAV
     iconBg: darkMode ? AppColors.primaryDark : AppColors.secondary,
     navActive: darkMode ? AppColors.textWhite : AppColors.primary,
     navInactive: darkMode ? "#99A1AF" : AppColors.gray500,
     navBg: darkMode ? AppColors.primaryDark : AppColors.white,
+
+    // IMAGE
+    backgroundImage: darkMode
+      ? require("../images/background1toi.png")
+      : require("../images/background1.png"),
+    backgroundImage1: darkMode
+      ? require("../images/backgroundtoi.png")
+      : require("../images/background.png"),
+    // CHAT
+    online: darkMode ? "#4ADE80" : "#2E7D32",
+    offline: darkMode ? "#9CA3AF" : "#6B7280",
+
   };
+  
 }
+

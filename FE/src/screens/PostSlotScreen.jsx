@@ -13,6 +13,7 @@ import {
   ActivityIndicator,
   Alert,
 } from "react-native";
+// Chua co het chuyen doi ngon ngu
 import { Ionicons, Feather } from "@expo/vector-icons";
 import { Button } from "../components/ui/Button";
 import { Typography } from "../components/ui/Typography";
@@ -23,10 +24,15 @@ import { styles as authStyles } from "../styles/authStyles";
 import { useNavigation } from "@react-navigation/native";
 import MapView, { Marker } from "react-native-maps";
 import * as ImagePicker from "expo-image-picker";
-import { AppColors } from "../constants/theme";
+import { AppColors, getTheme } from "../constants/theme";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useSelector } from "react-redux";
+import { useTranslation } from "react-i18next";
 
 export default function PostSlotScreen() {
+  const { t } = useTranslation();
+  const darkMode = useSelector((state) => state.ui.darkMode);
+  const theme = getTheme(darkMode);
   const navigation = useNavigation();
   const API_URL = process.env.EXPO_PUBLIC_API_URL;
   // form fields
@@ -287,15 +293,21 @@ export default function PostSlotScreen() {
 
   return (
     <View style={styles.wrapper}>
-      {/* Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { backgroundColor: theme.sectionBg }]}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="chevron-back" size={24} />
+          <Ionicons
+            name="chevron-back"
+            size={24}
+            color={darkMode ? AppColors.secondaryLight : AppColors.primary}
+          />
         </TouchableOpacity>
-        <Typography variant="heading2" style={styles.headerTitle}>
+        <Typography
+          variant="heading2"
+          style={[styles.headerTitle, { color: theme.textPrimary }]}
+        >
           Đăng slot vãng lai
         </Typography>
-        <View />
+        <View style={{ width: 24 }} />
       </View>
 
       <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 160 }} keyboardShouldPersistTaps="handled">
@@ -700,11 +712,24 @@ export const styles = StyleSheet.create({
   labelWithIconContainer: { flexDirection: "row", alignItems: "center" },
   labelIcon: { width: 18, height: 18, marginRight: 5, marginTop: -4 },
   labelIconFeather: { width: 18, height: 18, marginRight: 5, marginTop: -10 },
-  wrapper: { ...authStyles.safeArea },
+  wrapper: {
+    flex: 1,
+    backgroundColor: "transparent",
+  },
   labelPlaceholderColor: { color: "rgba(88, 79, 72, 0.64)" },
-  header: { flexDirection: "row", alignItems: "center", padding: 15, borderBottomWidth: 1, borderColor: "#eee" },
-  headerTitle: { flex: 1, textAlign: "left", color: "#004528", marginLeft: 10 },
-  container: { ...authStyles.container, paddingTop: 16 },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderColor: "white",
+  },  
+  headerTitle: {
+    flex: 1,
+    textAlign: "center",
+  },
+  container: { padding: 10 },
   label: { ...authStyles.label },
   star: { color: "red" },
   row: { flexDirection: "row", justifyContent: "space-between", marginBottom: 12 },

@@ -71,12 +71,14 @@ const HomeScreen = ({ navigation }) => {
       title: t("home.categories.walkinSlots"),
       color: "#E8FF38",
       borderColor: "#DEDE32",
+      route: "SlotListScreen"
     },
     {
       id: 2,
       title: t("home.categories.courts"),
       color: "#7EFF4F",
       borderColor: "#00A71F",
+      route: "CourtList" 
     },
     {
       id: 3,

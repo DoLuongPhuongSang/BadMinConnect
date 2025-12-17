@@ -79,7 +79,7 @@ export default function SlotListScreen() {
   };
 
   const openDetail = (slot) => {
-    navigation.navigate("SlotDetail", { slotId: slot._id });
+    navigation.navigate("SlotDetailScreen", { slotId: slot._id });
   };
 
   const SlotItem = ({ item }) => (
@@ -129,9 +129,9 @@ export default function SlotListScreen() {
       </View>
     </TouchableOpacity>
   );
-
+  
   return (
-    <View style={[styles.wrapper, { backgroundColor: theme.cardBg }]}>
+    <View style={styles.wrapper}>
       <View style={[styles.header, { backgroundColor: theme.sectionBg }]}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Ionicons

@@ -14,9 +14,10 @@ import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
 import { NotificationProvider } from "./src/contexts/NotificationContext";
+import { useSelector } from "react-redux";
+import { getTheme } from "./src/constants/theme";
 
 export default function App() {
-  // Tải font
   const [fontsLoaded] = useFonts({
     "Roboto-Bold": require("./src/assets/fonts/static/Roboto-Bold.ttf"),
     "Roboto-Medium": require("./src/assets/fonts/static/Roboto-Medium.ttf"),
@@ -33,21 +34,31 @@ export default function App() {
   return (
     <Provider store={rootStoreReduxToolkit}>
       <SocketProvider>
-        <SafeAreaView style={styles.safeArea}>
-          <StatusBar style="light" />
-          <ImageBackground
-            source={require("./src/images/background.png")}
-            style={styles.background}
-            resizeMode="cover"
-          >
-            <NotificationProvider>
-              <AppStackNavigator />
-            </NotificationProvider>
-          </ImageBackground>
-          <Toast />
-        </SafeAreaView>
+        <NotificationProvider>
+          <AppContent />
+        </NotificationProvider>
       </SocketProvider>
     </Provider>
+  );
+}
+function AppContent() {
+  const darkMode = useSelector((state) => state.ui.darkMode);
+  const theme = getTheme(darkMode);
+
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <StatusBar style={darkMode ? "light" : "dark"} />
+
+      <ImageBackground
+        source={theme.backgroundImage1}
+        style={styles.background}
+        resizeMode="cover"
+      >
+        <AppStackNavigator />
+      </ImageBackground>
+
+      <Toast />
+    </SafeAreaView>
   );
 }
 

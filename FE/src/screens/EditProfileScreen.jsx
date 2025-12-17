@@ -23,12 +23,15 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as ImagePicker from "expo-image-picker";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { AppColors } from "../constants/theme";
 import userService from "../services/userService";
 import { useTranslation } from "react-i18next";
 import { levelToServer, levelToDisplay } from "../utils/levelMapping";
+import { useSelector } from "react-redux";
+import { getTheme } from "../constants/theme";
 
 export default function EditProfileScreen() {
+  const darkMode = useSelector((state) => state.ui.darkMode);
+  const theme = getTheme(darkMode);
   const { t } = useTranslation();
   const navigation = useNavigation();
   const [isLoading, setIsLoading] = useState(false);
@@ -213,7 +216,7 @@ export default function EditProfileScreen() {
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <ImageBackground
-          source={require("../images/background1.png")}
+          source={theme.backgroundImage}
           style={authStyles.background}
           resizeMode="cover"
         >
@@ -236,7 +239,7 @@ export default function EditProfileScreen() {
                 <Ionicons name="camera" size={20} color="#FFF" />
               </View>
             </TouchableOpacity>
-            <Typography variant="smallText" style={authStyles.smallTextCenter}>
+            <Typography variant="smallText" style={[authStyles.smallTextCenter, { color: theme.textPrimary }]}>
               {t("editProfile.avatar.tapToChange")}
             </Typography>
 
@@ -245,7 +248,7 @@ export default function EditProfileScreen() {
               label={
                 <View style={styles.labelWithIcon}>
                   <Ionicons name="person-outline" size={16} color="#5F8F3C" />
-                  <Text style={styles.labelText}>{t("editProfile.labels.fullName")}</Text>
+                  <Text style={[styles.labelText, { color: theme.textPrimary }]}>{t("editProfile.labels.fullName")}</Text>
                 </View>
               }
               placeholder={t("editProfile.placeholders.fullName")}
@@ -265,7 +268,7 @@ export default function EditProfileScreen() {
               label={
                 <View style={styles.labelWithIcon}>
                   <Ionicons name="at-outline" size={16} color="#5F8F3C" />
-                  <Text style={styles.labelText}>{t("editProfile.labels.username")}</Text>
+                  <Text style={[styles.labelText, { color: theme.textPrimary }]}>{t("editProfile.labels.username")}</Text>
                 </View>
               }
               placeholder={t("editProfile.placeholders.username")}
@@ -285,7 +288,7 @@ export default function EditProfileScreen() {
               label={
                 <View style={styles.labelWithIcon}>
                   <Ionicons name="call-outline" size={16} color="#5F8F3C" />
-                  <Text style={styles.labelText}>{t("editProfile.labels.phone")}</Text>
+                  <Text style={[styles.labelText, { color: theme.textPrimary }]}>{t("editProfile.labels.phone")}</Text>
                 </View>
               }
               placeholder={t("editProfile.placeholders.phone")}
@@ -322,7 +325,7 @@ export default function EditProfileScreen() {
 
             <View style={styles.labelWithIcon}>
               <Ionicons name="trophy-outline" size={16} color="#5F8F3C" />
-              <Text style={styles.labelText}>{t("editProfile.labels.badmintonLevel")}</Text>
+              <Text style={[styles.labelText, { color: theme.textPrimary }]}>{t("editProfile.labels.badmintonLevel")}</Text>
             </View>
             <TouchableOpacity
               style={styles.dropdownInput}
@@ -344,6 +347,9 @@ export default function EditProfileScreen() {
               title={isLoading ? t("editProfile.buttons.saving") : t("editProfile.buttons.save")}
               onPress={handleSubmit(onSubmit)}
               disabled={isLoading}
+              style={{
+                backgroundColor: theme.primary,
+              }}
             />
           </ScrollView>
         </ImageBackground>

@@ -293,7 +293,10 @@ export default function SlotDetailScreen() {
         </View>
 
         <View style={styles.section}>
-          <Typography variant="heading2">
+          <Typography variant="heading2"            
+           style={[
+              { color: theme.textheading },
+            ]}>
             {t("slotDetail.sections.nearbySlots")}
           </Typography>
           <FlatList
@@ -305,7 +308,11 @@ export default function SlotDetailScreen() {
         </View>
 
         <View style={styles.section}>
-          <Typography variant="heading2">
+          <Typography variant="heading2"           
+            style={[
+              { color: theme.textheading },
+            ]}
+          >
             {t("slotDetail.sections.vipSlots")}
           </Typography>
           <FlatList
