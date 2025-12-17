@@ -1,17 +1,18 @@
 import { createSlice } from "@reduxjs/toolkit";
 
 const initialState = {
-    token: false
+  token: false,
 };
 
-export const authReducer = createSlice({
-    name: "authReducer",
-    initialState: initialState,
-    reducers: {
-        changeToken: (state, action) => {
-            state.token = action.payload;
-        }
-    }
+const authSlice = createSlice({
+  name: "auth",
+  initialState,
+  reducers: {
+    changeToken: (state, action) => {
+      state.token = action.payload;
+    },
+  },
 });
 
-export const { changeToken } = authReducer.actions;
+export const { changeToken } = authSlice.actions;
+export default authSlice.reducer;

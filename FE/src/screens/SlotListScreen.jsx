@@ -8,14 +8,17 @@ import {
   ActivityIndicator,
   RefreshControl,
 } from "react-native";
+import { useSelector } from "react-redux";
 import { Ionicons } from "@expo/vector-icons";
 import { Typography } from "../components/ui/Typography";
-import { AppSizes, AppColors } from "../constants/theme";
+import { AppSizes, AppColors, getTheme } from "../constants/theme";
 import { useNavigation } from "@react-navigation/native";
 
 export default function SlotListScreen() {
   const navigation = useNavigation();
   const API_URL = process.env.EXPO_PUBLIC_API_URL;
+  const darkMode = useSelector((state) => state.ui.darkMode);
+  const theme = getTheme(darkMode);
 
   const [slots, setSlots] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -41,6 +44,7 @@ export default function SlotListScreen() {
       setLoading(true);
       const res = await fetch(`${API_URL}/api/slots?search=${searchQuery}`);
       const data = await res.json();
+      console.log("Fetch slots response:", data);
       const arr = Array.isArray(data) ? data : data.slots || [];
       const formatted = arr.map((s) => ({
         _id: s._id,
@@ -49,6 +53,8 @@ export default function SlotListScreen() {
         price: s.pricePerPerson
           ? `${s.pricePerPerson.toLocaleString()}đ/người`
           : "",
+        // include remaining slots if data available
+        remaining: (s.maxPlayers != null && s.currentPlayers != null) ? (s.maxPlayers - s.currentPlayers) : null,
         time: `${s.startTime} - ${s.endTime}`,
         image: s.images?.[0] || null,
         raw: s,
@@ -72,7 +78,7 @@ export default function SlotListScreen() {
   };
 
   const SlotItem = ({ item }) => (
-    <TouchableOpacity style={styles.slotItem} onPress={() => openDetail(item)}>
+    <TouchableOpacity style={[styles.slotItem, { backgroundColor: theme.sectionBg }]} onPress={() => openDetail(item)}>
       {item.image ? (
         <Image source={{ uri: item.image }} style={styles.image} />
       ) : (
@@ -81,23 +87,28 @@ export default function SlotListScreen() {
         </View>
       )}
       <View style={styles.slotInfo}>
-        <Typography variant="heading4">{item.name}</Typography>
-        <Typography variant="placeholder">{item.address}</Typography>
+        <Typography variant="heading4" style={{ color: theme.textPrimary }}>{item.name}</Typography>
+        <Typography variant="placeholder" style={{ color: theme.textSecondary }}>{item.address}</Typography>
+        {item.remaining != null && (
+          <Typography variant="smallText" style={{ color: darkMode ? AppColors.secondaryLight : AppColors.primary, marginTop: 6 }}>
+            Còn {item.remaining} chỗ
+          </Typography>
+        )}
         <View style={styles.row}>
-          <Typography variant="mediumText">{item.price}</Typography>
-          <Typography variant="smallText">{item.time}</Typography>
+          <Typography variant="mediumText" style={{ color: theme.textPrimary }}>{item.price}</Typography>
+          <Typography variant="smallText" style={{ color: theme.textSecondary }}>{item.time}</Typography>
         </View>
       </View>
     </TouchableOpacity>
   );
 
   return (
-    <View style={styles.wrapper}>
-      <View style={styles.header}>
+    <View style={[styles.wrapper, { backgroundColor: theme.cardBg }]}>
+      <View style={[styles.header, { backgroundColor: theme.sectionBg }]}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="chevron-back" size={24} color={AppColors.primary} />
+          <Ionicons name="chevron-back" size={24} color={darkMode ? AppColors.secondaryLight : AppColors.primary} />
         </TouchableOpacity>
-        <Typography variant="heading2" style={styles.headerTitle}>
+        <Typography variant="heading2" style={[styles.headerTitle, { color: theme.textPrimary }]}>
           Danh sách Slot
         </Typography>
         <View style={{ width: 24 }} />

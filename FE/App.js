@@ -12,7 +12,6 @@ import { rootStoreReduxToolkit } from "./store/store";
 import { SocketProvider } from "./src/contexts/SocketContext";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { notificationService } from "./src/services/notificationService";
 import Toast from "react-native-toast-message";
 import { NotificationProvider } from "./src/contexts/NotificationContext";
 
@@ -32,25 +31,23 @@ export default function App() {
   if (!fontsLoaded) return <ActivityIndicator size="large" />;
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
-      <StatusBar style="light" />
-      <ImageBackground
-        source={require("./src/images/background.png")}
-        style={styles.background}
-        resizeMode="cover"
-      >
-        <View style={styles.contentContainer}>
-          <Provider store={rootStoreReduxToolkit}>
-            <SocketProvider>
-              <NotificationProvider>
-                <AppStackNavigator />
-              </NotificationProvider>
-            </SocketProvider>
-          </Provider>
-        </View>
-      </ImageBackground>
-      <Toast />
-    </SafeAreaView>
+    <Provider store={rootStoreReduxToolkit}>
+      <SocketProvider>
+        <SafeAreaView style={styles.safeArea}>
+          <StatusBar style="light" />
+          <ImageBackground
+            source={require("./src/images/background.png")}
+            style={styles.background}
+            resizeMode="cover"
+          >
+            <NotificationProvider>
+              <AppStackNavigator />
+            </NotificationProvider>
+          </ImageBackground>
+          <Toast />
+        </SafeAreaView>
+      </SocketProvider>
+    </Provider>
   );
 }
 

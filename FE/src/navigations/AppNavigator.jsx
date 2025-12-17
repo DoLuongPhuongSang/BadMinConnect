@@ -30,8 +30,7 @@ import GroupSettingsScreen from "../screens/GroupSettingsScreen";
 const Stack = createNativeStackNavigator();
 
 export const AppStackNavigator = () => {
-  const token = useSelector((state) => state.authReducer.token);
-
+  const token = useSelector((state) => state.auth.token);
   return (
     <NavigationContainer>
       <Stack.Navigator
