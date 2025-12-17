@@ -14,8 +14,10 @@ import AppHeader from "../components/AppHeader";
 import Toast from "react-native-toast-message";
 import socketService from "../services/socketService";
 import { notificationService } from "../services/notificationService";
+import { useTranslation } from "react-i18next";
 
 const HomeScreen = ({ navigation }) => {
+  const { t } = useTranslation();
   const [unreadCount, setUnreadCount] = useState(0);
 
   // -----------------------------
@@ -106,11 +108,11 @@ const HomeScreen = ({ navigation }) => {
   // Dữ liệu mẫu
   // -----------------------------
   const categories = [
-    { id: 1, title: "Slot vãng lai", color: "#E8FF38", borderColor: "#DEDE32" },
-    { id: 2, title: "Sân cầu lông", color: "#7EFF4F", borderColor: "#00A71F" },
+    { id: 1, title: t("home.categories.walkinSlots"), color: "#E8FF38", borderColor: "#DEDE32" },
+    { id: 2, title: t("home.categories.courts"), color: "#7EFF4F", borderColor: "#00A71F" },
     {
       id: 3,
-      title: "Nhóm cầu lông",
+      title: t("home.categories.groups"),
       color: "#5990FF",
       borderColor: "#002687",
       route: "GroupListScreen",
@@ -133,7 +135,7 @@ const HomeScreen = ({ navigation }) => {
     <SafeAreaView style={styles.container}>
       {/* Header */}
       <AppHeader
-        title="BadMinConnect"
+        title={t("home.title")}
         unread={unreadCount}
         onPressNotifications={() => {
           navigation.navigate("NotificationsScreen");
@@ -179,7 +181,7 @@ const HomeScreen = ({ navigation }) => {
 
         {/* Nearby Slots */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Slot vãng lai sân ở gần</Text>
+          <Text style={styles.sectionTitle}>{t("home.sections.nearbySlots")}</Text>
           <View style={styles.locationList}>
             {nearbySlots.map((loc, index) => (
               <View key={index}>
@@ -203,7 +205,7 @@ const HomeScreen = ({ navigation }) => {
 
         {/* VIP Slots */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Slot đăng tin VIP</Text>
+          <Text style={styles.sectionTitle}>{t("home.sections.vipSlots")}</Text>
           <View style={styles.locationList}>
             {vipSlots.map((loc, index) => (
               <View key={index}>
@@ -245,7 +247,7 @@ const HomeScreen = ({ navigation }) => {
           onPress={() => navigation.navigate("CourtList")}
         >
           <Text style={{ color: "#fff", fontWeight: "700" }}>
-            Danh sách sân
+            {t("home.buttons.courtsList")}
           </Text>
         </TouchableOpacity>
       </View>
@@ -267,7 +269,7 @@ const HomeScreen = ({ navigation }) => {
           onPress={() => navigation.navigate("GroupListScreen")}
         >
           <Text style={{ color: "#fff", fontWeight: "700" }}>
-            Danh sách nhóm
+            {t("home.buttons.groupsList")}
           </Text>
         </TouchableOpacity>
       </View>

@@ -24,10 +24,12 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useDispatch } from "react-redux";
 import { changeToken } from "../../../store/reducers/authReducer";
 import { useSocketContext } from "../../contexts/SocketContext";
-import { testConnection } from "../../services/testAPI"; 
+import { testConnection } from "../../services/testAPI";
 import useGoogleAuth from "../../hooks/useGoogleAuth";
+import { useTranslation } from "react-i18next";
 
 export default function LoginScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const dispatch = useDispatch();
   const { connect } = useSocketContext();
@@ -50,15 +52,15 @@ export default function LoginScreen() {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!values.email.trim()) {
-      newErrors.email = "Email là bắt buộc";
+      newErrors.email = t("auth.validation.emailRequired");
     } else if (!emailRegex.test(values.email)) {
-      newErrors.email = "Email không hợp lệ";
+      newErrors.email = t("auth.validation.emailInvalid");
     }
 
     if (!values.password) {
-      newErrors.password = "Mật khẩu là bắt buộc";
+      newErrors.password = t("auth.validation.passwordRequired");
     } else if (values.password.length < 6) {
-      newErrors.password = "Mật khẩu phải có ít nhất 6 ký tự";
+      newErrors.password = t("auth.validation.passwordMinLength");
     }
 
     return newErrors;
@@ -95,14 +97,14 @@ export default function LoginScreen() {
         await connect();
       }
 
-      Alert.alert("Thành công", "Đăng nhập thành công!", [
-        { text: "OK", onPress: handleLogin },
+      Alert.alert(t("common.success"), t("auth.login.loginSuccess"), [
+        { text: t("common.ok"), onPress: handleLogin },
       ]);
     } catch (error) {
       console.error("Login error:", error);
-      let errorMessage = "Đăng nhập thất bại. Vui lòng thử lại.";
+      let errorMessage = t("auth.login.loginFailed");
       if (error.response?.status === 401) {
-        errorMessage = "Email hoặc mật khẩu không chính xác";
+        errorMessage = t("auth.login.invalidCredentials");
       } else if (error.response?.data?.message) {
         errorMessage = error.response.data.message;
       } else if (error.message) {
@@ -117,7 +119,7 @@ export default function LoginScreen() {
 
   useEffect(() => {
     if (googleError) {
-      Alert.alert("Lỗi", googleError);
+      Alert.alert(t("common.error"), googleError);
     }
   }, [googleError]);
 
@@ -126,9 +128,9 @@ export default function LoginScreen() {
       const result = await signInWithGoogle();
       if (result?.token) {
         await connect();
-        Alert.alert("Thành công", "Đăng nhập thành công!", [
+        Alert.alert(t("common.success"), t("auth.login.loginSuccess"), [
           {
-            text: "OK",
+            text: t("common.ok"),
             onPress: () => handleLogin(),
           },
         ]);
@@ -147,7 +149,7 @@ export default function LoginScreen() {
         result.success ? "API connected!" : result.error
       );
     } catch (err) {
-      Alert.alert("Error", "Không thể kết nối API");
+      Alert.alert("Error", t("auth.login.apiConnectionError"));
     }
   };
 
@@ -168,17 +170,17 @@ export default function LoginScreen() {
           </View>
 
           <Typography variant="heading1" style={styles.headingCenter}>
-            ĐĂNG NHẬP
+            {t("auth.login.title")}
           </Typography>
 
           {/* Nút test API */}
-          <Button title="Test API Connection" onPress={handleTestAPI} />
+          <Button title={t("auth.login.testAPI")} onPress={handleTestAPI} />
 
           {/* Email input */}
           <Input
             ref={inputRefs.email}
-            label="Địa chỉ email"
-            placeholder="Nhập email..."
+            label={t("auth.login.emailLabel")}
+            placeholder={t("auth.login.emailPlaceholder")}
             value={values.email}
             onChangeText={handleChange("email")}
             keyboardType="email-address"
@@ -194,8 +196,8 @@ export default function LoginScreen() {
           <View style={styles.passwordContainer}>
             <Input
               ref={inputRefs.password}
-              label="Mật khẩu"
-              placeholder="Nhập mật khẩu"
+              label={t("auth.login.passwordLabel")}
+              placeholder={t("auth.login.passwordPlaceholder")}
               secureTextEntry={!showPassword}
               value={values.password}
               onChangeText={handleChange("password")}
@@ -238,7 +240,7 @@ export default function LoginScreen() {
                 />
               </TouchableOpacity>
               <Typography variant="regularText" style={styles.rememberMeText}>
-                Ghi nhớ
+                {t("auth.login.rememberMe")}
               </Typography>
             </View>
 
@@ -246,13 +248,13 @@ export default function LoginScreen() {
               variant="link"
               onPress={() => navigation.navigate("ForgotPasswordScreen")}
             >
-              Quên mật khẩu?
+              {t("auth.login.forgotPassword")}
             </Typography>
           </View>
 
           {/* Login button */}
           <Button
-            title={isLoading ? "Đang đăng nhập..." : "Đăng nhập"}
+            title={isLoading ? t("auth.login.loginButtonLoading") : t("auth.login.loginButton")}
             onPress={handleSubmit(onSubmit)}
             disabled={isLoading}
           />
@@ -261,7 +263,7 @@ export default function LoginScreen() {
           <View style={styles.dividerContainer}>
             <View style={styles.dividerLine} />
             <Typography variant="regularText" style={styles.orText}>
-              Hoặc đăng nhập bằng
+              {t("auth.login.orLoginWith")}
             </Typography>
             <View style={styles.dividerLine} />
           </View>
@@ -277,20 +279,20 @@ export default function LoginScreen() {
               style={styles.googleIcon}
             />
             <Typography variant="labelgg" style={styles.googleText}>
-              Google
+              {t("auth.login.google")}
             </Typography>
           </TouchableOpacity>
 
           {/* Link đăng ký */}
           <Typography variant="smallText" style={styles.smallTextCenter}>
-            Bạn chưa có tài khoản?
+            {t("auth.login.noAccount")}
             <Typography
               variant="link"
               onPress={() => navigation.navigate("RegisterScreen")}
               style={styles.registerLink}
             >
               {" "}
-              Đăng ký
+              {t("auth.login.register")}
             </Typography>
           </Typography>
         </ScrollView>

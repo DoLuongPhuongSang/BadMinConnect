@@ -24,13 +24,15 @@ import {
   GroupDetailModal,
 } from '../components/groups';
 import groupService from '../services/groupService';
+import { useTranslation } from 'react-i18next';
 
 export default function GroupListScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const [activeTab, setActiveTab] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [groups, setGroups] = useState([]);
-  const [selectedLevel, setSelectedLevel] = useState('Tất cả');
+  const [selectedLevel, setSelectedLevel] = useState(null);
   const [sortBy, setSortBy] = useState('members');
   const [showSortMenu, setShowSortMenu] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -46,11 +48,25 @@ export default function GroupListScreen() {
   const [showDetailModal, setShowDetailModal] = useState(false);
   const [selectedGroup, setSelectedGroup] = useState(null);
 
-  const levels = ['Tất cả', 'Mới bắt đầu', 'Trung bình', 'Khá', 'Giỏi', 'Chuyên nghiệp'];
-  const sortOptions = [
-    { value: 'members', label: 'Nhiều thành viên nhất' },
-    { value: 'newest', label: 'Mới nhất' },
+  const levels = [
+    t("groupList.levels.all"),
+    t("groupList.levels.beginner"),
+    t("groupList.levels.intermediate"),
+    t("groupList.levels.good"),
+    t("groupList.levels.excellent"),
+    t("groupList.levels.professional")
   ];
+  const sortOptions = [
+    { value: 'members', label: t("groupList.sort.members") },
+    { value: 'newest', label: t("groupList.sort.newest") },
+  ];
+
+  // Initialize selectedLevel
+  useEffect(() => {
+    if (selectedLevel === null && levels.length > 0) {
+      setSelectedLevel(levels[0]);
+    }
+  }, [levels]);
 
   const myGroups = groups.filter(group => group.status === 'joined');
   const pendingGroups = groups.filter(group => group.status === 'pending');
@@ -60,9 +76,12 @@ export default function GroupListScreen() {
     activeTab === 'my' ? myGroups :
     pendingGroups;
 
-  const levelFilteredGroups = selectedLevel === 'Tất cả'
+  const levelFilteredGroups = selectedLevel === levels[0]
     ? tabFilteredGroups
-    : tabFilteredGroups.filter(group => group.level === selectedLevel);
+    : tabFilteredGroups.filter(group => {
+        const groupLevelIndex = levels.indexOf(group.level) || levels.findIndex(l => l.toLowerCase().includes(group.level?.toLowerCase()));
+        return selectedLevel && levels.indexOf(selectedLevel) === groupLevelIndex;
+      });
 
   const searchFilteredGroups = levelFilteredGroups.filter((group) => {
     if (!searchQuery.trim()) return true;
@@ -96,7 +115,7 @@ export default function GroupListScreen() {
       }
     } catch (err) {
       console.error('Fetch groups error:', err);
-      setError(err.response?.data?.message || 'Không thể tải danh sách nhóm');
+      setError(err.response?.data?.message || t("groupList.error.load"));
     } finally {
       setLoading(false);
     }
@@ -130,7 +149,7 @@ export default function GroupListScreen() {
       }
     } catch (err) {
       console.error('Cancel request error:', err);
-      Alert.alert('Lỗi', err.response?.data?.message || 'Không thể hủy yêu cầu');
+      Alert.alert(t("common.error"), err.response?.data?.message || t("groupList.error.cancel"));
     }
   };
 
@@ -146,7 +165,7 @@ export default function GroupListScreen() {
       }
     } catch (err) {
       console.error('Leave group error:', err);
-      Alert.alert('Lỗi', err.response?.data?.message || 'Không thể rời nhóm');
+      Alert.alert(t("common.error"), err.response?.data?.message || t("groupList.error.leave"));
     }
   };
 
@@ -160,24 +179,24 @@ export default function GroupListScreen() {
               group._id === groupId ? { ...group, status: 'joined', memberCount: (group.memberCount || 0) + 1 } : group
             )
           );
-          Alert.alert('Thành công', 'Bạn đã tham gia nhóm!');
+          Alert.alert(t("common.success"), t("groupList.alerts.joinSuccess"));
         }
       } catch (err) {
         console.error('Join group error:', err);
-        Alert.alert('Lỗi', err.response?.data?.message || 'Không thể tham gia nhóm');
+        Alert.alert(t("common.error"), err.response?.data?.message || t("groupList.error.join"));
       }
     } else if (currentStatus === 'joined') {
       const group = groups.find(g => g._id === groupId);
       Alert.alert(
-        'Rời khỏi nhóm',
-        `Bạn có chắc chắn muốn rời khỏi nhóm "${group?.name}"?`,
+        t("groupList.alerts.leaveTitle"),
+        t("groupList.alerts.leaveMessage").replace('{groupName}', group?.name),
         [
           {
-            text: 'Hủy',
+            text: t("groupList.alerts.cancel"),
             style: 'cancel',
           },
           {
-            text: 'Rời nhóm',
+            text: t("groupList.alerts.leaveConfirm"),
             style: 'destructive',
             onPress: () => handleLeaveGroup(groupId),
           },
@@ -189,15 +208,15 @@ export default function GroupListScreen() {
 
   const handleDeleteRequest = (groupId, groupName) => {
     Alert.alert(
-      'Hủy yêu cầu tham gia',
-      `Bạn có chắc chắn muốn hủy yêu cầu tham gia nhóm "${groupName}"?`,
+      t("groupList.alerts.cancelRequestTitle"),
+      t("groupList.alerts.cancelRequestMessage").replace('{groupName}', groupName),
       [
         {
-          text: 'Không',
+          text: t("groupList.alerts.no"),
           style: 'cancel',
         },
         {
-          text: 'Hủy yêu cầu',
+          text: t("groupList.alerts.cancelRequestConfirm"),
           style: 'destructive',
           onPress: () => handleCancelRequest(groupId),
         },
@@ -214,12 +233,12 @@ export default function GroupListScreen() {
   const validateForm = () => {
     const errors = {};
     if (!newGroupName.trim()) {
-      errors.name = 'Vui lòng nhập tên nhóm';
+      errors.name = t("createGroup.validation.nameRequired");
     } else if (newGroupName.trim().length < 3) {
-      errors.name = 'Tên nhóm phải có ít nhất 3 ký tự';
+      errors.name = t("createGroup.validation.nameMinLength");
     }
     if (!newGroupLocation.trim()) {
-      errors.location = 'Vui lòng nhập địa điểm';
+      errors.location = t("createGroup.validation.locationRequired");
     }
     setFormErrors(errors);
     return Object.keys(errors).length === 0;
@@ -245,11 +264,11 @@ export default function GroupListScreen() {
         setNewGroupLevel('Mới bắt đầu');
         setFormErrors({});
         setShowCreateModal(false);
-        Alert.alert('Thành công', 'Tạo nhóm mới thành công!');
+        Alert.alert(t("common.success"), t("groupList.alerts.createSuccess"));
       }
     } catch (err) {
       console.error('Create group error:', err);
-      Alert.alert('Lỗi', err.response?.data?.message || 'Không thể tạo nhóm');
+      Alert.alert(t("common.error"), err.response?.data?.message || t("groupList.error.create"));
     }
   };
 
@@ -280,7 +299,7 @@ export default function GroupListScreen() {
           >
             <Ionicons name="arrow-back" size={24} color={AppColors.white} />
           </TouchableOpacity>
-          <Text style={styles.title}>Nhóm cầu lông</Text>
+          <Text style={styles.title}>{t("groupList.title")}</Text>
           <View style={styles.backButton} />
         </LinearGradient>
 
@@ -295,7 +314,7 @@ export default function GroupListScreen() {
           <Ionicons name="search" size={20} color={AppColors.textSecondary} style={styles.searchIcon} />
           <TextInput
             style={styles.searchInput}
-            placeholder="Tìm kiếm nhóm hoặc địa điểm..."
+            placeholder={t("groupList.search.placeholder")}
             placeholderTextColor={AppColors.textSecondary}
             value={searchQuery}
             onChangeText={setSearchQuery}
@@ -361,7 +380,7 @@ export default function GroupListScreen() {
         {loading && !refreshing ? (
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color={AppColors.secondary} />
-            <Text style={styles.loadingText}>Đang tải danh sách nhóm...</Text>
+            <Text style={styles.loadingText}>{t("groupList.loading")}</Text>
           </View>
         ) : error ? (
           <View style={styles.errorContainer}>
@@ -376,7 +395,7 @@ export default function GroupListScreen() {
               activeOpacity={0.7}
             >
               <Ionicons name="reload" size={20} color={AppColors.white} />
-              <Text style={styles.retryButtonText}>Thử lại</Text>
+              <Text style={styles.retryButtonText}>{t("groupList.error.retry")}</Text>
             </TouchableOpacity>
           </View>
         ) : (
@@ -408,17 +427,17 @@ export default function GroupListScreen() {
               <Ionicons name="people-outline" size={64} color={AppColors.gray400} />
               <Text style={styles.emptyText}>
                 {activeTab === 'my'
-                  ? 'Bạn chưa tham gia nhóm nào'
+                  ? t("groupList.empty.my")
                   : activeTab === 'pending'
-                  ? 'Không có yêu cầu nào đang chờ duyệt'
-                  : 'Chưa có nhóm nào'}
+                  ? t("groupList.empty.pending")
+                  : t("groupList.empty.all")}
               </Text>
               <Text style={styles.emptySubtext}>
                 {activeTab === 'my'
-                  ? 'Khám phá các nhóm ở tab "Tất cả"'
+                  ? t("groupList.empty.mySubtext")
                   : activeTab === 'pending'
-                  ? 'Gửi yêu cầu tham gia nhóm để hiển thị ở đây'
-                  : 'Hãy tạo nhóm mới để bắt đầu'}
+                  ? t("groupList.empty.pendingSubtext")
+                  : t("groupList.empty.allSubtext")}
               </Text>
             </View>
           }

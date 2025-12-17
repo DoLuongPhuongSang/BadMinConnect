@@ -8,8 +8,10 @@ import { styles as authStyles } from "../../styles/authStyles";
 import { authService } from "../../services/authService";
 import useForm from "../../hooks/useForm";
 import Logo from "../../images/Logo_dk_dn_qmk.svg";
+import { useTranslation } from "react-i18next";
 
 export default function ResetPasswordScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const route = useRoute();
   const { email, resetToken } = route.params;
@@ -20,25 +22,25 @@ export default function ResetPasswordScreen() {
     const newErrors = {};
 
     if (!values.newPassword) {
-      newErrors.newPassword = "Mật khẩu mới là bắt buộc";
+      newErrors.newPassword = t("auth.validation.newPasswordRequired");
     } else if (values.newPassword.length < 6) {
-      newErrors.newPassword = "Mật khẩu phải có ít nhất 6 ký tự";
+      newErrors.newPassword = t("auth.validation.passwordMinLength");
     } else if (values.newPassword.length > 100) {
-      newErrors.newPassword = "Mật khẩu không được quá 100 ký tự";
+      newErrors.newPassword = t("auth.validation.passwordMaxLength");
     } else {
       const hasUpperCase = /[A-Z]/.test(values.newPassword);
       const hasLowerCase = /[a-z]/.test(values.newPassword);
       const hasNumber = /[0-9]/.test(values.newPassword);
 
       if (!hasUpperCase || !hasLowerCase || !hasNumber) {
-        newErrors.newPassword = "Mật khẩu phải có chữ hoa, chữ thường và số";
+        newErrors.newPassword = t("auth.validation.passwordComplexity");
       }
     }
 
     if (!values.confirmPassword) {
-      newErrors.confirmPassword = "Vui lòng xác nhận mật khẩu";
+      newErrors.confirmPassword = t("auth.validation.confirmPasswordRequired");
     } else if (values.newPassword !== values.confirmPassword) {
-      newErrors.confirmPassword = "Mật khẩu xác nhận không khớp";
+      newErrors.confirmPassword = t("auth.validation.confirmPasswordMismatch");
     }
 
     return newErrors;
@@ -57,15 +59,15 @@ export default function ResetPasswordScreen() {
       });
 
       Alert.alert(
-        "Thành công",
-        "Mật khẩu đã được đặt lại thành công! Vui lòng đăng nhập lại.",
-        [{ text: "OK", onPress: () => navigation.navigate("LoginScreen") }]
+        t("common.success"),
+        t("auth.resetPassword.resetSuccess"),
+        [{ text: t("common.ok"), onPress: () => navigation.navigate("LoginScreen") }]
       );
     } catch (error) {
       console.error("Reset password error:", error);
-      let errorMessage = "Đặt lại mật khẩu thất bại. Vui lòng thử lại.";
+      let errorMessage = t("auth.resetPassword.resetFailed");
       if (error.response?.status === 400) {
-        errorMessage = "Token không hợp lệ hoặc đã hết hạn";
+        errorMessage = t("auth.resetPassword.invalidToken");
       } else if (error.response?.data?.message) {
         errorMessage = error.response.data.message;
       } else if (error.message) {
@@ -91,22 +93,22 @@ export default function ResetPasswordScreen() {
 
         {/* Heading */}
         <Typography variant="heading1" style={authStyles.headingCenter}>
-          ĐẶT LẠI MẬT KHẨU
+          {t("auth.resetPassword.title")}
         </Typography>
 
         <Typography variant="regularText" style={authStyles.smallTextCenter}>
-          Vui lòng nhập mật khẩu mới cho tài khoản của bạn
+          {t("auth.resetPassword.description")}
         </Typography>
 
         <Typography variant="smallText" style={styles.emailText}>
-          Email: {email}
+          {t("auth.resetPassword.emailLabel")} {email}
         </Typography>
 
         {/* New Password */}
         <Input
           ref={inputRefs.newPassword}
-          label="Mật khẩu mới"
-          placeholder="Nhập mật khẩu mới"
+          label={t("auth.resetPassword.newPasswordLabel")}
+          placeholder={t("auth.resetPassword.newPasswordPlaceholder")}
           secureTextEntry
           value={values.newPassword}
           onChangeText={handleChange("newPassword")}
@@ -121,8 +123,8 @@ export default function ResetPasswordScreen() {
         {/* Confirm Password */}
         <Input
           ref={inputRefs.confirmPassword}
-          label="Xác nhận mật khẩu"
-          placeholder="Nhập lại mật khẩu mới"
+          label={t("auth.resetPassword.confirmPasswordLabel")}
+          placeholder={t("auth.resetPassword.confirmPasswordPlaceholder")}
           secureTextEntry
           value={values.confirmPassword}
           onChangeText={handleChange("confirmPassword")}
@@ -136,38 +138,38 @@ export default function ResetPasswordScreen() {
         {/* Password Requirements */}
         <View style={styles.requirementsContainer}>
           <Typography variant="smallText" style={styles.requirementTitle}>
-            Mật khẩu phải có:
+            {t("auth.resetPassword.requirementsTitle")}
           </Typography>
           <Typography variant="smallText" style={styles.requirementText}>
-            • Ít nhất 6 ký tự
+            • {t("auth.resetPassword.requirement1")}
           </Typography>
           <Typography variant="smallText" style={styles.requirementText}>
-            • Chứa chữ hoa (A-Z)
+            • {t("auth.resetPassword.requirement2")}
           </Typography>
           <Typography variant="smallText" style={styles.requirementText}>
-            • Chứa chữ thường (a-z)
+            • {t("auth.resetPassword.requirement3")}
           </Typography>
           <Typography variant="smallText" style={styles.requirementText}>
-            • Chứa số (0-9)
+            • {t("auth.resetPassword.requirement4")}
           </Typography>
         </View>
 
         {/* Submit Button */}
         <Button
-          title={isLoading ? "Đang xử lý..." : "Đặt lại mật khẩu"}
+          title={isLoading ? t("auth.resetPassword.resetButtonLoading") : t("auth.resetPassword.resetButton")}
           onPress={handleSubmit(onSubmit)}
           disabled={isLoading}
         />
 
         {/* Back to Login */}
         <Typography variant="smallText" style={authStyles.smallTextCenter}>
-          Quay trở lại?
+          {t("auth.resetPassword.backToLogin")}
           <Typography
             variant="link"
             onPress={() => navigation.navigate("LoginScreen")}
             style={authStyles.registerLink}
           >
-            {" "}Đăng nhập
+            {" "}{t("auth.resetPassword.login")}
           </Typography>
         </Typography>
       </ScrollView>

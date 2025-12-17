@@ -1,8 +1,11 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { AppColors, AppSizes, AppFonts } from '../../constants/theme';
+import { useTranslation } from 'react-i18next';
 
 const GroupTabs = ({ activeTab, onTabChange, myGroupsCount, pendingGroupsCount }) => {
+  const { t } = useTranslation();
+
   return (
     <View style={styles.tabContainer}>
       <TouchableOpacity
@@ -11,7 +14,7 @@ const GroupTabs = ({ activeTab, onTabChange, myGroupsCount, pendingGroupsCount }
         activeOpacity={0.7}
       >
         <Text style={[styles.tabText, activeTab === 'all' && styles.tabTextActive]}>
-          Tất cả
+          {t("groupList.tabs.all")}
         </Text>
       </TouchableOpacity>
 
@@ -21,7 +24,7 @@ const GroupTabs = ({ activeTab, onTabChange, myGroupsCount, pendingGroupsCount }
         activeOpacity={0.7}
       >
         <Text style={[styles.tabText, activeTab === 'my' && styles.tabTextActive]}>
-          Của tôi
+          {t("groupList.tabs.my")}
         </Text>
         {myGroupsCount > 0 && (
           <View style={styles.badge}>
@@ -36,7 +39,7 @@ const GroupTabs = ({ activeTab, onTabChange, myGroupsCount, pendingGroupsCount }
         activeOpacity={0.7}
       >
         <Text style={[styles.tabText, activeTab === 'pending' && styles.tabTextActive]}>
-          Chờ duyệt
+          {t("groupList.tabs.pending")}
         </Text>
         {pendingGroupsCount > 0 && (
           <View style={styles.badge}>

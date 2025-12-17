@@ -15,6 +15,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { notificationService } from "./src/services/notificationService";
 import Toast from "react-native-toast-message";
 import { NotificationProvider } from "./src/contexts/NotificationContext";
+import "./src/localization/i18n"; // Initialize i18n
 
 export default function App() {
   // Tải font

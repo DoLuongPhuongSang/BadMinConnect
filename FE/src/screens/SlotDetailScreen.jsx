@@ -15,6 +15,7 @@ import { Button } from "../components/ui/Button";
 import { AppColors } from "../constants/theme";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import ImageViewing from "react-native-image-viewing";
+import { useTranslation } from "react-i18next";
 
 const nearbySlots = [
   {
@@ -59,6 +60,7 @@ const vipSlots = [
 ];
 
 export default function SlotDetailScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const route = useRoute();
   const { slotId } = route.params;
@@ -123,7 +125,7 @@ export default function SlotDetailScreen() {
   }
 
   if (!slot) {
-    return <Typography>Không tìm thấy slot</Typography>;
+    return <Typography>{t("slotDetail.notFound")}</Typography>;
   }
 
   const images = slot.images?.length > 0
@@ -140,7 +142,7 @@ export default function SlotDetailScreen() {
         </TouchableOpacity>
 
         <Typography variant="heading2" style={styles.headerTitle}>
-          Chi tiết Slot
+          {t("slotDetail.title")}
         </Typography>
 
         <View style={{ width: 24 }} />
@@ -153,12 +155,12 @@ export default function SlotDetailScreen() {
             <View style={styles.tagsRow}>
               <View style={styles.tagPrimary}>
                 <Typography variant="smallText" style={{ color: AppColors.primary }}>
-                  {slot.level || "Không rõ"}
+                  {slot.level || t("slotDetail.unknown")}
                 </Typography>
               </View>
               <View style={styles.tagPlain}>
                 <Typography variant="smallText" style={styles.mutedText}>
-                  {slot.playType ? `${slot.playType}` : "Không rõ"}
+                  {slot.playType ? `${slot.playType}` : t("slotDetail.unknown")}
                 </Typography>
               </View>
             </View>
@@ -173,14 +175,14 @@ export default function SlotDetailScreen() {
               style={styles.avatar}
             />
             <View style={{ flex: 1, marginLeft: 12 }}>
-              <Typography variant="smallText">Người tổ chức</Typography>
-              <Typography variant="heading4">{slot.organizer?.username || "Không rõ"}</Typography>
+              <Typography variant="smallText">{t("slotDetail.labels.organizer")}</Typography>
+              <Typography variant="heading4">{slot.organizer?.username || t("slotDetail.unknown")}</Typography>
               <Typography variant="smallText" style={styles.mutedText}>
-                {slot.organizer?.phone || "Không có số điện thoại"}
+                {slot.organizer?.phone || t("slotDetail.noPhone")}
               </Typography>
             </View>
             <TouchableOpacity style={styles.msgButton}>
-              <Typography variant="smallText">Nhắn tin</Typography>
+              <Typography variant="smallText">{t("slotDetail.buttons.message")}</Typography>
             </TouchableOpacity>
           </View>
 
@@ -190,13 +192,13 @@ export default function SlotDetailScreen() {
           <View style={styles.infoBlock}>
             <View style={styles.rowIconTitle}>
               <View style={styles.iconPlaceholder} />
-              <Typography variant="heading3">Địa điểm</Typography>
+              <Typography variant="heading3">{t("slotDetail.labels.location")}</Typography>
             </View>
 
             <Typography variant="regularText" style={styles.mutedText}>
               {slot.court
                 ? `${slot.court.name}, ${slot.court.address}`
-                : slot.address || "Không có địa điểm"}
+                : slot.address || t("slotDetail.noLocation")}
             </Typography>
 
             <ScrollView
@@ -217,7 +219,7 @@ export default function SlotDetailScreen() {
           {/* --- Time + Price --- */}
           <View style={styles.twoCols}>
             <View style={styles.col}>
-              <Typography variant="heading3">Thời gian</Typography>
+              <Typography variant="heading3">{t("slotDetail.labels.time")}</Typography>
               <Typography variant="heading2">
                 {new Date(slot.date).toLocaleDateString("vi-VN")}
               </Typography>
@@ -227,9 +229,9 @@ export default function SlotDetailScreen() {
             </View>
 
             <View style={styles.col}>
-              <Typography variant="heading3">Giá</Typography>
+              <Typography variant="heading3">{t("slotDetail.labels.price")}</Typography>
               <Typography variant="heading2">
-                {slot.pricePerPerson.toLocaleString("vi-VN")}đ/người
+                {slot.pricePerPerson.toLocaleString("vi-VN")}đ{t("slotDetail.perPerson")}
               </Typography>
             </View>
           </View>
@@ -238,15 +240,15 @@ export default function SlotDetailScreen() {
 
           {/* --- Description --- */}
           <View style={{ paddingVertical: 8 }}>
-            <Typography variant="heading3">Mô tả</Typography>
+            <Typography variant="heading3">{t("slotDetail.labels.description")}</Typography>
             <Typography variant="regularText" style={styles.mutedText}>
-              {slot.description?.trim() !== "" ? slot.description : "Không có mô tả."}
+              {slot.description?.trim() !== "" ? slot.description : t("slotDetail.noDescription")}
             </Typography>
           </View>
         </View>
 
         <View style={styles.section}>
-          <Typography variant="heading2">🔹 Slot ở gần bạn</Typography>
+          <Typography variant="heading2">{t("slotDetail.sections.nearbySlots")}</Typography>
           <FlatList
             data={nearbySlots}
             keyExtractor={(i) => i.id}
@@ -256,7 +258,7 @@ export default function SlotDetailScreen() {
         </View>
 
         <View style={styles.section}>
-          <Typography variant="heading2">⭐ Slot VIP nổi bật</Typography>
+          <Typography variant="heading2">{t("slotDetail.sections.vipSlots")}</Typography>
           <FlatList
             data={vipSlots}
             keyExtractor={(i) => i.id}
@@ -269,13 +271,13 @@ export default function SlotDetailScreen() {
 <View style={styles.bottomBar}>
   <View style={{ flex: 1, marginRight: 6 }}>
     <Button
-      title="Liên hệ"
+      title={t("slotDetail.buttons.contact")}
       onPress={() => {
         const phoneNumber = slot.organizer?.phone;
         if (phoneNumber) {
           Linking.openURL(`tel:${phoneNumber}`);
         } else {
-          alert("Người tổ chức chưa cung cấp số điện thoại");
+          alert(t("slotDetail.alerts.noPhone"));
         }
       }}
       variant="outline"
@@ -283,7 +285,7 @@ export default function SlotDetailScreen() {
   </View>
   <View style={{ flex: 1 }}>
     <Button
-      title="Đăng ký tham gia"
+      title={t("slotDetail.buttons.register")}
       onPress={() => {
         navigation.navigate("PaymentScreen", { slotId: slot._id });
       }}

@@ -2,14 +2,18 @@ import React from 'react';
 import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { AppColors, AppSizes, AppFonts } from '../../constants/theme';
+import { useTranslation } from 'react-i18next';
+import { levelToDisplay } from '../../utils/levelMapping';
 
 const GroupCard = ({ item, onPress, onToggleJoin, showDeleteIcon, onDelete }) => {
+  const { t } = useTranslation();
+
   const getButtonConfig = () => {
     switch (item.status) {
       case 'joined':
         return {
           icon: 'checkmark-circle',
-          text: 'Đã tham gia',
+          text: t("groupList.card.joined"),
           color: AppColors.white,
           bgColor: AppColors.secondary,
           borderColor: AppColors.secondary,
@@ -18,7 +22,7 @@ const GroupCard = ({ item, onPress, onToggleJoin, showDeleteIcon, onDelete }) =>
       case 'pending':
         return {
           icon: 'time-outline',
-          text: 'Chờ duyệt',
+          text: t("groupList.card.pending"),
           color: AppColors.warning,
           bgColor: 'rgba(255, 193, 7, 0.1)',
           borderColor: AppColors.warning,
@@ -27,7 +31,7 @@ const GroupCard = ({ item, onPress, onToggleJoin, showDeleteIcon, onDelete }) =>
       default:
         return {
           icon: 'add-circle-outline',
-          text: 'Tham gia',
+          text: t("groupList.card.join"),
           color: AppColors.secondary,
           bgColor: 'rgba(255, 255, 255, 0.9)',
           borderColor: AppColors.secondary,
@@ -60,12 +64,12 @@ const GroupCard = ({ item, onPress, onToggleJoin, showDeleteIcon, onDelete }) =>
           </View>
           <View style={styles.metaRow}>
             <Ionicons name="trending-up" size={14} color={AppColors.secondary} />
-            <Text style={styles.level}>{item.level}</Text>
+            <Text style={styles.level}>{levelToDisplay(item.level, t)}</Text>
           </View>
           <View style={styles.row}>
             <View style={styles.membersRow}>
               <Ionicons name="people" size={16} color={AppColors.primary} />
-              <Text style={styles.members}>{item.memberCount || 0} thành viên</Text>
+              <Text style={styles.members}>{item.memberCount || 0} {t("groupList.card.members")}</Text>
             </View>
             <Ionicons name="chevron-forward" size={18} color={AppColors.gray500} />
           </View>

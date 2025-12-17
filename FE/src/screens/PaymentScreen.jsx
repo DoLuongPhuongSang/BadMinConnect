@@ -22,8 +22,10 @@ import {
   AppFonts,
   COURT_PRICING,
 } from "../constants/theme.js";
+import { useTranslation } from "react-i18next";
 
 const PaymentScreen = ({ navigation }) => {
+  const { t } = useTranslation();
   const route = useRoute();
   const [paymentMethod, setPaymentMethod] = useState("momo");
   const [pickerVisible, setPickerVisible] = useState(false);
@@ -53,10 +55,10 @@ const PaymentScreen = ({ navigation }) => {
     return {
       duration: durationHours,
       totalAmount,
-      formattedDuration: `${Math.floor(durationHours)} giờ ${(
+      formattedDuration: `${Math.floor(durationHours)} ${t("payment.time.hours")} ${(
         (durationHours % 1) *
         60
-      ).toFixed(0)} phút`,
+      ).toFixed(0)} ${t("payment.time.minutes")}`,
     };
   }, [bookingTime]);
 
@@ -69,9 +71,9 @@ const PaymentScreen = ({ navigation }) => {
   const handleConfirmPayment = async () => {
     if (!bookingTime) {
       Alert.alert(
-        "Thiếu thông tin",
-        "Vui lòng chọn ngày và giờ đặt sân trước khi thanh toán!",
-        [{ text: "OK" }]
+        t("payment.alerts.missingInfo.title"),
+        t("payment.alerts.missingInfo.message"),
+        [{ text: t("payment.alerts.missingInfo.button") }]
       );
       return;
     }
@@ -80,9 +82,9 @@ const PaymentScreen = ({ navigation }) => {
     const { courtId, slotId } = route.params || {};
     if (!courtId && !slotId) {
       Alert.alert(
-        "Lỗi",
-        "Thiếu thông tin sân hoặc slot. Vui lòng thử lại.",
-        [{ text: "OK" }]
+        t("payment.alerts.missingCourtSlot.title"),
+        t("payment.alerts.missingCourtSlot.message"),
+        [{ text: t("payment.alerts.missingCourtSlot.button") }]
       );
       return;
     }
@@ -111,40 +113,40 @@ const PaymentScreen = ({ navigation }) => {
         const booking = result.data.booking || result.data;
         const paymentMethodText =
           paymentMethod === "momo"
-            ? "Ví Momo"
+            ? t("payment.paymentMethods.momo")
             : paymentMethod === "zalopay"
-            ? "ZaloPay"
-            : "Thanh toán tại sân";
+            ? t("payment.paymentMethods.zalopay")
+            : t("payment.paymentMethods.cash");
 
         const isPaid = booking.paymentStatus === "paid";
         const isPending = booking.paymentStatus === "pending";
 
         Alert.alert(
-          isPaid ? "✅ Đặt sân thành công!" : isPending ? "⏳ Đặt sân đang chờ thanh toán" : "✅ Đặt sân thành công!",
-          `Sân: ${courtInfo?.name || "Sân cầu lông"}\n\nNgày: ${bookingTime.date.toLocaleDateString(
+          isPaid ? t("payment.alerts.success.title") : isPending ? t("payment.alerts.success.pending") : t("payment.alerts.success.title"),
+          `${t("payment.alerts.success.courtLabel")} ${courtInfo?.name || t("payment.defaultCourtName")}\n\n${t("payment.alerts.success.dateLabel")} ${bookingTime.date.toLocaleDateString(
             "vi-VN"
-          )}\n\nThời gian: ${bookingTime.startTime.toLocaleTimeString("vi-VN", {
+          )}\n\n${t("payment.alerts.success.timeLabel")} ${bookingTime.startTime.toLocaleTimeString("vi-VN", {
             hour: "2-digit",
             minute: "2-digit",
           })} - ${bookingTime.endTime.toLocaleTimeString("vi-VN", {
             hour: "2-digit",
             minute: "2-digit",
-          })}\n\nThời lượng: ${
+          })}\n\n${t("payment.alerts.success.durationLabel")} ${
             bookingDetails.formattedDuration
-          }\n\nTổng tiền: ${formatCurrency(
+          }\n\n${t("payment.alerts.success.totalLabel")} ${formatCurrency(
             bookingDetails.totalAmount
-          )}\n\nPhương thức: ${paymentMethodText}\n\nTrạng thái: ${
-            isPaid ? "Đã thanh toán" : isPending ? "Chờ thanh toán" : "Đã xác nhận"
+          )}\n\n${t("payment.alerts.success.methodLabel")} ${paymentMethodText}\n\n${t("payment.alerts.success.statusLabel")} ${
+            isPaid ? t("payment.alerts.success.paid") : isPending ? t("payment.alerts.success.pendingStatus") : t("payment.alerts.success.confirmed")
           }`,
           [
             {
-              text: "Xem chi tiết",
+              text: t("payment.alerts.success.viewDetails"),
               onPress: () => {
                 navigation.navigate("HomeScreen");
               },
             },
             {
-              text: "Đóng",
+              text: t("payment.alerts.success.close"),
               style: "cancel",
               onPress: () => {
                 navigation.goBack();
@@ -155,15 +157,15 @@ const PaymentScreen = ({ navigation }) => {
       } else {
         // Handle error
         Alert.alert(
-          "Lỗi",
-          result.error || "Có lỗi xảy ra khi tạo booking. Vui lòng thử lại.",
+          t("payment.alerts.error.title"),
+          result.error || t("payment.alerts.error.message"),
           [
             {
-              text: "Thử lại",
+              text: t("payment.alerts.error.retry"),
               onPress: () => {},
             },
             {
-              text: "Đóng",
+              text: t("payment.alerts.error.close"),
               style: "cancel",
             },
           ]
@@ -173,9 +175,9 @@ const PaymentScreen = ({ navigation }) => {
       setLoading(false);
       console.error("Payment error:", error);
       Alert.alert(
-        "Lỗi",
-        "Có lỗi xảy ra. Vui lòng thử lại.",
-        [{ text: "OK" }]
+        t("payment.alerts.error.title"),
+        t("payment.alerts.error.genericMessage"),
+        [{ text: t("common.ok") }]
       );
     }
   };
@@ -198,9 +200,9 @@ const PaymentScreen = ({ navigation }) => {
               size={32}
               color={AppColors.primary}
             />
-            <Text style={styles.title}>Xác nhận đặt sân</Text>
+            <Text style={styles.title}>{t("payment.title")}</Text>
             <Text style={styles.subtitle}>
-              Vui lòng kiểm tra thông tin trước khi thanh toán
+              {t("payment.subtitle")}
             </Text>
           </View>
 
@@ -224,9 +226,9 @@ const PaymentScreen = ({ navigation }) => {
                   color={AppColors.primary}
                 />
                 <View style={styles.infoContent}>
-                  <Text style={styles.label}>Tên sân:</Text>
+                  <Text style={styles.label}>{t("payment.labels.courtName")}</Text>
                   <Text style={styles.value}>
-                    {courtInfo?.name || "Sân cầu lông"}
+                    {courtInfo?.name || t("payment.defaultCourtName")}
                   </Text>
                 </View>
               </View>
@@ -239,7 +241,7 @@ const PaymentScreen = ({ navigation }) => {
                   color={AppColors.primary}
                 />
                 <View style={styles.infoContent}>
-                  <Text style={styles.label}>Thời gian:</Text>
+                  <Text style={styles.label}>{t("payment.labels.time")}</Text>
                   <TouchableOpacity
                     style={styles.timeButton}
                     onPress={() => setPickerVisible(true)}
@@ -264,7 +266,7 @@ const PaymentScreen = ({ navigation }) => {
                         </Text>
                         {bookingDetails && (
                           <Text style={styles.durationText}>
-                            Thời lượng: {bookingDetails.formattedDuration}
+                            {t("payment.labels.duration")} {bookingDetails.formattedDuration}
                           </Text>
                         )}
                       </View>
@@ -276,7 +278,7 @@ const PaymentScreen = ({ navigation }) => {
                           color={AppColors.primary}
                         />
                         <Text style={styles.timePlaceholder}>
-                          Nhấn để chọn ngày & giờ
+                          {t("payment.time.placeholder")}
                         </Text>
                       </View>
                     )}
@@ -287,23 +289,23 @@ const PaymentScreen = ({ navigation }) => {
               {/* Pricing */}
               <View style={styles.pricingSection}>
                 <View style={styles.priceRow}>
-                  <Text style={styles.priceLabel}>Đơn giá:</Text>
+                  <Text style={styles.priceLabel}>{t("payment.labels.unitPrice")}</Text>
                   <Text style={styles.priceValue}>
-                    {formatCurrency(COURT_PRICING.hourlyRate)} / giờ
+                    {formatCurrency(COURT_PRICING.hourlyRate)} {t("payment.time.perHour")}
                   </Text>
                 </View>
 
                 {bookingDetails && (
                   <>
                     <View style={styles.priceRow}>
-                      <Text style={styles.priceLabel}>Thời lượng:</Text>
+                      <Text style={styles.priceLabel}>{t("payment.labels.duration")}</Text>
                       <Text style={styles.priceValue}>
                         {bookingDetails.formattedDuration}
                       </Text>
                     </View>
                     <View style={styles.divider} />
                     <View style={styles.priceRow}>
-                      <Text style={styles.totalLabel}>Tổng cộng:</Text>
+                      <Text style={styles.totalLabel}>{t("payment.labels.total")}</Text>
                       <Text style={styles.totalValue}>
                         {formatCurrency(bookingDetails.totalAmount)}
                       </Text>
@@ -315,7 +317,7 @@ const PaymentScreen = ({ navigation }) => {
 
             {/* Payment Method */}
             <View style={styles.paymentSection}>
-              <Text style={styles.sectionTitle}>Phương thức thanh toán</Text>
+              <Text style={styles.sectionTitle}>{t("payment.paymentMethods.title")}</Text>
               <RadioButton.Group
                 onValueChange={setPaymentMethod}
                 value={paymentMethod}
@@ -328,7 +330,7 @@ const PaymentScreen = ({ navigation }) => {
                       size={24}
                       color={AppColors.primary}
                     />
-                    <Text style={styles.radioLabel}>Ví Momo</Text>
+                    <Text style={styles.radioLabel}>{t("payment.paymentMethods.momo")}</Text>
                   </View>
                 </View>
 
@@ -340,7 +342,7 @@ const PaymentScreen = ({ navigation }) => {
                       size={24}
                       color={AppColors.primary}
                     />
-                    <Text style={styles.radioLabel}>ZaloPay</Text>
+                    <Text style={styles.radioLabel}>{t("payment.paymentMethods.zalopay")}</Text>
                   </View>
                 </View>
 
@@ -352,7 +354,7 @@ const PaymentScreen = ({ navigation }) => {
                       size={24}
                       color={AppColors.primary}
                     />
-                    <Text style={styles.radioLabel}>Thanh toán tại sân</Text>
+                    <Text style={styles.radioLabel}>{t("payment.paymentMethods.cash")}</Text>
                   </View>
                 </View>
               </RadioButton.Group>
@@ -376,10 +378,10 @@ const PaymentScreen = ({ navigation }) => {
               )}
               <Text style={styles.buttonText}>
                 {loading
-                  ? "Đang xử lý..."
+                  ? t("payment.buttons.processing")
                   : bookingDetails
-                  ? `Thanh toán ${formatCurrency(bookingDetails.totalAmount)}`
-                  : "Xác nhận thanh toán"}
+                  ? `${t("payment.buttons.pay")} ${formatCurrency(bookingDetails.totalAmount)}`
+                  : t("payment.buttons.confirm")}
               </Text>
             </TouchableOpacity>
           </View>

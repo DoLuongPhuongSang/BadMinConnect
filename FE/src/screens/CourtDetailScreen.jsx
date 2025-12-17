@@ -13,8 +13,10 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { AppColors } from '../constants/theme';
 import { getCourtById, getCourtAvailability } from '../services/courtService';
+import { useTranslation } from 'react-i18next';
 
 export default function CourtDetailScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const route = useRoute();
   const { courtId } = route.params || {};
@@ -37,23 +39,23 @@ export default function CourtDetailScreen() {
       setCourt(courtData.court);
     } catch (err) {
       console.error('Error fetching court details:', err);
-      setError('Không thể tải thông tin sân');
-      Alert.alert('Lỗi', 'Không thể tải thông tin sân. Vui lòng thử lại.');
+      setError(t("courtDetail.error.load"));
+      Alert.alert(t("common.error"), t("courtDetail.error.loadAlert"));
     } finally {
       setLoading(false);
     }
   };
 
   const formatPrice = (priceRange) => {
-    if (!priceRange) return "Liên hệ";
+    if (!priceRange) return t("courtDetail.contact");
     const min = priceRange.min || 0;
     const max = priceRange.max || 0;
-    if (min === max) return `${min.toLocaleString()}đ/giờ`;
-    return `${min.toLocaleString()}đ - ${max.toLocaleString()}đ/giờ`;
+    if (min === max) return `${min.toLocaleString()}đ${t("courtDetail.perHour")}`;
+    return `${min.toLocaleString()}đ - ${max.toLocaleString()}đ${t("courtDetail.perHour")}`;
   };
 
   const formatOperatingHours = (openingHours) => {
-    if (!openingHours || openingHours.length === 0) return "Không có thông tin";
+    if (!openingHours || openingHours.length === 0) return t("courtDetail.noInfo");
 
     const days = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
     const schedule = openingHours.find(h => h.dayOfWeek === new Date().getDay());
@@ -62,7 +64,7 @@ export default function CourtDetailScreen() {
       return `${schedule.openTime} - ${schedule.closeTime}`;
     }
 
-    return "Đóng cửa";
+    return t("courtDetail.closed");
   };
 
   const handleBookSlot = () => {
@@ -74,7 +76,7 @@ export default function CourtDetailScreen() {
     return (
       <View style={styles.loadingContainer}>
         <ActivityIndicator size="large" color={AppColors.primary || '#0D9488'} />
-        <Text style={styles.loadingText}>Đang tải thông tin sân...</Text>
+        <Text style={styles.loadingText}>{t("courtDetail.loading")}</Text>
       </View>
     );
   }
@@ -82,12 +84,12 @@ export default function CourtDetailScreen() {
   if (error || !court) {
     return (
       <View style={styles.errorContainer}>
-        <Text style={styles.errorText}>{error || 'Không tìm thấy thông tin sân'}</Text>
+        <Text style={styles.errorText}>{error || t("courtDetail.error.notFound")}</Text>
         <TouchableOpacity style={styles.retryButton} onPress={fetchCourtDetails}>
-          <Text style={styles.retryText}>Thử lại</Text>
+          <Text style={styles.retryText}>{t("courtDetail.error.retry")}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-          <Text style={styles.backText}>Quay lại</Text>
+          <Text style={styles.backText}>{t("courtDetail.error.back")}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -131,9 +133,9 @@ export default function CourtDetailScreen() {
           <View style={styles.titleRow}>
             <Text style={styles.courtName}>{court.name}</Text>
             <View style={styles.ratingContainer}>
-              <Text style={styles.rating}>⭐ {court.rating?.toFixed(1) || 'N/A'}</Text>
+              <Text style={styles.rating}>⭐ {court.rating?.toFixed(1) || t("courtDetail.rating")}</Text>
               <Text style={styles.reviewCount}>
-                ({court.totalReviews || 0} đánh giá)
+                ({court.totalReviews || 0} {t("courtDetail.reviews")})
               </Text>
             </View>
           </View>
@@ -144,29 +146,29 @@ export default function CourtDetailScreen() {
 
           <View style={styles.detailsRow}>
             <View style={styles.detailItem}>
-              <Text style={styles.detailLabel}>Giá:</Text>
+              <Text style={styles.detailLabel}>{t("courtDetail.labels.price")}</Text>
               <Text style={styles.detailValue}>{formatPrice(court.priceRange)}</Text>
             </View>
             <View style={styles.detailItem}>
-              <Text style={styles.detailLabel}>Loại:</Text>
+              <Text style={styles.detailLabel}>{t("courtDetail.labels.type")}</Text>
               <Text style={styles.detailValue}>
-                {court.type === 'indoor' ? '🏠 Trong nhà' : '🌳 Ngoài trời'}
+                {court.type === 'indoor' ? `🏠 ${t("courtDetail.courtType.indoor")}` : `🌳 ${t("courtDetail.courtType.outdoor")}`}
               </Text>
             </View>
             <View style={styles.detailItem}>
-              <Text style={styles.detailLabel}>Sân:</Text>
-              <Text style={styles.detailValue}>{court.totalCourts} sân</Text>
+              <Text style={styles.detailLabel}>{t("courtDetail.labels.courts")}</Text>
+              <Text style={styles.detailValue}>{court.totalCourts} {t("courtDetail.courts")}</Text>
             </View>
           </View>
 
           <View style={styles.detailsRow}>
             <View style={styles.detailItem}>
-              <Text style={styles.detailLabel}>Giờ mở cửa:</Text>
+              <Text style={styles.detailLabel}>{t("courtDetail.labels.hours")}</Text>
               <Text style={styles.detailValue}>{formatOperatingHours(court.openingHours)}</Text>
             </View>
             {court.phoneNumber && (
               <View style={styles.detailItem}>
-                <Text style={styles.detailLabel}>Điện thoại:</Text>
+                <Text style={styles.detailLabel}>{t("courtDetail.labels.phone")}</Text>
                 <Text style={styles.detailValue}>{court.phoneNumber}</Text>
               </View>
             )}
@@ -175,7 +177,7 @@ export default function CourtDetailScreen() {
           {/* Amenities */}
           {court.amenities && court.amenities.length > 0 && (
             <View style={styles.amenitiesSection}>
-              <Text style={styles.sectionTitle}>Tiện ích</Text>
+              <Text style={styles.sectionTitle}>{t("courtDetail.sections.amenities")}</Text>
               <View style={styles.amenitiesContainer}>
                 {court.amenities.map((amenity, index) => (
                   <View key={index} style={styles.amenityTag}>
@@ -189,7 +191,7 @@ export default function CourtDetailScreen() {
           {/* Description */}
           {court.description && (
             <View style={styles.descriptionSection}>
-              <Text style={styles.sectionTitle}>Mô tả</Text>
+              <Text style={styles.sectionTitle}>{t("courtDetail.sections.description")}</Text>
               <Text style={styles.description}>{court.description}</Text>
             </View>
           )}
@@ -197,7 +199,7 @@ export default function CourtDetailScreen() {
           {/* Owner Info */}
           {court.owner && (
             <View style={styles.ownerSection}>
-              <Text style={styles.sectionTitle}>Người quản lý</Text>
+              <Text style={styles.sectionTitle}>{t("courtDetail.sections.owner")}</Text>
               <View style={styles.ownerInfo}>
                 <Image
                   source={{ uri: court.owner.avatar || 'https://placehold.co/48x48/cccccc/ffffff?text=Avatar' }}
@@ -216,7 +218,7 @@ export default function CourtDetailScreen() {
       {/* Bottom Action Bar */}
       <View style={styles.bottomBar}>
         <TouchableOpacity style={styles.bookButton} onPress={handleBookSlot}>
-          <Text style={styles.bookButtonText}>Đặt sân</Text>
+          <Text style={styles.bookButtonText}>{t("courtDetail.bookButton")}</Text>
         </TouchableOpacity>
       </View>
     </View>

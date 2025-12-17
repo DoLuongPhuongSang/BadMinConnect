@@ -17,15 +17,18 @@ import { Picker } from '@react-native-picker/picker';
 import { AppColors } from '../constants/theme';
 import { getCourts, getCourtsOnMap } from '../services/courtService';
 import * as Location from 'expo-location';
+import { useTranslation } from 'react-i18next';
 
 const CourtCard = ({ item, onPress }) => {
+  const { t } = useTranslation();
+
   // Format price display
   const formatPrice = (priceRange) => {
-    if (!priceRange) return "Liên hệ";
+    if (!priceRange) return t("courtList.contact");
     const min = priceRange.min || 0;
     const max = priceRange.max || 0;
-    if (min === max) return `${min.toLocaleString()}đ/giờ`;
-    return `${min.toLocaleString()}đ - ${max.toLocaleString()}đ/giờ`;
+    if (min === max) return `${min.toLocaleString()}đ${t("courtList.perHour")}`;
+    return `${min.toLocaleString()}đ - ${max.toLocaleString()}đ${t("courtList.perHour")}`;
   };
 
   // Get primary image or fallback
@@ -44,15 +47,15 @@ const CourtCard = ({ item, onPress }) => {
         <View style={styles.row}>
           <Text style={styles.price}>{formatPrice(item.priceRange)}</Text>
           <View style={styles.ratingContainer}>
-            <Text style={styles.rating}>⭐ {item.rating?.toFixed(1) || 'N/A'}</Text>
+            <Text style={styles.rating}>⭐ {item.rating?.toFixed(1) || t("courtList.rating")}</Text>
           </View>
         </View>
         <View style={styles.courtInfo}>
           <Text style={styles.courtType}>
-            {item.type === 'indoor' ? '🏠 Trong nhà' : '🌳 Ngoài trời'}
+            {item.type === 'indoor' ? `🏠 ${t("courtList.courtType.indoor")}` : `🌳 ${t("courtList.courtType.outdoor")}`}
           </Text>
           <Text style={styles.totalCourts}>
-            {item.totalCourts} sân
+            {item.totalCourts} {t("courtList.courts")}
           </Text>
         </View>
       </View>
@@ -61,6 +64,7 @@ const CourtCard = ({ item, onPress }) => {
 };
 
 export default function CourtListScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const [courts, setCourts] = useState([]);
   const [filteredCourts, setFilteredCourts] = useState([]);
@@ -108,11 +112,11 @@ export default function CourtListScreen() {
       setFilteredCourts(data);
     } catch (err) {
       console.error('Error fetching courts:', err);
-      setError('Không thể tải danh sách sân. Vui lòng thử lại.');
+      setError(t("courtList.error.load"));
       Alert.alert(
-        'Lỗi',
-        'Không thể tải danh sách sân. Vui lòng kiểm tra kết nối mạng và thử lại.',
-        [{ text: 'OK' }]
+        t("common.error"),
+        t("courtList.error.loadWithNetwork"),
+        [{ text: t("common.ok") }]
       );
     } finally {
       setLoading(false);
@@ -194,8 +198,8 @@ export default function CourtListScreen() {
 
   const renderEmpty = () => (
     <View style={styles.emptyContainer}>
-      <Text style={styles.emptyText}>Không có sân cầu lông nào</Text>
-      <Text style={styles.emptySubtext}>Vui lòng thử lại sau</Text>
+      <Text style={styles.emptyText}>{t("courtList.empty.title")}</Text>
+      <Text style={styles.emptySubtext}>{t("courtList.empty.subtitle")}</Text>
     </View>
   );
 
@@ -203,7 +207,7 @@ export default function CourtListScreen() {
     <View style={styles.errorContainer}>
       <Text style={styles.errorText}>{error}</Text>
       <TouchableOpacity style={styles.retryButton} onPress={() => fetchCourts()}>
-        <Text style={styles.retryText}>Thử lại</Text>
+        <Text style={styles.retryText}>{t("courtList.error.retry")}</Text>
       </TouchableOpacity>
     </View>
   );
@@ -212,7 +216,7 @@ export default function CourtListScreen() {
     return (
       <View style={styles.loadingContainer}>
         <ActivityIndicator size="large" color={AppColors.primary || '#0D9488'} />
-        <Text style={styles.loadingText}>Đang tải danh sách sân...</Text>
+        <Text style={styles.loadingText}>{t("courtList.loading")}</Text>
       </View>
     );
   }
@@ -223,7 +227,7 @@ export default function CourtListScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Danh sách sân cầu lông</Text>
+      <Text style={styles.title}>{t("courtList.title")}</Text>
 
       {/* Filter Header */}
       <TouchableOpacity
@@ -231,7 +235,7 @@ export default function CourtListScreen() {
         onPress={() => setFilterVisible(true)}
       >
         <Ionicons name="filter" size={20} color="#333" />
-        <Text style={styles.filterText}>Bộ lọc</Text>
+        <Text style={styles.filterText}>{t("courtList.filter.button")}</Text>
         {(priceRange !== "0-999999" || typeFilter !== "all" || sortOption !== "rating") && (
           <View style={styles.filterBadge}>
             <Text style={styles.filterBadgeText}>!</Text>
@@ -243,41 +247,41 @@ export default function CourtListScreen() {
       <Modal visible={filterVisible} animationType="slide" transparent>
         <View style={styles.modalWrapper}>
           <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Bộ lọc tìm kiếm</Text>
+            <Text style={styles.modalTitle}>{t("courtList.filter.title")}</Text>
 
-            <Text style={styles.label}>Khoảng giá</Text>
+            <Text style={styles.label}>{t("courtList.filter.priceRange")}</Text>
             <Picker
               selectedValue={priceRange}
               onValueChange={setPriceRange}
               style={styles.picker}
             >
-              <Picker.Item label="Tất cả" value="0-999999" />
-              <Picker.Item label="Dưới 100.000đ" value="0-100000" />
-              <Picker.Item label="100.000đ - 200.000đ" value="100000-200000" />
-              <Picker.Item label="Trên 200.000đ" value="200000-999999" />
+              <Picker.Item label={t("courtList.filter.priceOptions.all")} value="0-999999" />
+              <Picker.Item label={t("courtList.filter.priceOptions.under100k")} value="0-100000" />
+              <Picker.Item label={t("courtList.filter.priceOptions.100kTo200k")} value="100000-200000" />
+              <Picker.Item label={t("courtList.filter.priceOptions.over200k")} value="200000-999999" />
             </Picker>
 
-            <Text style={styles.label}>Loại sân</Text>
+            <Text style={styles.label}>{t("courtList.filter.courtType")}</Text>
             <Picker
               selectedValue={typeFilter}
               onValueChange={setTypeFilter}
               style={styles.picker}
             >
-              <Picker.Item label="Tất cả" value="all" />
-              <Picker.Item label="Trong nhà" value="indoor" />
-              <Picker.Item label="Ngoài trời" value="outdoor" />
+              <Picker.Item label={t("courtList.filter.typeOptions.all")} value="all" />
+              <Picker.Item label={t("courtList.filter.typeOptions.indoor")} value="indoor" />
+              <Picker.Item label={t("courtList.filter.typeOptions.outdoor")} value="outdoor" />
             </Picker>
 
-            <Text style={styles.label}>Sắp xếp</Text>
+            <Text style={styles.label}>{t("courtList.filter.sortBy")}</Text>
             <Picker
               selectedValue={sortOption}
               onValueChange={setSortOption}
               style={styles.picker}
             >
-              <Picker.Item label="Đánh giá cao nhất" value="rating" />
-              <Picker.Item label="Giá thấp nhất" value="price_low" />
-              <Picker.Item label="Giá cao nhất" value="price_high" />
-              {userLocation && <Picker.Item label="Gần nhất" value="distance" />}
+              <Picker.Item label={t("courtList.filter.sortOptions.rating")} value="rating" />
+              <Picker.Item label={t("courtList.filter.sortOptions.priceLow")} value="price_low" />
+              <Picker.Item label={t("courtList.filter.sortOptions.priceHigh")} value="price_high" />
+              {userLocation && <Picker.Item label={t("courtList.filter.sortOptions.nearest")} value="distance" />}
             </Picker>
 
             <View style={styles.modalButtons}>
@@ -289,14 +293,14 @@ export default function CourtListScreen() {
                   setSortOption("rating");
                 }}
               >
-                <Text style={styles.resetText}>Đặt lại</Text>
+                <Text style={styles.resetText}>{t("courtList.filter.reset")}</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
                 style={styles.applyButton}
                 onPress={() => setFilterVisible(false)}
               >
-                <Text style={styles.applyText}>Áp dụng</Text>
+                <Text style={styles.applyText}>{t("courtList.filter.apply")}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -328,8 +332,8 @@ export default function CourtListScreen() {
   function renderNoResults() {
     return (
       <View style={styles.emptyContainer}>
-        <Text style={styles.emptyText}>Không tìm thấy sân phù hợp</Text>
-        <Text style={styles.emptySubtext}>Thử điều chỉnh bộ lọc</Text>
+        <Text style={styles.emptyText}>{t("courtList.noResults.title")}</Text>
+        <Text style={styles.emptySubtext}>{t("courtList.noResults.subtitle")}</Text>
       </View>
     );
   }

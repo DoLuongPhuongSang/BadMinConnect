@@ -25,8 +25,11 @@ import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { AppColors } from "../constants/theme";
 import userService from "../services/userService";
+import { useTranslation } from "react-i18next";
+import { levelToServer, levelToDisplay } from "../utils/levelMapping";
 
 export default function EditProfileScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const [isLoading, setIsLoading] = useState(false);
   const [currentUser, setCurrentUser] = useState(null);
@@ -35,11 +38,11 @@ export default function EditProfileScreen() {
   const [showLevelDropdown, setShowLevelDropdown] = useState(false);
 
   const badmintonLevels = [
-    "Mới bắt đầu",
-    "Trung bình",
-    "Khá",
-    "Giỏi",
-    "Chuyên nghiệp",
+    { key: "beginner", label: t("editProfile.badmintonLevels.beginner") },
+    { key: "intermediate", label: t("editProfile.badmintonLevels.intermediate") },
+    { key: "good", label: t("editProfile.badmintonLevels.good") },
+    { key: "excellent", label: t("editProfile.badmintonLevels.excellent") },
+    { key: "professional", label: t("editProfile.badmintonLevels.professional") },
   ];
 
   useEffect(() => {
@@ -57,13 +60,14 @@ export default function EditProfileScreen() {
         handleChange("phone")(userData.phone || "");
         handleChange("email")(userData.email || "");
         setAvatar(userData.avatar || null);
-        setBadmintonLevel(userData.level || "");
+        // Convert server level (Vietnamese) to display level (current language)
+        setBadmintonLevel(userData.level ? levelToDisplay(userData.level, t) : "");
 
         await AsyncStorage.setItem("user", JSON.stringify(userData));
       }
     } catch (error) {
       console.error("Failed to load user:", error);
-      Alert.alert("Lỗi", "Không thể tải thông tin người dùng");
+      Alert.alert(t("common.error"), t("editProfile.messages.loadFailed"));
     }
   };
 
@@ -71,25 +75,25 @@ export default function EditProfileScreen() {
     const newErrors = {};
 
     if (!values.fullName.trim()) {
-      newErrors.fullName = "Họ và tên là bắt buộc";
+      newErrors.fullName = t("editProfile.validation.fullNameRequired");
     } else if (values.fullName.trim().length < 3) {
-      newErrors.fullName = "Họ và tên phải có ít nhất 3 ký tự";
+      newErrors.fullName = t("editProfile.validation.fullNameMinLength");
     } else if (values.fullName.trim().length > 100) {
-      newErrors.fullName = "Họ và tên không được quá 100 ký tự";
+      newErrors.fullName = t("editProfile.validation.fullNameMaxLength");
     }
 
     if (!values.username.trim()) {
-      newErrors.username = "Tên người dùng là bắt buộc";
+      newErrors.username = t("editProfile.validation.usernameRequired");
     } else if (values.username.trim().length < 3) {
-      newErrors.username = "Tên người dùng phải có ít nhất 3 ký tự";
+      newErrors.username = t("editProfile.validation.usernameMinLength");
     } else if (values.username.trim().length > 50) {
-      newErrors.username = "Tên người dùng không được quá 50 ký tự";
+      newErrors.username = t("editProfile.validation.usernameMaxLength");
     }
 
     const cleanPhone = values.phone.replace(/[\s\-\(\)]/g, "");
     const phoneRegex = /^(\+84|0)[3|5|7|8|9][0-9]{8}$/;
     if (values.phone.trim() && !phoneRegex.test(cleanPhone)) {
-      newErrors.phone = "Số điện thoại không hợp lệ";
+      newErrors.phone = t("editProfile.validation.phoneInvalid");
     }
 
     return newErrors;
@@ -106,7 +110,7 @@ export default function EditProfileScreen() {
       await ImagePicker.requestMediaLibraryPermissionsAsync();
 
     if (permissionResult.granted === false) {
-      Alert.alert("Lỗi", "Bạn cần cấp quyền truy cập thư viện ảnh!");
+      Alert.alert(t("common.error"), t("editProfile.avatar.permissionDenied"));
       return;
     }
 
@@ -130,7 +134,7 @@ export default function EditProfileScreen() {
     setIsLoading(true);
     try {
       if (!badmintonLevel) {
-        Alert.alert("Lỗi", "Vui lòng chọn trình độ cầu lông");
+        Alert.alert(t("common.error"), t("editProfile.validation.levelRequired"));
         setIsLoading(false);
         return;
       }
@@ -146,7 +150,7 @@ export default function EditProfileScreen() {
           }
         } catch (uploadError) {
           console.error("Avatar upload error:", uploadError);
-          Alert.alert("Lỗi", "Không thể tải ảnh lên. Vui lòng thử lại.");
+          Alert.alert(t("common.error"), t("editProfile.avatar.uploadError"));
           setIsLoading(false);
           return;
         }
@@ -157,7 +161,7 @@ export default function EditProfileScreen() {
         username: formData.username.trim(),
         phone: formData.phone.replace(/[\s\-\(\)]/g, ""),
         avatar: avatarUrl,
-        level: badmintonLevel,
+        level: levelToServer(badmintonLevel, t), // Convert to server value (Vietnamese)
       };
 
       const response = await userService.updateProfile(updateData);
@@ -165,18 +169,18 @@ export default function EditProfileScreen() {
       if (response.success && response.user) {
         await AsyncStorage.setItem("user", JSON.stringify(response.user));
 
-        Alert.alert("Thành công", "Cập nhật thông tin thành công!", [
-          { text: "OK", onPress: () => navigation.goBack() },
+        Alert.alert(t("common.success"), t("editProfile.messages.updateSuccess"), [
+          { text: t("common.ok"), onPress: () => navigation.goBack() },
         ]);
       } else {
-        Alert.alert("Lỗi", "Không thể cập nhật thông tin. Vui lòng thử lại.");
+        Alert.alert(t("common.error"), t("editProfile.messages.updateFailed"));
       }
     } catch (error) {
       console.error("Update profile error:", error);
       const errorMessage =
         error.response?.data?.message ||
-        "Không thể cập nhật thông tin. Vui lòng thử lại.";
-      Alert.alert("Lỗi", errorMessage);
+        t("editProfile.messages.updateFailed");
+      Alert.alert(t("common.error"), errorMessage);
     } finally {
       setIsLoading(false);
     }
@@ -198,7 +202,7 @@ export default function EditProfileScreen() {
         </TouchableOpacity>
 
         <View style={styles.titleWrap}>
-          <Text style={styles.headerTitle}>Chỉnh sửa thông tin</Text>
+          <Text style={styles.headerTitle}>{t("editProfile.title")}</Text>
         </View>
 
         <View style={styles.placeholder} />
@@ -233,7 +237,7 @@ export default function EditProfileScreen() {
               </View>
             </TouchableOpacity>
             <Typography variant="smallText" style={authStyles.smallTextCenter}>
-              Nhấn để thay đổi ảnh đại diện
+              {t("editProfile.avatar.tapToChange")}
             </Typography>
 
             <Input
@@ -241,10 +245,10 @@ export default function EditProfileScreen() {
               label={
                 <View style={styles.labelWithIcon}>
                   <Ionicons name="person-outline" size={16} color="#5F8F3C" />
-                  <Text style={styles.labelText}>Họ và tên</Text>
+                  <Text style={styles.labelText}>{t("editProfile.labels.fullName")}</Text>
                 </View>
               }
-              placeholder="Nhập họ và tên của bạn"
+              placeholder={t("editProfile.placeholders.fullName")}
               value={values.fullName}
               onChangeText={handleChange("fullName")}
               rightIcon={
@@ -261,10 +265,10 @@ export default function EditProfileScreen() {
               label={
                 <View style={styles.labelWithIcon}>
                   <Ionicons name="at-outline" size={16} color="#5F8F3C" />
-                  <Text style={styles.labelText}>Tên người dùng</Text>
+                  <Text style={styles.labelText}>{t("editProfile.labels.username")}</Text>
                 </View>
               }
-              placeholder="Nhập tên người dùng của bạn"
+              placeholder={t("editProfile.placeholders.username")}
               value={values.username}
               onChangeText={handleChange("username")}
               rightIcon={
@@ -281,10 +285,10 @@ export default function EditProfileScreen() {
               label={
                 <View style={styles.labelWithIcon}>
                   <Ionicons name="call-outline" size={16} color="#5F8F3C" />
-                  <Text style={styles.labelText}>Số điện thoại</Text>
+                  <Text style={styles.labelText}>{t("editProfile.labels.phone")}</Text>
                 </View>
               }
-              placeholder="+84"
+              placeholder={t("editProfile.placeholders.phone")}
               value={values.phone}
               onChangeText={handleChange("phone")}
               keyboardType="phone-pad"
@@ -303,11 +307,11 @@ export default function EditProfileScreen() {
                 <View style={styles.labelWithIcon}>
                   <Ionicons name="mail-outline" size={16} color="#999" />
                   <Text style={[styles.labelText, { color: "#999" }]}>
-                    Email
+                    {t("editProfile.labels.email")}
                   </Text>
                 </View>
               }
-              placeholder="email@example.com"
+              placeholder={t("editProfile.placeholders.email")}
               value={values.email}
               editable={false}
               style={styles.disabledInput}
@@ -318,7 +322,7 @@ export default function EditProfileScreen() {
 
             <View style={styles.labelWithIcon}>
               <Ionicons name="trophy-outline" size={16} color="#5F8F3C" />
-              <Text style={styles.labelText}>Trình độ cầu lông</Text>
+              <Text style={styles.labelText}>{t("editProfile.labels.badmintonLevel")}</Text>
             </View>
             <TouchableOpacity
               style={styles.dropdownInput}
@@ -331,13 +335,13 @@ export default function EditProfileScreen() {
                     : styles.dropdownPlaceholder
                 }
               >
-                {badmintonLevel || "Chọn trình độ cầu lông"}
+                {badmintonLevel || t("editProfile.placeholders.selectLevel")}
               </Text>
               <Ionicons name="chevron-down" size={20} color="#5F8F3C" />
             </TouchableOpacity>
 
             <Button
-              title={isLoading ? "Đang lưu..." : "Lưu thay đổi"}
+              title={isLoading ? t("editProfile.buttons.saving") : t("editProfile.buttons.save")}
               onPress={handleSubmit(onSubmit)}
               disabled={isLoading}
             />
@@ -358,33 +362,33 @@ export default function EditProfileScreen() {
         >
           <View style={styles.dropdownModal}>
             <View style={styles.dropdownHeader}>
-              <Text style={styles.dropdownHeaderTitle}>Chọn trình độ</Text>
+              <Text style={styles.dropdownHeaderTitle}>{t("editProfile.levelModal.title")}</Text>
               <TouchableOpacity onPress={() => setShowLevelDropdown(false)}>
                 <Ionicons name="close" size={24} color="#333" />
               </TouchableOpacity>
             </View>
             {badmintonLevels.map((level) => (
               <TouchableOpacity
-                key={level}
+                key={level.key}
                 style={[
                   styles.dropdownOption,
-                  badmintonLevel === level && styles.dropdownOptionSelected,
+                  badmintonLevel === level.label && styles.dropdownOptionSelected,
                 ]}
                 onPress={() => {
-                  handleBadmintonLevelSelect(level);
+                  handleBadmintonLevelSelect(level.label);
                   setShowLevelDropdown(false);
                 }}
               >
                 <Text
                   style={[
                     styles.dropdownOptionText,
-                    badmintonLevel === level &&
+                    badmintonLevel === level.label &&
                       styles.dropdownOptionTextSelected,
                   ]}
                 >
-                  {level}
+                  {level.label}
                 </Text>
-                {badmintonLevel === level && (
+                {badmintonLevel === level.label && (
                   <Ionicons name="checkmark-circle" size={24} color="#5F8F3C" />
                 )}
               </TouchableOpacity>

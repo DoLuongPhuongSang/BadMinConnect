@@ -21,8 +21,11 @@ import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { AppColors } from "../constants/theme";
 import groupService from "../services/groupService";
+import { useTranslation } from "react-i18next";
+import { levelToServer, levelToDisplay, getLevelOptions } from "../utils/levelMapping";
 
 export default function GroupSettingsScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const route = useRoute();
   const { group } = route.params || {};
@@ -32,23 +35,24 @@ export default function GroupSettingsScreen() {
   const [groupName, setGroupName] = useState(group?.name || "");
   const [description, setDescription] = useState(group?.description || "");
   const [location, setLocation] = useState(group?.location || "");
-  const [level, setLevel] = useState(group?.level || "Mới bắt đầu");
+  const [level, setLevel] = useState(group?.level ? levelToDisplay(group.level, t) : null);
   const [errors, setErrors] = useState({});
 
-  const levels = [
-    "Mới bắt đầu",
-    "Trung bình",
-    "Khá",
-    "Giỏi",
-    "Chuyên nghiệp",
-  ];
+  const levels = getLevelOptions(t);
+
+  // Initialize level if not set
+  React.useEffect(() => {
+    if (!level && levels.length > 0) {
+      setLevel(levels[0]);
+    }
+  }, [levels]);
 
   const pickImage = async () => {
     const permissionResult =
       await ImagePicker.requestMediaLibraryPermissionsAsync();
 
     if (permissionResult.granted === false) {
-      Alert.alert("Lỗi", "Bạn cần cấp quyền truy cập thư viện ảnh!");
+      Alert.alert(t("common.error"), t("groupSettings.alerts.permissionDenied"));
       return;
     }
 
@@ -68,19 +72,19 @@ export default function GroupSettingsScreen() {
     const newErrors = {};
 
     if (!groupName.trim()) {
-      newErrors.name = "Vui lòng nhập tên nhóm";
+      newErrors.name = t("groupSettings.validation.nameRequired");
     } else if (groupName.trim().length < 3) {
-      newErrors.name = "Tên nhóm phải có ít nhất 3 ký tự";
+      newErrors.name = t("groupSettings.validation.nameMinLength");
     } else if (groupName.trim().length > 100) {
-      newErrors.name = "Tên nhóm không được quá 100 ký tự";
+      newErrors.name = t("groupSettings.validation.nameMaxLength");
     }
 
     if (!location.trim()) {
-      newErrors.location = "Vui lòng nhập địa điểm";
+      newErrors.location = t("groupSettings.validation.locationRequired");
     }
 
     if (description.trim().length > 500) {
-      newErrors.description = "Mô tả không được quá 500 ký tự";
+      newErrors.description = t("groupSettings.validation.descriptionMaxLength");
     }
 
     setErrors(newErrors);
@@ -102,7 +106,7 @@ export default function GroupSettingsScreen() {
           }
         } catch (uploadError) {
           console.error("Group image upload error:", uploadError);
-          Alert.alert("Lỗi", "Không thể tải ảnh lên. Vui lòng thử lại.");
+          Alert.alert(t("common.error"), t("groupSettings.alerts.uploadError"));
           setIsLoading(false);
           return;
         }
@@ -111,7 +115,7 @@ export default function GroupSettingsScreen() {
       const groupData = {
         name: groupName.trim(),
         location: location.trim(),
-        level,
+        level: levelToServer(level, t), // Convert to server value (Vietnamese)
         description: description.trim() || "Nhóm mới được tạo, chờ cập nhật mô tả.",
         image: imageUrl,
       };
@@ -119,16 +123,15 @@ export default function GroupSettingsScreen() {
       const response = await groupService.updateGroup(group._id, groupData);
 
       if (response.success) {
-        Alert.alert("Thành công", "Cập nhật thông tin nhóm thành công!", [
-          { text: "OK", onPress: () => navigation.goBack() },
+        Alert.alert(t("common.success"), t("groupSettings.alerts.updateSuccess"), [
+          { text: t("common.ok"), onPress: () => navigation.goBack() },
         ]);
       }
     } catch (error) {
       console.error("Update group error:", error);
       const errorMessage =
-        error.response?.data?.message ||
-        "Không thể cập nhật nhóm. Vui lòng thử lại.";
-      Alert.alert("Lỗi", errorMessage);
+        error.response?.data?.message || t("groupSettings.alerts.updateError");
+      Alert.alert(t("common.error"), errorMessage);
     } finally {
       setIsLoading(false);
     }
@@ -136,20 +139,20 @@ export default function GroupSettingsScreen() {
 
   const handleDeleteGroup = () => {
     Alert.alert(
-      "Xóa nhóm",
-      "Bạn có chắc chắn muốn xóa nhóm này? Hành động này không thể hoàn tác!",
+      t("groupSettings.alerts.deleteTitle"),
+      t("groupSettings.alerts.deleteMessage"),
       [
-        { text: "Hủy", style: "cancel" },
+        { text: t("common.cancel"), style: "cancel" },
         {
-          text: "Xóa",
+          text: t("groupSettings.alerts.deleteConfirm"),
           style: "destructive",
           onPress: async () => {
             try {
               const response = await groupService.deleteGroup(group._id);
               if (response.success) {
-                Alert.alert("Thành công", "Đã xóa nhóm", [
+                Alert.alert(t("common.success"), t("groupSettings.alerts.deleteSuccess"), [
                   {
-                    text: "OK",
+                    text: t("common.ok"),
                     onPress: () => navigation.navigate("GroupListScreen"),
                   },
                 ]);
@@ -157,8 +160,8 @@ export default function GroupSettingsScreen() {
             } catch (error) {
               console.error("Delete group error:", error);
               Alert.alert(
-                "Lỗi",
-                error.response?.data?.message || "Không thể xóa nhóm"
+                t("common.error"),
+                error.response?.data?.message || t("groupSettings.alerts.deleteError")
               );
             }
           },
@@ -183,7 +186,7 @@ export default function GroupSettingsScreen() {
         </TouchableOpacity>
 
         <View style={styles.titleWrap}>
-          <Text style={styles.headerTitle}>Cài đặt nhóm</Text>
+          <Text style={styles.headerTitle}>{t("groupSettings.title")}</Text>
         </View>
 
         <View style={styles.placeholder} />
@@ -212,7 +215,7 @@ export default function GroupSettingsScreen() {
                 <View style={styles.imagePlaceholder}>
                   <Ionicons name="images" size={48} color="#5F8F3C" />
                   <Text style={styles.imagePlaceholderText}>
-                    Thêm ảnh nhóm
+                    {t("groupSettings.placeholders.addImage")}
                   </Text>
                 </View>
               )}
@@ -224,11 +227,11 @@ export default function GroupSettingsScreen() {
             <View style={styles.inputGroup}>
               <View style={styles.labelWithIcon}>
                 <Ionicons name="people-outline" size={16} color="#5F8F3C" />
-                <Text style={styles.labelText}>Tên nhóm</Text>
+                <Text style={styles.labelText}>{t("groupSettings.labels.groupName")}</Text>
               </View>
               <TextInput
                 style={styles.input}
-                placeholder="Nhập tên nhóm"
+                placeholder={t("groupSettings.placeholders.groupName")}
                 placeholderTextColor="#999"
                 value={groupName}
                 onChangeText={setGroupName}
@@ -242,11 +245,11 @@ export default function GroupSettingsScreen() {
             <View style={styles.inputGroup}>
               <View style={styles.labelWithIcon}>
                 <Ionicons name="location-outline" size={16} color="#5F8F3C" />
-                <Text style={styles.labelText}>Địa điểm</Text>
+                <Text style={styles.labelText}>{t("groupSettings.labels.location")}</Text>
               </View>
               <TextInput
                 style={styles.input}
-                placeholder="Nhập địa điểm"
+                placeholder={t("groupSettings.placeholders.location")}
                 placeholderTextColor="#999"
                 value={location}
                 onChangeText={setLocation}
@@ -259,7 +262,7 @@ export default function GroupSettingsScreen() {
             <View style={styles.inputGroup}>
               <View style={styles.labelWithIcon}>
                 <Ionicons name="trophy-outline" size={16} color="#5F8F3C" />
-                <Text style={styles.labelText}>Trình độ</Text>
+                <Text style={styles.labelText}>{t("groupSettings.labels.level")}</Text>
               </View>
               <View style={styles.levelContainer}>
                 {levels.map((lv) => (
@@ -287,11 +290,11 @@ export default function GroupSettingsScreen() {
             <View style={styles.inputGroup}>
               <View style={styles.labelWithIcon}>
                 <Ionicons name="document-text-outline" size={16} color="#5F8F3C" />
-                <Text style={styles.labelText}>Mô tả</Text>
+                <Text style={styles.labelText}>{t("groupSettings.labels.description")}</Text>
               </View>
               <TextInput
                 style={[styles.input, styles.textArea]}
-                placeholder="Nhập mô tả về nhóm"
+                placeholder={t("groupSettings.placeholders.description")}
                 placeholderTextColor="#999"
                 value={description}
                 onChangeText={setDescription}
@@ -301,7 +304,7 @@ export default function GroupSettingsScreen() {
                 textAlignVertical="top"
               />
               <Text style={styles.charCount}>
-                {description.length}/500 ký tự
+                {description.length}/500 {t("groupSettings.charCount")}
               </Text>
               {errors.description && (
                 <Text style={styles.errorText}>{errors.description}</Text>
@@ -309,7 +312,7 @@ export default function GroupSettingsScreen() {
             </View>
 
             <Button
-              title={isLoading ? "Đang lưu..." : "Lưu thay đổi"}
+              title={isLoading ? t("groupSettings.buttons.saving") : t("groupSettings.buttons.save")}
               onPress={handleSubmit}
               disabled={isLoading}
             />
@@ -319,7 +322,7 @@ export default function GroupSettingsScreen() {
               onPress={handleDeleteGroup}
             >
               <Ionicons name="trash-outline" size={20} color="#FFF" />
-              <Text style={styles.deleteButtonText}>Xóa nhóm</Text>
+              <Text style={styles.deleteButtonText}>{t("groupSettings.buttons.delete")}</Text>
             </TouchableOpacity>
           </ScrollView>
         </ImageBackground>

@@ -16,8 +16,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { AppColors, AppSizes, AppFonts } from '../constants/theme';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { useMessages, useTypingIndicator } from '../hooks/useChat';
+import { useTranslation } from 'react-i18next';
 
 export default function GroupChatScreen() {
+  const { t } = useTranslation();
   const route = useRoute();
   const navigation = useNavigation();
   const { group } = route.params || {};
@@ -116,7 +118,7 @@ export default function GroupChatScreen() {
               activeOpacity={0.8}
             >
               <MaterialCommunityIcons name="calendar-check" size={18} color={AppColors.white} />
-              <Text style={styles.bookButtonText}>Đặt sân ngay</Text>
+              <Text style={styles.bookButtonText}>{t("groupChat.bookCourt")}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -150,10 +152,10 @@ export default function GroupChatScreen() {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.errorContainer}>
-          <Text style={styles.errorText}>Không tìm thấy conversation cho nhóm này</Text>
-          <Text style={styles.errorSubtext}>Vui lòng thử tạo lại nhóm hoặc liên hệ quản trị viên</Text>
+          <Text style={styles.errorText}>{t("groupChat.error.noConversation")}</Text>
+          <Text style={styles.errorSubtext}>{t("groupChat.error.noConversationSubtext")}</Text>
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-            <Text style={styles.backLink}>Quay lại</Text>
+            <Text style={styles.backLink}>{t("groupChat.error.back")}</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -187,7 +189,7 @@ export default function GroupChatScreen() {
               {group.name}
             </Text>
             <Text style={styles.memberCount}>
-              {group.memberCount || 0} thành viên
+              {group.memberCount || 0} {t("groupChat.memberCount")}
             </Text>
           </View>
 
@@ -204,7 +206,7 @@ export default function GroupChatScreen() {
         {loading ? (
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color={AppColors.secondary} />
-            <Text style={styles.loadingText}>Đang tải tin nhắn...</Text>
+            <Text style={styles.loadingText}>{t("groupChat.loading")}</Text>
           </View>
         ) : (
           <>
@@ -219,14 +221,14 @@ export default function GroupChatScreen() {
               ListEmptyComponent={
                 <View style={styles.emptyContainer}>
                   <Ionicons name="chatbubbles-outline" size={64} color={AppColors.gray400} />
-                  <Text style={styles.emptyText}>Chưa có tin nhắn nào</Text>
-                  <Text style={styles.emptySubtext}>Hãy gửi tin nhắn đầu tiên!</Text>
+                  <Text style={styles.emptyText}>{t("groupChat.empty.title")}</Text>
+                  <Text style={styles.emptySubtext}>{t("groupChat.empty.subtitle")}</Text>
                 </View>
               }
             />
             {typingUsers.length > 0 && (
               <View style={styles.typingIndicator}>
-                <Text style={styles.typingText}>Có người đang nhập...</Text>
+                <Text style={styles.typingText}>{t("groupChat.typing")}</Text>
               </View>
             )}
           </>
@@ -243,7 +245,7 @@ export default function GroupChatScreen() {
 
           <TextInput
             style={styles.input}
-            placeholder="Nhập tin nhắn..."
+            placeholder={t("groupChat.input.placeholder")}
             placeholderTextColor={AppColors.gray500}
             value={inputMessage}
             onChangeText={handleTextChange}

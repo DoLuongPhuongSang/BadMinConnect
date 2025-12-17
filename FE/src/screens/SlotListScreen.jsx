@@ -12,8 +12,10 @@ import { Ionicons } from "@expo/vector-icons";
 import { Typography } from "../components/ui/Typography";
 import { AppSizes, AppColors } from "../constants/theme";
 import { useNavigation } from "@react-navigation/native";
+import { useTranslation } from "react-i18next";
 
 export default function SlotListScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
@@ -44,10 +46,10 @@ export default function SlotListScreen() {
       const arr = Array.isArray(data) ? data : data.slots || [];
       const formatted = arr.map((s) => ({
         _id: s._id,
-        name: s.title || "Slot không tên",
-        address: s.address || "Không xác định",
+        name: s.title || t("slotList.noName"),
+        address: s.address || t("slotList.noAddress"),
         price: s.pricePerPerson
-          ? `${s.pricePerPerson.toLocaleString()}đ/người`
+          ? `${s.pricePerPerson.toLocaleString()}đ${t("slotList.perPerson")}`
           : "",
         time: `${s.startTime} - ${s.endTime}`,
         image: s.images?.[0] || null,
@@ -98,7 +100,7 @@ export default function SlotListScreen() {
           <Ionicons name="chevron-back" size={24} color={AppColors.primary} />
         </TouchableOpacity>
         <Typography variant="heading2" style={styles.headerTitle}>
-          Danh sách Slot
+          {t("slotList.title")}
         </Typography>
         <View style={{ width: 24 }} />
       </View>
