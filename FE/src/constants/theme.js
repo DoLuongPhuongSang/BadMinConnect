@@ -38,8 +38,8 @@ export const AppColors = {
   textSecondary: "#757575",
   textDisabled: "#BDBDBD",
   textWhite: "#FFFFFF",
-  text: '#1F160F',
-  textMuted: 'rgba(31, 22, 15, 0.64)',
+  text: "#1F160F",
+  textMuted: "rgba(31, 22, 15, 0.64)",
 
   // Background
   background: "transparent",
@@ -116,6 +116,7 @@ export const COURT_PRICING = {
   openingHour: 6,
   closingHour: 22,
 };
+
 // Return a small theme object derived from darkMode for dynamic styling
 export function getTheme(darkMode) {
   return {

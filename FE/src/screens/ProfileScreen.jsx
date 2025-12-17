@@ -104,6 +104,10 @@ const ProfileScreen = () => {
     await AsyncStorage.setItem("LANGUAGE", lang);
     setSelectedLanguage(lang);
     setLanguageModalVisible(false);
+    Alert.alert(
+      "Thông báo",
+      "Ngôn ngữ sẽ được áp dụng sau khi khởi động lại app"
+    );
   };
 
   // Theme values derived from darkMode (used for dynamic styling)
@@ -329,8 +333,12 @@ const ProfileScreen = () => {
             ))}
           </View>
 
-          <View style={styles.menuSection}>
-            <Text style={styles.sectionTitle}>Cài đặt</Text>
+          <View
+            style={[styles.menuSection, { backgroundColor: theme.sectionBg }]}
+          >
+            <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>
+              Cài đặt
+            </Text>
             {settingsItems.map((item, index) => (
               <View key={index} style={styles.menuItem}>
                 <View style={styles.menuItemLeft}>
@@ -389,8 +397,12 @@ const ProfileScreen = () => {
             ))}
           </View>
 
-          <View style={styles.menuSection}>
-            <Text style={styles.sectionTitle}>Khác</Text>
+          <View
+            style={[styles.menuSection, { backgroundColor: theme.sectionBg }]}
+          >
+            <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>
+              Khác
+            </Text>
             {otherItems.map((item, index) => (
               <TouchableOpacity
                 key={index}

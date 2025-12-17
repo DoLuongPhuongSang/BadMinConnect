@@ -11,6 +11,7 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { RadioButton } from "react-native-paper";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
@@ -59,10 +60,9 @@ const PaymentScreen = ({ navigation }) => {
     return {
       duration: durationHours,
       totalAmount,
-      formattedDuration: `${Math.floor(durationHours)} ${t("payment.time.hours")} ${(
-        (durationHours % 1) *
-        60
-      ).toFixed(0)} ${t("payment.time.minutes")}`,
+      formattedDuration: `${Math.floor(durationHours)} ${t(
+        "payment.time.hours"
+      )} ${((durationHours % 1) * 60).toFixed(0)} ${t("payment.time.minutes")}`,
     };
   }, [bookingTime]);
 
@@ -105,7 +105,12 @@ const PaymentScreen = ({ navigation }) => {
         endTime: bookingTime.endTime.toTimeString().slice(0, 5), // HH:mm format
         duration: bookingDetails.duration,
         totalPrice: bookingDetails.totalAmount,
-        paymentMethod: paymentMethod === "momo" ? "momo" : paymentMethod === "zalopay" ? "zalopay" : "cash",
+        paymentMethod:
+          paymentMethod === "momo"
+            ? "momo"
+            : paymentMethod === "zalopay"
+            ? "zalopay"
+            : "cash",
       };
 
       // Create booking (payment will be processed automatically if online payment)
@@ -126,10 +131,18 @@ const PaymentScreen = ({ navigation }) => {
         const isPending = booking.paymentStatus === "pending";
 
         Alert.alert(
-          isPaid ? t("payment.alerts.success.title") : isPending ? t("payment.alerts.success.pending") : t("payment.alerts.success.title"),
-          `${t("payment.alerts.success.courtLabel")} ${courtInfo?.name || t("payment.defaultCourtName")}\n\n${t("payment.alerts.success.dateLabel")} ${bookingTime.date.toLocaleDateString(
-            "vi-VN"
-          )}\n\n${t("payment.alerts.success.timeLabel")} ${bookingTime.startTime.toLocaleTimeString("vi-VN", {
+          isPaid
+            ? t("payment.alerts.success.title")
+            : isPending
+            ? t("payment.alerts.success.pending")
+            : t("payment.alerts.success.title"),
+          `${t("payment.alerts.success.courtLabel")} ${
+            courtInfo?.name || t("payment.defaultCourtName")
+          }\n\n${t(
+            "payment.alerts.success.dateLabel"
+          )} ${bookingTime.date.toLocaleDateString("vi-VN")}\n\n${t(
+            "payment.alerts.success.timeLabel"
+          )} ${bookingTime.startTime.toLocaleTimeString("vi-VN", {
             hour: "2-digit",
             minute: "2-digit",
           })} - ${bookingTime.endTime.toLocaleTimeString("vi-VN", {
@@ -139,8 +152,16 @@ const PaymentScreen = ({ navigation }) => {
             bookingDetails.formattedDuration
           }\n\n${t("payment.alerts.success.totalLabel")} ${formatCurrency(
             bookingDetails.totalAmount
-          )}\n\n${t("payment.alerts.success.methodLabel")} ${paymentMethodText}\n\n${t("payment.alerts.success.statusLabel")} ${
-            isPaid ? t("payment.alerts.success.paid") : isPending ? t("payment.alerts.success.pendingStatus") : t("payment.alerts.success.confirmed")
+          )}\n\n${t(
+            "payment.alerts.success.methodLabel"
+          )} ${paymentMethodText}\n\n${t(
+            "payment.alerts.success.statusLabel"
+          )} ${
+            isPaid
+              ? t("payment.alerts.success.paid")
+              : isPending
+              ? t("payment.alerts.success.pendingStatus")
+              : t("payment.alerts.success.confirmed")
           }`,
           [
             {
@@ -205,9 +226,7 @@ const PaymentScreen = ({ navigation }) => {
               color={AppColors.primary}
             />
             <Text style={styles.title}>{t("payment.title")}</Text>
-            <Text style={styles.subtitle}>
-              {t("payment.subtitle")}
-            </Text>
+            <Text style={styles.subtitle}>{t("payment.subtitle")}</Text>
           </View>
 
           <View style={styles.card}>
@@ -230,7 +249,9 @@ const PaymentScreen = ({ navigation }) => {
                   color={AppColors.primary}
                 />
                 <View style={styles.infoContent}>
-                  <Text style={styles.label}>{t("payment.labels.courtName")}</Text>
+                  <Text style={styles.label}>
+                    {t("payment.labels.courtName")}
+                  </Text>
                   <Text style={styles.value}>
                     {courtInfo?.name || t("payment.defaultCourtName")}
                   </Text>
@@ -270,7 +291,8 @@ const PaymentScreen = ({ navigation }) => {
                         </Text>
                         {bookingDetails && (
                           <Text style={styles.durationText}>
-                            {t("payment.labels.duration")} {bookingDetails.formattedDuration}
+                            {t("payment.labels.duration")}{" "}
+                            {bookingDetails.formattedDuration}
                           </Text>
                         )}
                       </View>
@@ -293,23 +315,30 @@ const PaymentScreen = ({ navigation }) => {
               {/* Pricing */}
               <View style={styles.pricingSection}>
                 <View style={styles.priceRow}>
-                  <Text style={styles.priceLabel}>{t("payment.labels.unitPrice")}</Text>
+                  <Text style={styles.priceLabel}>
+                    {t("payment.labels.unitPrice")}
+                  </Text>
                   <Text style={styles.priceValue}>
-                    {formatCurrency(COURT_PRICING.hourlyRate)} {t("payment.time.perHour")}
+                    {formatCurrency(COURT_PRICING.hourlyRate)}{" "}
+                    {t("payment.time.perHour")}
                   </Text>
                 </View>
 
                 {bookingDetails && (
                   <>
                     <View style={styles.priceRow}>
-                      <Text style={styles.priceLabel}>{t("payment.labels.duration")}</Text>
+                      <Text style={styles.priceLabel}>
+                        {t("payment.labels.duration")}
+                      </Text>
                       <Text style={styles.priceValue}>
                         {bookingDetails.formattedDuration}
                       </Text>
                     </View>
                     <View style={styles.divider} />
                     <View style={styles.priceRow}>
-                      <Text style={styles.totalLabel}>{t("payment.labels.total")}</Text>
+                      <Text style={styles.totalLabel}>
+                        {t("payment.labels.total")}
+                      </Text>
                       <Text style={styles.totalValue}>
                         {formatCurrency(bookingDetails.totalAmount)}
                       </Text>
@@ -321,7 +350,9 @@ const PaymentScreen = ({ navigation }) => {
 
             {/* Payment Method */}
             <View style={styles.paymentSection}>
-              <Text style={styles.sectionTitle}>{t("payment.paymentMethods.title")}</Text>
+              <Text style={styles.sectionTitle}>
+                {t("payment.paymentMethods.title")}
+              </Text>
               <RadioButton.Group
                 onValueChange={setPaymentMethod}
                 value={paymentMethod}
@@ -334,19 +365,26 @@ const PaymentScreen = ({ navigation }) => {
                       size={24}
                       color={AppColors.primary}
                     />
-                    <Text style={styles.radioLabel}>{t("payment.paymentMethods.momo")}</Text>
+                    <Text style={styles.radioLabel}>
+                      {t("payment.paymentMethods.momo")}
+                    </Text>
                   </View>
                 </View>
 
                 <View style={styles.radioItem}>
-                  <RadioButton.Android value="zalopay" color={AppColors.primary} />
+                  <RadioButton.Android
+                    value="zalopay"
+                    color={AppColors.primary}
+                  />
                   <View style={styles.radioContent}>
                     <MaterialCommunityIcons
                       name="wallet"
                       size={24}
                       color={AppColors.primary}
                     />
-                    <Text style={styles.radioLabel}>{t("payment.paymentMethods.zalopay")}</Text>
+                    <Text style={styles.radioLabel}>
+                      {t("payment.paymentMethods.zalopay")}
+                    </Text>
                   </View>
                 </View>
 
@@ -358,7 +396,9 @@ const PaymentScreen = ({ navigation }) => {
                       size={24}
                       color={AppColors.primary}
                     />
-                    <Text style={styles.radioLabel}>{t("payment.paymentMethods.cash")}</Text>
+                    <Text style={styles.radioLabel}>
+                      {t("payment.paymentMethods.cash")}
+                    </Text>
                   </View>
                 </View>
               </RadioButton.Group>
@@ -366,7 +406,10 @@ const PaymentScreen = ({ navigation }) => {
 
             {/* Confirm Button */}
             <TouchableOpacity
-              style={[styles.button, (!bookingTime || loading) && styles.buttonDisabled]}
+              style={[
+                styles.button,
+                (!bookingTime || loading) && styles.buttonDisabled,
+              ]}
               onPress={handleConfirmPayment}
               disabled={!bookingTime || loading}
               activeOpacity={0.8}
@@ -384,7 +427,9 @@ const PaymentScreen = ({ navigation }) => {
                 {loading
                   ? t("payment.buttons.processing")
                   : bookingDetails
-                  ? `${t("payment.buttons.pay")} ${formatCurrency(bookingDetails.totalAmount)}`
+                  ? `${t("payment.buttons.pay")} ${formatCurrency(
+                      bookingDetails.totalAmount
+                    )}`
                   : t("payment.buttons.confirm")}
               </Text>
             </TouchableOpacity>

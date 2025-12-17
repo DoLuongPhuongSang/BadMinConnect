@@ -144,7 +144,7 @@ export default function SlotListScreen() {
           variant="heading2"
           style={[styles.headerTitle, { color: theme.textPrimary }]}
         >
-          {t("slotList.title")}
+          Danh sách Slot
         </Typography>
         <View style={{ width: 24 }} />
       </View>

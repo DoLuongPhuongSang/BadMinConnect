@@ -8,6 +8,7 @@ import {
   ActivityIndicator,
   Alert,
   ScrollView,
+  ScrollView,
 } from "react-native";
 import MapView, { Marker } from "react-native-maps";
 import * as Location from "expo-location";
@@ -104,9 +105,9 @@ export default function SearchScreen() {
       if (dateFilter === "7days") {
         const end = new Date(today);
         end.setDate(end.getDate() + 7);
-        api += `&startDate=${today.toISOString().split("T")[0]}&endDate=${end
-          .toISOString()
-          .split("T")[0]}`;
+        api += `&startDate=${today.toISOString().split("T")[0]}&endDate=${
+          end.toISOString().split("T")[0]
+        }`;
       }
 
       // --- MISSING FILTER ---
@@ -169,7 +170,9 @@ export default function SearchScreen() {
           onPress={() => setFilterVisible(true)}
         >
           <Ionicons name="filter" size={26} color={theme.textPrimary} />
-          <Text style={[styles.filterText, { color: theme.textPrimary }]}>Bộ lọc</Text>
+          <Text style={[styles.filterText, { color: theme.textPrimary }]}>
+            Bộ lọc
+          </Text>
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.resetButton} onPress={resetFilters}>
@@ -181,11 +184,17 @@ export default function SearchScreen() {
       {/* FILTER MODAL */}
       <Modal visible={filterVisible} animationType="slide" transparent>
         <View style={styles.modalWrapper}>
-          <View style={[styles.modalContent, { backgroundColor: theme.cardBg }]}>
-            <Text style={[styles.modalTitle, { color: theme.textPrimary }]}>Bộ lọc tìm kiếm</Text>
+          <View
+            style={[styles.modalContent, { backgroundColor: theme.cardBg }]}
+          >
+            <Text style={[styles.modalTitle, { color: theme.textPrimary }]}>
+              Bộ lọc tìm kiếm
+            </Text>
 
             {/* PRICE RANGE */}
-            <Text style={[styles.label, { color: theme.textPrimary }]}>Giá tiền / người</Text>
+            <Text style={[styles.label, { color: theme.textPrimary }]}>
+              Giá tiền / người
+            </Text>
             <Picker
               selectedValue={priceRange}
               onValueChange={setPriceRange}
@@ -197,7 +206,9 @@ export default function SearchScreen() {
             </Picker>
 
             {/* LEVEL */}
-            <Text style={[styles.label, { color: theme.textPrimary }]}>Trình độ</Text>
+            <Text style={[styles.label, { color: theme.textPrimary }]}>
+              Trình độ
+            </Text>
             <Picker
               selectedValue={levelFilter}
               onValueChange={setLevelFilter}
@@ -210,7 +221,9 @@ export default function SearchScreen() {
             </Picker>
 
             {/* NGÀY CHƠI */}
-            <Text style={[styles.label, { color: theme.textPrimary }]}>Ngày chơi</Text>
+            <Text style={[styles.label, { color: theme.textPrimary }]}>
+              Ngày chơi
+            </Text>
             <Picker
               selectedValue={dateFilter}
               onValueChange={setDateFilter}
@@ -223,7 +236,9 @@ export default function SearchScreen() {
             </Picker>
 
             {/* SỐ NGƯỜI THIẾU */}
-            <Text style={[styles.label, { color: theme.textPrimary }]}>Số người thiếu</Text>
+            <Text style={[styles.label, { color: theme.textPrimary }]}>
+              Số người thiếu
+            </Text>
             <Picker
               selectedValue={missingFilter}
               onValueChange={setMissingFilter}
@@ -254,7 +269,7 @@ export default function SearchScreen() {
       <View style={{ flex: 1, flexDirection: "column" }}>
         {/* MAP */}
         <MapView
-          style={[styles.map, { flex: mode === "courts" ? 1 : 3 }]}
+          style={[styles.map, { flex: mode === "courts" ? 1 : 0.5 }]}
           initialRegion={{
             latitude: userLocation.latitude,
             longitude: userLocation.longitude,
@@ -297,42 +312,72 @@ export default function SearchScreen() {
 
         {/* LIST VIEW FOR SLOTS */}
         {mode === "slots" && (
-          <ScrollView style={[styles.listContainer, { backgroundColor: theme.cardBg }]}>
+          <ScrollView
+            style={[styles.listContainer, { backgroundColor: theme.cardBg }]}
+          >
             {filtered.length === 0 ? (
               <View style={styles.emptyContainer}>
-                <Text style={[styles.emptyText, { color: theme.textSecondary }]}>Không tìm thấy slot nào</Text>
+                <Text
+                  style={[styles.emptyText, { color: theme.textSecondary }]}
+                >
+                  Không tìm thấy slot nào
+                </Text>
               </View>
             ) : (
               filtered.map((slot) => (
                 <TouchableOpacity
                   key={slot.id}
-                  style={[styles.slotItem, { backgroundColor: theme.sectionBg, borderColor: darkMode ? AppColors.borderDark : AppColors.lightGray }]}
+                  style={[
+                    styles.slotItem,
+                    {
+                      backgroundColor: theme.sectionBg,
+                      borderColor: darkMode
+                        ? AppColors.borderDark
+                        : AppColors.lightGray,
+                    },
+                  ]}
                   onPress={() =>
                     navigation.navigate("SlotDetailScreen", { slotId: slot.id })
                   }
                 >
                   <View style={styles.slotHeader}>
-                    <Text style={[styles.slotTitle, { color: theme.textPrimary }]}>{slot.title}</Text>
-                    <Text style={[styles.slotPrice, { color: AppColors.primary }]}>
+                    <Text
+                      style={[styles.slotTitle, { color: theme.textPrimary }]}
+                    >
+                      {slot.title}
+                    </Text>
+                    <Text
+                      style={[styles.slotPrice, { color: AppColors.primary }]}
+                    >
                       {slot.price.toLocaleString()}đ
                     </Text>
                   </View>
                   <View style={styles.slotInfo}>
-                    <Text style={[styles.infoText, { color: theme.textSecondary }]}>
+                    <Text
+                      style={[styles.infoText, { color: theme.textSecondary }]}
+                    >
                       ⏱️ {slot.startTime} - {slot.endTime}
                     </Text>
-                    <Text style={[styles.infoText, { color: theme.textSecondary }]}>
+                    <Text
+                      style={[styles.infoText, { color: theme.textSecondary }]}
+                    >
                       📅 {slot.date}
                     </Text>
                   </View>
                   <View style={styles.slotFooter}>
-                    <Text style={[styles.levelBadge, { color: AppColors.primary }]}>
+                    <Text
+                      style={[styles.levelBadge, { color: AppColors.primary }]}
+                    >
                       {slot.level}
                     </Text>
                     <Text
                       style={[
                         styles.remainingText,
-                        { color: darkMode ? AppColors.secondaryLight : AppColors.primary },
+                        {
+                          color: darkMode
+                            ? AppColors.secondaryLight
+                            : AppColors.primary,
+                        },
                       ]}
                     >
                       Còn {slot.missingPlayers} chỗ
@@ -349,7 +394,7 @@ export default function SearchScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { 
+  container: {
     flex: 1,
   },
 
@@ -393,13 +438,13 @@ const styles = StyleSheet.create({
     padding: 15,
   },
 
-  modalTitle: { 
-    fontSize: 18, 
+  modalTitle: {
+    fontSize: 18,
     fontWeight: "bold",
     marginBottom: 10,
   },
 
-  label: { 
+  label: {
     marginTop: 10,
     fontSize: 14,
     fontWeight: "600",
@@ -418,12 +463,12 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
 
-  applyText: { 
-    color: "#fff", 
-    fontWeight: "bold" 
+  applyText: {
+    color: "#fff",
+    fontWeight: "bold",
   },
 
-  map: { 
+  map: {
     width: "100%",
   },
 

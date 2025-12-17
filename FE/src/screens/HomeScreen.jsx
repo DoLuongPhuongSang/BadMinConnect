@@ -23,6 +23,8 @@ const HomeScreen = ({ navigation }) => {
   const [unreadCount, setUnreadCount] = useState(0);
   const darkMode = useSelector((state) => state.ui.darkMode);
   const theme = getTheme(darkMode);
+  const darkMode = useSelector((state) => state.ui.darkMode);
+  const theme = getTheme(darkMode);
 
   useEffect(() => {
     const initSocket = async () => {
