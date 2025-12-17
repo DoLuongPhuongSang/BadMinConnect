@@ -1,12 +1,16 @@
-import { authReducer } from "./reducers/authReducer";
-import { combineSlices, configureStore } from "@reduxjs/toolkit";
+import { configureStore } from "@reduxjs/toolkit";
+import authReducer from "./reducers/authReducer";
+import uiReducer from "./reducers/uiReducer";
 
-const rootReducer = combineSlices(authReducer);
-
-const rootStoreReduxToolkit = configureStore({
-    reducer: rootReducer
+export const rootStoreReduxToolkit = configureStore({
+  reducer: {
+    auth: authReducer,
+    ui: uiReducer,
+  },
 });
 
-export { rootStoreReduxToolkit };
 
-export type RootState = ReturnType<typeof rootReducer>
+export type RootState = ReturnType<
+  typeof rootStoreReduxToolkit.getState
+>;
+export type AppDispatch = typeof rootStoreReduxToolkit.dispatch;
