@@ -23,8 +23,6 @@ const HomeScreen = ({ navigation }) => {
   const [unreadCount, setUnreadCount] = useState(0);
   const darkMode = useSelector((state) => state.ui.darkMode);
   const theme = getTheme(darkMode);
-  const darkMode = useSelector((state) => state.ui.darkMode);
-  const theme = getTheme(darkMode);
 
   useEffect(() => {
     const initSocket = async () => {
@@ -224,52 +222,6 @@ const HomeScreen = ({ navigation }) => {
           </View>
         </View>
       </ScrollView>
-
-      {/* Quick access to Courts list for testing */}
-      <View
-        style={{
-          padding: 12,
-          borderTopWidth: 1,
-          borderColor: "#EEE",
-          backgroundColor: AppColors.white,
-        }}
-      >
-        <TouchableOpacity
-          style={{
-            backgroundColor: AppColors.primary,
-            padding: 12,
-            borderRadius: 10,
-            alignItems: "center",
-          }}
-          onPress={() => navigation.navigate("CourtList")}
-        >
-          <Text style={{ color: "#fff", fontWeight: "700" }}>
-            {t("home.buttons.courtsList")}
-          </Text>
-        </TouchableOpacity>
-      </View>
-      <View
-        style={{
-          padding: 12,
-          borderTopWidth: 1,
-          borderColor: "#EEE",
-          backgroundColor: AppColors.white,
-        }}
-      >
-        <TouchableOpacity
-          style={{
-            backgroundColor: AppColors.primary,
-            padding: 12,
-            borderRadius: 10,
-            alignItems: "center",
-          }}
-          onPress={() => navigation.navigate("GroupListScreen")}
-        >
-          <Text style={{ color: "#fff", fontWeight: "700" }}>
-            {t("home.buttons.groupsList")}
-          </Text>
-        </TouchableOpacity>
-      </View>
 
       {/* Toast */}
       <Toast />

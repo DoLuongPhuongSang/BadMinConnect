@@ -1,5 +1,10 @@
 import React, { useEffect } from "react";
-import { ActivityIndicator, ImageBackground, StyleSheet } from "react-native";
+import {
+  ActivityIndicator,
+  ImageBackground,
+  StyleSheet,
+  View,
+} from "react-native";
 import { Provider } from "react-redux";
 import { useFonts } from "expo-font";
 import { AppStackNavigator } from "./src/navigations/AppNavigator";
@@ -9,13 +14,9 @@ import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
 import { NotificationProvider } from "./src/contexts/NotificationContext";
-import "./src/localization/i18n"; // Initialize i18n
 
 export default function App() {
-  useEffect(() => {
-    notificationService.connectSocket();
-  }, []);
-
+  // Tải font
   const [fontsLoaded] = useFonts({
     "Roboto-Bold": require("./src/assets/fonts/static/Roboto-Bold.ttf"),
     "Roboto-Medium": require("./src/assets/fonts/static/Roboto-Medium.ttf"),
@@ -53,4 +54,5 @@ export default function App() {
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: "#000" },
   background: { flex: 1 },
+  contentContainer: { flex: 1, justifyContent: "center" },
 });
