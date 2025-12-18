@@ -3,8 +3,13 @@ import { ImageBackground, StyleSheet, View } from "react-native";
 import { useRoute, useNavigation } from "@react-navigation/native";
 import ChatList from "../components/ChatList";
 import ChatDetail from "../components/ChatDetail";
+import { useSelector } from "react-redux";
+import { getTheme } from "../constants/theme";
+import { styles as authStyles } from "../styles/authStyles";
 
 const ChatScreen = () => {
+  const darkMode = useSelector((state) => state.ui.darkMode);
+  const theme = getTheme(darkMode);
   const [selectedChat, setSelectedChat] = useState(null);
   const route = useRoute();
   const navigation = useNavigation();
@@ -28,8 +33,8 @@ const ChatScreen = () => {
 
   return (
     <ImageBackground
-      source={require("../images/background.png")}
-      style={{ flex: 1 }}
+      source={theme.backgroundImage}
+      style={authStyles.background}
       resizeMode="cover"
     >
       <View style={styles.container}>

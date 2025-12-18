@@ -17,6 +17,8 @@ import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import { useMessages, useTypingIndicator } from "../hooks/useChat";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import socketService from "../services/socketService";
+import { useSelector } from "react-redux";
+import { getTheme } from "../constants/theme";
 
 export default function ChatDetail({
   chatId,
@@ -24,6 +26,8 @@ export default function ChatDetail({
   isOnline: initialIsOnline,
   onBack,
 }) {
+  const darkMode = useSelector((state) => state.ui.darkMode);
+  const theme = getTheme(darkMode);
   const navigation = useNavigation();
   const [inputMessage, setInputMessage] = useState("");
   const [currentUserId, setCurrentUserId] = useState(null);
@@ -147,7 +151,9 @@ export default function ChatDetail({
         <View
           style={[
             styles.messageBubble,
-            isSent ? styles.sent : styles.received,
+            isSent
+              ? { backgroundColor: darkMode ? "#1F2937" : AppColors.chatBubbleSent }
+              : { backgroundColor: darkMode ? "#111827" : AppColors.chatBubbleReceived },
             styles.courtShareBubble,
           ]}
         >
@@ -189,9 +195,16 @@ export default function ChatDetail({
       <View
         style={[styles.messageBubble, isSent ? styles.sent : styles.received]}
       >
-        <Text style={styles.messageText}>{item.content}</Text>
+        <Text   
+          style={[
+            styles.messageText,
+            { color: theme.textPrimary },
+          ]}
+          >
+            {item.content}
+        </Text>
         <View style={styles.messageFooter}>
-          <Text style={styles.timestamp}>{getMessageTime(item.createdAt)}</Text>
+          <Text style={[styles.timestamp, { color: theme.textSecondary }]}>{getMessageTime(item.createdAt)}</Text>
           {isSent && (
             <Ionicons
               name={isRead ? "checkmark-done" : "checkmark"}

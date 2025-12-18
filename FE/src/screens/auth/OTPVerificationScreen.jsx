@@ -8,8 +8,10 @@ import { styles as authStyles } from "../../styles/authStyles";
 import { authService } from "../../services/authService";
 import useForm from "../../hooks/useForm";
 import Logo from "../../images/Logo_dk_dn_qmk.svg";
+import { useTranslation } from "react-i18next";
 
 export default function OTPVerificationScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const route = useRoute();
   const { email } = route.params;
@@ -36,9 +38,9 @@ export default function OTPVerificationScreen() {
   const validateOTP = (values) => {
     const newErrors = {};
     if (!values.otp.trim()) {
-      newErrors.otp = "Vui lòng nhập mã OTP";
+      newErrors.otp = t("auth.validation.otpRequired");
     } else if (!/^\d{6}$/.test(values.otp)) {
-      newErrors.otp = "Mã OTP phải là 6 chữ số";
+      newErrors.otp = t("auth.validation.otpInvalid");
     }
     return newErrors;
   };
@@ -50,9 +52,9 @@ export default function OTPVerificationScreen() {
     setIsLoading(true);
     try {
       const response = await authService.verifyOTP({ email, otp: formData.otp });
-      Alert.alert("Thành công", "Xác thực OTP thành công!", [
+      Alert.alert(t("common.success"), t("auth.otpVerification.verifySuccess"), [
         {
-          text: "OK",
+          text: t("common.ok"),
           onPress: () =>
             navigation.navigate("ResetPasswordScreen", {
               email,
@@ -62,9 +64,9 @@ export default function OTPVerificationScreen() {
       ]);
     } catch (error) {
       console.error("Verify OTP error:", error);
-      let errorMessage = "Xác thực OTP thất bại. Vui lòng thử lại.";
+      let errorMessage = t("auth.otpVerification.verifyFailed");
       if (error.response?.status === 400) {
-        errorMessage = "Mã OTP không đúng hoặc đã hết hạn";
+        errorMessage = t("auth.otpVerification.invalidOTP");
       } else if (error.response?.data?.message) {
         errorMessage = error.response.data.message;
       } else if (error.message) {
@@ -79,12 +81,12 @@ export default function OTPVerificationScreen() {
   const handleResendOTP = async () => {
     try {
       await authService.requestOTP({ email });
-      Alert.alert("Thành công", "Mã OTP mới đã được gửi đến email của bạn");
+      Alert.alert(t("common.success"), t("auth.otpVerification.resendSuccess"));
       setCountdown(300);
       setCanResend(false);
     } catch (error) {
       console.error("Resend OTP error:", error);
-      Alert.alert("Lỗi", "Không thể gửi lại OTP. Vui lòng thử lại sau.");
+      Alert.alert(t("common.error"), t("auth.otpVerification.resendFailed"));
     }
   };
 
@@ -102,12 +104,12 @@ export default function OTPVerificationScreen() {
 
         {/* Title */}
         <Typography variant="heading1" style={authStyles.headingCenter}>
-          XÁC THỰC OTP
+          {t("auth.otpVerification.title")}
         </Typography>
 
         {/* Description */}
         <Typography variant="regularText" style={authStyles.smallTextCenter}>
-          Chúng tôi đã gửi mã OTP gồm 6 chữ số đến email:
+          {t("auth.otpVerification.description")}
         </Typography>
         <Typography variant="mediumText" style={styles.emailText}>
           {email}
@@ -116,7 +118,7 @@ export default function OTPVerificationScreen() {
         {/* OTP Input */}
         <Input
           ref={inputRefs.otp}
-          placeholder="Nhập mã OTP (6 chữ số)"
+          placeholder={t("auth.otpVerification.otpPlaceholder")}
           value={values.otp}
           onChangeText={handleChange("otp")}
           keyboardType="number-pad"
@@ -132,13 +134,13 @@ export default function OTPVerificationScreen() {
         {/* Countdown Timer */}
         {!canResend && (
           <Typography variant="smallText" style={styles.timerText}>
-            Mã OTP sẽ hết hạn sau: {formatTime(countdown)}
+            {t("auth.otpVerification.timerText")} {formatTime(countdown)}
           </Typography>
         )}
 
         {/* Verify Button */}
         <Button
-          title={isLoading ? "Đang xác thực..." : "Xác thực"}
+          title={isLoading ? t("auth.otpVerification.verifyButtonLoading") : t("auth.otpVerification.verifyButton")}
           onPress={handleSubmit(onSubmit)}
           disabled={isLoading}
         />
@@ -146,26 +148,26 @@ export default function OTPVerificationScreen() {
         {/* Resend OTP */}
         {canResend ? (
           <Typography variant="smallText" style={styles.resendContainer}>
-            Không nhận được mã?{" "}
+            {t("auth.otpVerification.didNotReceive")}{" "}
             <Typography variant="link" onPress={handleResendOTP}>
-              Gửi lại
+              {t("auth.otpVerification.resend")}
             </Typography>
           </Typography>
         ) : (
           <Typography variant="smallText" style={styles.resendDisabled}>
-            Không nhận được mã? Vui lòng chờ {formatTime(countdown)} để gửi lại
+            {t("auth.otpVerification.waitToResend", { time: formatTime(countdown) })}
           </Typography>
         )}
 
         {/* Back to Login */}
         <Typography variant="smallText" style={authStyles.smallTextCenter}>
-          Quay trở lại?
+          {t("auth.otpVerification.backToLogin")}
           <Typography
             variant="link"
             onPress={() => navigation.navigate("LoginScreen")}
             style={authStyles.registerLink}
           >
-            {" "}Đăng nhập
+            {" "}{t("auth.otpVerification.login")}
           </Typography>
         </Typography>
       </ScrollView>

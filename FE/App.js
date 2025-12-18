@@ -12,12 +12,12 @@ import { rootStoreReduxToolkit } from "./store/store";
 import { SocketProvider } from "./src/contexts/SocketContext";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { notificationService } from "./src/services/notificationService";
 import Toast from "react-native-toast-message";
 import { NotificationProvider } from "./src/contexts/NotificationContext";
+import { useSelector } from "react-redux";
+import { getTheme } from "./src/constants/theme";
 
 export default function App() {
-  // Tải font
   const [fontsLoaded] = useFonts({
     "Roboto-Bold": require("./src/assets/fonts/static/Roboto-Bold.ttf"),
     "Roboto-Medium": require("./src/assets/fonts/static/Roboto-Medium.ttf"),
@@ -32,23 +32,31 @@ export default function App() {
   if (!fontsLoaded) return <ActivityIndicator size="large" />;
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={["top", "bottom"]}>
-      <StatusBar style="light" />
+    <Provider store={rootStoreReduxToolkit}>
+      <SocketProvider>
+        <NotificationProvider>
+          <AppContent />
+        </NotificationProvider>
+      </SocketProvider>
+    </Provider>
+  );
+}
+function AppContent() {
+  const darkMode = useSelector((state) => state.ui.darkMode);
+  const theme = getTheme(darkMode);
+
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <StatusBar style={darkMode ? "light" : "dark"} />
+
       <ImageBackground
-        source={require("./src/images/background.png")}
+        source={theme.backgroundImage1}
         style={styles.background}
         resizeMode="cover"
       >
-        <View style={styles.contentContainer}>
-          <Provider store={rootStoreReduxToolkit}>
-            <SocketProvider>
-              <NotificationProvider>
-                <AppStackNavigator />
-              </NotificationProvider>
-            </SocketProvider>
-          </Provider>
-        </View>
+        <AppStackNavigator />
       </ImageBackground>
+
       <Toast />
     </SafeAreaView>
   );

@@ -9,12 +9,14 @@ import {
   ActivityIndicator,
   Linking,
 } from "react-native";
+import { useSelector } from "react-redux";
 import { Typography } from "../components/ui/Typography";
 import { Ionicons } from "@expo/vector-icons";
 import { Button } from "../components/ui/Button";
-import { AppColors } from "../constants/theme";
+import { AppColors, getTheme } from "../constants/theme";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import ImageViewing from "react-native-image-viewing";
+import { useTranslation } from "react-i18next";
 
 const nearbySlots = [
   {
@@ -59,9 +61,12 @@ const vipSlots = [
 ];
 
 export default function SlotDetailScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const route = useRoute();
   const { slotId } = route.params;
+  const darkMode = useSelector((state) => state.ui.darkMode);
+  const theme = getTheme(darkMode);
 
   const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
@@ -94,7 +99,10 @@ export default function SlotDetailScreen() {
 
   const renderSlotItem = ({ item }) => (
     <TouchableOpacity style={styles.cardItem} activeOpacity={0.8}>
-      <Image source={{ uri: "https://placehold.co/96x96" }} style={styles.itemImage} />
+      <Image
+        source={{ uri: "https://placehold.co/96x96" }}
+        style={styles.itemImage}
+      />
       <View style={styles.itemContent}>
         <Typography variant="heading3">{item.title}</Typography>
         <Typography variant="smallText" style={styles.mutedText}>
@@ -102,11 +110,17 @@ export default function SlotDetailScreen() {
         </Typography>
         <View style={styles.rowBetween}>
           <View style={styles.badge}>
-            <Typography variant="smallText" style={{ color: AppColors.primary }}>
+            <Typography
+              variant="smallText"
+              style={{ color: AppColors.primary }}
+            >
               {item.level}
             </Typography>
           </View>
-          <Typography variant="regularText" style={{ color: AppColors.primary }}>
+          <Typography
+            variant="regularText"
+            style={{ color: AppColors.primary }}
+          >
             {item.price}
           </Typography>
         </View>
@@ -123,24 +137,32 @@ export default function SlotDetailScreen() {
   }
 
   if (!slot) {
-    return <Typography>Không tìm thấy slot</Typography>;
+    return <Typography>{t("slotDetail.notFound")}</Typography>;
   }
 
-  const images = slot.images?.length > 0
-    ? slot.images
-    : slot.court?.images?.length > 0
+  const images =
+    slot.images?.length > 0
+      ? slot.images
+      : slot.court?.images?.length > 0
       ? slot.court.images
       : ["https://placehold.co/381x125"];
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
+    <View style={[styles.container, { backgroundColor: theme.cardBg }]}>
+      <View style={[styles.header, { backgroundColor: theme.sectionBg }]}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="chevron-back" size={24} color={AppColors.primary} />
+          <Ionicons
+            name="chevron-back"
+            size={24}
+            color={darkMode ? AppColors.secondaryLight : AppColors.primary}
+          />
         </TouchableOpacity>
 
-        <Typography variant="heading2" style={styles.headerTitle}>
-          Chi tiết Slot
+        <Typography
+          variant="heading2"
+          style={[styles.headerTitle, { color: theme.textPrimary }]}
+        >
+          {t("slotDetail.title")}
         </Typography>
 
         <View style={{ width: 24 }} />
@@ -152,13 +174,16 @@ export default function SlotDetailScreen() {
           <View style={styles.rowBetweenTop}>
             <View style={styles.tagsRow}>
               <View style={styles.tagPrimary}>
-                <Typography variant="smallText" style={{ color: AppColors.primary }}>
-                  {slot.level || "Không rõ"}
+                <Typography
+                  variant="smallText"
+                  style={{ color: AppColors.primary }}
+                >
+                  {slot.level || t("slotDetail.unknown")}
                 </Typography>
               </View>
               <View style={styles.tagPlain}>
                 <Typography variant="smallText" style={styles.mutedText}>
-                  {slot.playType ? `${slot.playType}` : "Không rõ"}
+                  {slot.playType ? `${slot.playType}` : t("slotDetail.unknown")}
                 </Typography>
               </View>
             </View>
@@ -169,18 +194,26 @@ export default function SlotDetailScreen() {
           {/* --- Organizer --- */}
           <View style={styles.organizerRow}>
             <Image
-              source={{ uri: slot.organizer?.avatar || "https://placehold.co/48x48" }}
+              source={{
+                uri: slot.organizer?.avatar || "https://placehold.co/48x48",
+              }}
               style={styles.avatar}
             />
             <View style={{ flex: 1, marginLeft: 12 }}>
-              <Typography variant="smallText">Người tổ chức</Typography>
-              <Typography variant="heading4">{slot.organizer?.username || "Không rõ"}</Typography>
+              <Typography variant="smallText">
+                {t("slotDetail.labels.organizer")}
+              </Typography>
+              <Typography variant="heading4">
+                {slot.organizer?.username || t("slotDetail.unknown")}
+              </Typography>
               <Typography variant="smallText" style={styles.mutedText}>
-                {slot.organizer?.phone || "Không có số điện thoại"}
+                {slot.organizer?.phone || t("slotDetail.noPhone")}
               </Typography>
             </View>
             <TouchableOpacity style={styles.msgButton}>
-              <Typography variant="smallText">Nhắn tin</Typography>
+              <Typography variant="smallText">
+                {t("slotDetail.buttons.message")}
+              </Typography>
             </TouchableOpacity>
           </View>
 
@@ -190,13 +223,15 @@ export default function SlotDetailScreen() {
           <View style={styles.infoBlock}>
             <View style={styles.rowIconTitle}>
               <View style={styles.iconPlaceholder} />
-              <Typography variant="heading3">Địa điểm</Typography>
+              <Typography variant="heading3">
+                {t("slotDetail.labels.location")}
+              </Typography>
             </View>
 
             <Typography variant="regularText" style={styles.mutedText}>
               {slot.court
                 ? `${slot.court.name}, ${slot.court.address}`
-                : slot.address || "Không có địa điểm"}
+                : slot.address || t("slotDetail.noLocation")}
             </Typography>
 
             <ScrollView
@@ -205,7 +240,10 @@ export default function SlotDetailScreen() {
               style={styles.imagePreviewWrap}
             >
               {images.map((img, idx) => (
-                <TouchableOpacity key={idx} onPress={() => openImageViewer(idx)}>
+                <TouchableOpacity
+                  key={idx}
+                  onPress={() => openImageViewer(idx)}
+                >
                   <Image source={{ uri: img }} style={styles.previewImage} />
                 </TouchableOpacity>
               ))}
@@ -217,7 +255,9 @@ export default function SlotDetailScreen() {
           {/* --- Time + Price --- */}
           <View style={styles.twoCols}>
             <View style={styles.col}>
-              <Typography variant="heading3">Thời gian</Typography>
+              <Typography variant="heading3">
+                {t("slotDetail.labels.time")}
+              </Typography>
               <Typography variant="heading2">
                 {new Date(slot.date).toLocaleDateString("vi-VN")}
               </Typography>
@@ -227,9 +267,12 @@ export default function SlotDetailScreen() {
             </View>
 
             <View style={styles.col}>
-              <Typography variant="heading3">Giá</Typography>
+              <Typography variant="heading3">
+                {t("slotDetail.labels.price")}
+              </Typography>
               <Typography variant="heading2">
-                {slot.pricePerPerson.toLocaleString("vi-VN")}đ/người
+                {slot.pricePerPerson.toLocaleString("vi-VN")}đ
+                {t("slotDetail.perPerson")}
               </Typography>
             </View>
           </View>
@@ -238,15 +281,24 @@ export default function SlotDetailScreen() {
 
           {/* --- Description --- */}
           <View style={{ paddingVertical: 8 }}>
-            <Typography variant="heading3">Mô tả</Typography>
+            <Typography variant="heading3">
+              {t("slotDetail.labels.description")}
+            </Typography>
             <Typography variant="regularText" style={styles.mutedText}>
-              {slot.description?.trim() !== "" ? slot.description : "Không có mô tả."}
+              {slot.description?.trim() !== ""
+                ? slot.description
+                : t("slotDetail.noDescription")}
             </Typography>
           </View>
         </View>
 
         <View style={styles.section}>
-          <Typography variant="heading2">🔹 Slot ở gần bạn</Typography>
+          <Typography variant="heading2"            
+           style={[
+              { color: theme.textheading },
+            ]}>
+            {t("slotDetail.sections.nearbySlots")}
+          </Typography>
           <FlatList
             data={nearbySlots}
             keyExtractor={(i) => i.id}
@@ -256,7 +308,13 @@ export default function SlotDetailScreen() {
         </View>
 
         <View style={styles.section}>
-          <Typography variant="heading2">⭐ Slot VIP nổi bật</Typography>
+          <Typography variant="heading2"           
+            style={[
+              { color: theme.textheading },
+            ]}
+          >
+            {t("slotDetail.sections.vipSlots")}
+          </Typography>
           <FlatList
             data={vipSlots}
             keyExtractor={(i) => i.id}
@@ -266,31 +324,30 @@ export default function SlotDetailScreen() {
         </View>
       </ScrollView>
 
-<View style={styles.bottomBar}>
-  <View style={{ flex: 1, marginRight: 6 }}>
-    <Button
-      title="Liên hệ"
-      onPress={() => {
-        const phoneNumber = slot.organizer?.phone;
-        if (phoneNumber) {
-          Linking.openURL(`tel:${phoneNumber}`);
-        } else {
-          alert("Người tổ chức chưa cung cấp số điện thoại");
-        }
-      }}
-      variant="outline"
-    />
-  </View>
-  <View style={{ flex: 1 }}>
-    <Button
-      title="Đăng ký tham gia"
-      onPress={() => {
-        navigation.navigate("PaymentScreen", { slotId: slot._id });
-      }}
-    />
-  </View>
-</View>
-
+      <View style={styles.bottomBar}>
+        <View style={{ flex: 1, marginRight: 6 }}>
+          <Button
+            title={t("slotDetail.buttons.contact")}
+            onPress={() => {
+              const phoneNumber = slot.organizer?.phone;
+              if (phoneNumber) {
+                Linking.openURL(`tel:${phoneNumber}`);
+              } else {
+                alert(t("slotDetail.alerts.noPhone"));
+              }
+            }}
+            variant="outline"
+          />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Button
+            title={t("slotDetail.buttons.register")}
+            onPress={() => {
+              navigation.navigate("PaymentScreen", { slotId: slot._id });
+            }}
+          />
+        </View>
+      </View>
 
       <ImageViewing
         images={images.map((uri) => ({ uri }))}
@@ -319,29 +376,110 @@ const styles = StyleSheet.create({
   },
 
   scroll: { padding: 16, paddingBottom: 120 },
-  backButton: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
-  card: { backgroundColor: AppColors.white, borderRadius: 14, padding: 16, marginBottom: 16, shadowColor: "#000", shadowOpacity: 0.05, shadowOffset: { width: 0, height: 1 }, elevation: 2 },
-  rowBetweenTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  backButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  card: {
+    backgroundColor: AppColors.white,
+    borderRadius: 14,
+    padding: 16,
+    marginBottom: 16,
+    shadowColor: "#000",
+    shadowOpacity: 0.05,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 2,
+  },
+  rowBetweenTop: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
   tagsRow: { flexDirection: "row", gap: 8 },
-  tagPrimary: { backgroundColor: "#F0FDFA", paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 },
-  tagPlain: { backgroundColor: "transparent", paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, borderWidth: 1, borderColor: "rgba(0,0,0,0.08)" },
-  separator: { height: 1, backgroundColor: "rgba(0,0,0,0.08)", marginVertical: 12 },
+  tagPrimary: {
+    backgroundColor: "#F0FDFA",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  tagPlain: {
+    backgroundColor: "transparent",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: "rgba(0,0,0,0.08)",
+  },
+  separator: {
+    height: 1,
+    backgroundColor: "rgba(0,0,0,0.08)",
+    marginVertical: 12,
+  },
   organizerRow: { flexDirection: "row", alignItems: "center" },
   avatar: { width: 48, height: 48, borderRadius: 24 },
-  msgButton: { backgroundColor: "#F8F9FA", paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8 },
+  msgButton: {
+    backgroundColor: "#F8F9FA",
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
+  },
   infoBlock: { marginTop: 8 },
   rowIconTitle: { flexDirection: "row", alignItems: "center", gap: 8 },
-  iconPlaceholder: { width: 20, height: 20, borderRadius: 4, backgroundColor: "transparent", borderWidth: 1, borderColor: AppColors.primary },
+  iconPlaceholder: {
+    width: 20,
+    height: 20,
+    borderRadius: 4,
+    backgroundColor: "transparent",
+    borderWidth: 1,
+    borderColor: AppColors.primary,
+  },
   imagePreviewWrap: { marginTop: 12, borderRadius: 10, overflow: "hidden" },
   previewImage: { height: 180, width: 345, borderRadius: 10, marginRight: 8 },
-  twoCols: { flexDirection: "row", justifyContent: "space-between", marginTop: 8 },
+  twoCols: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: 8,
+  },
   col: { flex: 1, paddingRight: 8 },
   mutedText: { color: "#717182" },
   section: { marginBottom: 16 },
-  cardItem: { flexDirection: "row", backgroundColor: AppColors.white, borderRadius: 14, padding: 12, marginVertical: 8, shadowColor: "#000", shadowOpacity: 0.03, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
+  cardItem: {
+    flexDirection: "row",
+    backgroundColor: AppColors.white,
+    borderRadius: 14,
+    padding: 12,
+    marginVertical: 8,
+    shadowColor: "#000",
+    shadowOpacity: 0.03,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 1,
+  },
   itemImage: { width: 96, height: 96, borderRadius: 10 },
   itemContent: { flex: 1, marginLeft: 12 },
-  rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 8 },
-  badge: { backgroundColor: "#F0FDFA", paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 },
-  bottomBar: { position: "absolute", left: 0, right: 0, bottom: 0, padding: 16, backgroundColor: "white", borderTopWidth: 1, borderTopColor: "rgba(0,0,0,0.08)", flexDirection: "row" },
+  rowBetween: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: 8,
+  },
+  badge: {
+    backgroundColor: "#F0FDFA",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  bottomBar: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    padding: 16,
+    backgroundColor: "white",
+    borderTopWidth: 1,
+    borderTopColor: "rgba(0,0,0,0.08)",
+    flexDirection: "row",
+  },
 });

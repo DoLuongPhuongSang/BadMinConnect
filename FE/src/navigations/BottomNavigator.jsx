@@ -1,78 +1,67 @@
 import React from "react";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import HomeScreen from "../screens/HomeScreen";
-import SearchScreen from "../screens/SearchScreen";
-import PlayerListScreen from "../screens/PlayerListScreen";
-import ChatScreen from "../screens/ChatScreen";
-import ProfileScreen from "../screens/ProfileScreen";
-import PostSlotScreen from "../screens/PostSlotScreen";
-import { Ionicons } from "@expo/vector-icons";
-import { AppColors } from "../constants/theme.js";
+import { View, TouchableOpacity, Text, StyleSheet } from "react-native";
 import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
-import {
-  View,
-  TouchableOpacity,
-  Text,
-  StyleSheet,
-  Platform,
-} from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { useSelector } from "react-redux";
+
+import HomeScreen from "../screens/HomeScreen";
+import SearchScreen from "../screens/SearchScreen";
+import ChatScreen from "../screens/ChatScreen";
+import ProfileScreen from "../screens/ProfileScreen";
+import PostSlotScreen from "../screens/PostSlotScreen";
+import { AppColors, getTheme } from "../constants/theme";
 
 const Bottom = createBottomTabNavigator();
 
+/* ---------------------- CUSTOM TAB BAR ---------------------- */
 const CustomTabBar = ({ state, descriptors, navigation }) => {
   const insets = useSafeAreaInsets();
   const focusedIndex = state.index;
 
-  const chatIndex = state.routes.findIndex((r) => r.name === "Chat");
-  const isChatActive = focusedIndex === chatIndex;
+  // 🌙 LẤY DARK MODE TỪ REDUX
+  const darkMode = useSelector((state) => state.ui.darkMode);
+  const theme = getTheme(darkMode);
+
+  const activeColor = theme.navActive;
+  const inactiveColor = theme.navInactive;
+  const backgroundColor = theme.navBg;
 
   return (
     <SafeAreaView
       edges={["bottom"]}
       style={[
         styles.tabBarContainer,
-        { paddingBottom: insets.bottom ? insets.bottom : 8 },
-        isChatActive && {
-          backgroundColor: AppColors.primaryDark,
-          borderTopColor: AppColors.primaryDark,
+        {
+          paddingBottom: insets.bottom || 8,
+          backgroundColor,
+          borderTopColor: backgroundColor,
         },
       ]}
     >
       <View style={styles.tabBarRow}>
         {state.routes.map((route, index) => {
+          /* ---------- CENTER FAB ---------- */
           if (route.name === "PostSlot") {
             return (
-              <View
-                key={route.key}
-                style={styles.centerSlot}
-                pointerEvents="box-none"
-              >
+              <View key={route.key} style={styles.centerSlot}>
                 <TouchableOpacity
                   activeOpacity={0.9}
                   onPress={() => navigation.navigate("PostSlot")}
-                  style={styles.fabContainer}
                 >
                   <LinearGradient
                     colors={[AppColors.secondaryLight, AppColors.secondary]}
                     style={styles.fab}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 1 }}
                   >
                     <Text style={styles.fabPlus}>+</Text>
                   </LinearGradient>
                 </TouchableOpacity>
                 <Text
-                  style={[
-                    styles.label,
-                    {
-                      marginTop: 6,
-                      color: isChatActive ? "white" : AppColors.textSecondary,
-                    },
-                  ]}
+                  style={[styles.label, { color: inactiveColor, marginTop: 6 }]}
                 >
                   Đăng slot
                 </Text>
@@ -81,11 +70,10 @@ const CustomTabBar = ({ state, descriptors, navigation }) => {
           }
 
           const { options } = descriptors[route.key];
-          const label = options.tabBarLabel ?? options.title ?? route.name;
+          const label = options.tabBarLabel ?? route.name;
           const isFocused = focusedIndex === index;
 
-          // icon mapping đã sửa
-          let iconName = "home";
+          let iconName = "home-outline";
           if (route.name === "Home")
             iconName = isFocused ? "home" : "home-outline";
           if (route.name === "Search")
@@ -96,63 +84,29 @@ const CustomTabBar = ({ state, descriptors, navigation }) => {
             iconName = isFocused ? "person" : "person-outline";
 
           const onPress = () => {
-            const event = navigation.emit({
-              type: "tabPress",
-              target: route.key,
-              canPreventDefault: true,
-            });
-
-            if (!isFocused && !event.defaultPrevented) {
-              navigation.navigate(route.name);
-            }
+            if (!isFocused) navigation.navigate(route.name);
           };
 
           return (
             <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityState={isFocused ? { selected: true } : {}}
-              accessibilityLabel={options.tabBarAccessibilityLabel}
-              testID={options.tabBarTestID}
+              key={route.key}
               onPress={onPress}
               style={styles.tabItem}
-              key={route.key}
               activeOpacity={0.8}
             >
               <Ionicons
                 name={iconName}
                 size={22}
-                color={
-                  isChatActive
-                    ? isFocused
-                      ? "white"
-                      : "#99A1AF"
-                    : isFocused
-                    ? AppColors.primary
-                    : AppColors.gray500
-                }
+                color={isFocused ? activeColor : inactiveColor}
               />
               <Text
                 style={[
                   styles.label,
-                  {
-                    color: isChatActive
-                      ? isFocused
-                        ? "white"
-                        : "#99A1AF"
-                      : isFocused
-                      ? AppColors.primary
-                      : AppColors.gray500,
-                  },
+                  { color: isFocused ? activeColor : inactiveColor },
                 ]}
               >
                 {label}
               </Text>
-
-              {options.tabBarBadge ? (
-                <View style={styles.badge}>
-                  <Text style={styles.badgeText}>{options.tabBarBadge}</Text>
-                </View>
-              ) : null}
             </TouchableOpacity>
           );
         })}
@@ -161,52 +115,28 @@ const CustomTabBar = ({ state, descriptors, navigation }) => {
   );
 };
 
+/* ---------------------- NAVIGATOR ---------------------- */
 const BottomNavigator = () => {
   return (
     <Bottom.Navigator
       screenOptions={{ headerShown: false }}
       tabBar={(props) => <CustomTabBar {...props} />}
     >
-      <Bottom.Screen
-        name="Home"
-        component={HomeScreen}
-        options={{ tabBarLabel: "Home" }}
-      />
-
-      {/* Đã sửa: Search mở SearchScreen */}
-      <Bottom.Screen
-        name="Search"
-        component={SearchScreen}
-        options={{ tabBarLabel: "Search" }}
-      />
-
-      {/* center action */}
-      <Bottom.Screen
-        name="PostSlot"
-        component={PostSlotScreen}
-        options={{ tabBarLabel: "Đăng slot" }}
-      />
-
-      <Bottom.Screen
-        name="Chat"
-        component={ChatScreen}
-        options={{ tabBarLabel: "Chat" }}
-      />
-
-      <Bottom.Screen
-        name="Profile"
-        component={ProfileScreen}
-        options={{ tabBarLabel: "Profile" }}
-      />
+      <Bottom.Screen name="Home" component={HomeScreen} />
+      <Bottom.Screen name="Search" component={SearchScreen} />
+      <Bottom.Screen name="PostSlot" component={PostSlotScreen} />
+      <Bottom.Screen name="Chat" component={ChatScreen} />
+      <Bottom.Screen name="Profile" component={ProfileScreen} />
     </Bottom.Navigator>
   );
 };
 
+export default BottomNavigator;
+
+/* ---------------------- STYLES ---------------------- */
 const styles = StyleSheet.create({
   tabBarContainer: {
-    backgroundColor: AppColors.white,
     borderTopWidth: 1,
-    borderTopColor: AppColors.border,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: -2 },
     shadowOpacity: 0.06,
@@ -232,50 +162,19 @@ const styles = StyleSheet.create({
   centerSlot: {
     width: 80,
     alignItems: "center",
-    justifyContent: "flex-start",
     marginTop: -10,
-  },
-  fabContainer: {
-    alignItems: "center",
-    justifyContent: "center",
   },
   fab: {
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: AppColors.secondary,
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "#0D532B",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 6,
     elevation: 6,
-    borderWidth: 2,
-    borderColor: "rgba(255,255,255,0.15)",
   },
   fabPlus: {
     color: "white",
     fontSize: 26,
     fontWeight: "700",
   },
-  badge: {
-    position: "absolute",
-    right: 22,
-    top: 6,
-    backgroundColor: AppColors.badgeRed,
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 4,
-  },
-  badgeText: {
-    color: AppColors.white,
-    fontSize: 10,
-    fontWeight: "600",
-  },
 });
-
-export default BottomNavigator;

@@ -15,14 +15,19 @@ import {
   ScrollView,
 } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
-import { AppColors, AppSizes, AppFonts } from "../constants/theme";
+import { AppColors, AppSizes, AppFonts, getTheme } from "../constants/theme";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import groupService from "../services/groupService";
 import chatService from "../services/chatService";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-
+import { useTranslation } from "react-i18next";
+import { useSelector } from "react-redux";
+import { styles as authStyles } from "../styles/authStyles";
 export default function GroupMembersScreen() {
+  const darkMode = useSelector((state) => state.ui.darkMode);
+  const theme = getTheme(darkMode);
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const route = useRoute();
   const { group } = route.params || {};
@@ -52,7 +57,7 @@ export default function GroupMembersScreen() {
       const userJson = await AsyncStorage.getItem("user");
       if (userJson) {
         const user = JSON.parse(userJson);
-        setCurrentUserId(user._id);
+        setCurrentUserId(user.id || user._id);
       }
     } catch (error) {
       console.error("Load current user error:", error);
@@ -77,7 +82,7 @@ export default function GroupMembersScreen() {
       }
     } catch (error) {
       console.error("Fetch members error:", error);
-      Alert.alert("Lỗi", "Không thể tải danh sách thành viên");
+      Alert.alert(t("common.error"), t("groupMembers.loadError"));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -91,25 +96,28 @@ export default function GroupMembersScreen() {
 
   const handleKickMember = (userId, userName) => {
     Alert.alert(
-      "Kick thành viên",
-      `Bạn có chắc chắn muốn kick ${userName} khỏi nhóm?\n\nThành viên sẽ bị xóa khỏi nhóm và không thể truy cập chat nhóm.`,
+      t("groupMembers.alerts.kickTitle"),
+      t("groupMembers.alerts.kickMessage").replace("{userName}", userName),
       [
-        { text: "Hủy", style: "cancel" },
+        { text: t("common.cancel"), style: "cancel" },
         {
-          text: "Kick",
+          text: t("groupMembers.alerts.kickConfirm"),
           style: "destructive",
           onPress: async () => {
             try {
               const response = await groupService.kickMember(groupId, userId);
               if (response.success) {
-                Alert.alert("Thành công", `Đã kick ${userName} khỏi nhóm`);
+                Alert.alert(
+                  t("common.success"),
+                  t("groupMembers.alerts.kickSuccess").replace("{userName}", userName)
+                );
                 fetchMembers();
               }
             } catch (error) {
               console.error("Kick member error:", error);
               Alert.alert(
-                "Lỗi",
-                error.response?.data?.message || "Không thể kick thành viên"
+                t("common.error"),
+                error.response?.data?.message || t("groupMembers.alerts.kickError")
               );
             }
           },
@@ -120,12 +128,12 @@ export default function GroupMembersScreen() {
 
   const handlePromoteToAdmin = (userId, userName) => {
     Alert.alert(
-      "Thăng cấp admin",
-      `Bạn có chắc chắn muốn thăng ${userName} lên admin?\n\nAdmin có quyền:\n• Chỉnh sửa thông tin nhóm\n• Kick thành viên\n• Quản lý nhóm`,
+      t("groupMembers.alerts.promoteTitle"),
+      t("groupMembers.alerts.promoteMessage").replace("{userName}", userName),
       [
-        { text: "Hủy", style: "cancel" },
+        { text: t("common.cancel"), style: "cancel" },
         {
-          text: "Thăng cấp",
+          text: t("groupMembers.alerts.promoteConfirm"),
           onPress: async () => {
             try {
               const response = await groupService.promoteToAdmin(
@@ -134,16 +142,16 @@ export default function GroupMembersScreen() {
               );
               if (response.success) {
                 Alert.alert(
-                  "Thành công",
-                  `${userName} đã được thăng cấp lên admin`
+                  t("common.success"),
+                  t("groupMembers.alerts.promoteSuccess").replace("{userName}", userName)
                 );
                 fetchMembers();
               }
             } catch (error) {
               console.error("Promote error:", error);
               Alert.alert(
-                "Lỗi",
-                error.response?.data?.message || "Không thể thăng cấp"
+                t("common.error"),
+                error.response?.data?.message || t("groupMembers.alerts.promoteError")
               );
             }
           },
@@ -154,12 +162,12 @@ export default function GroupMembersScreen() {
 
   const handleDemoteFromAdmin = (userId, userName) => {
     Alert.alert(
-      "Hạ cấp admin",
-      `Bạn có chắc chắn muốn hạ ${userName} xuống thành viên?\n\nAdmin sẽ mất tất cả quyền quản lý nhóm.`,
+      t("groupMembers.alerts.demoteTitle"),
+      t("groupMembers.alerts.demoteMessage").replace("{userName}", userName),
       [
-        { text: "Hủy", style: "cancel" },
+        { text: t("common.cancel"), style: "cancel" },
         {
-          text: "Hạ cấp",
+          text: t("groupMembers.alerts.demoteConfirm"),
           style: "destructive",
           onPress: async () => {
             try {
@@ -169,16 +177,16 @@ export default function GroupMembersScreen() {
               );
               if (response.success) {
                 Alert.alert(
-                  "Thành công",
-                  `${userName} đã được hạ cấp xuống thành viên`
+                  t("common.success"),
+                  t("groupMembers.alerts.demoteSuccess").replace("{userName}", userName)
                 );
                 fetchMembers();
               }
             } catch (error) {
               console.error("Demote error:", error);
               Alert.alert(
-                "Lỗi",
-                error.response?.data?.message || "Không thể hạ cấp"
+                t("common.error"),
+                error.response?.data?.message || t("groupMembers.alerts.demoteError")
               );
             }
           },
@@ -204,7 +212,7 @@ export default function GroupMembersScreen() {
       }
     } catch (error) {
       console.error("Create conversation error:", error);
-      Alert.alert("Lỗi", "Không thể tạo cuộc trò chuyện");
+      Alert.alert(t("common.error"), t("groupMembers.alerts.chatError"));
     } finally {
       setCreatingChat(false);
     }
@@ -215,14 +223,14 @@ export default function GroupMembersScreen() {
       return (
         <View style={[styles.badge, styles.ownerBadge]}>
           <Ionicons name="star" size={12} color="#FFF" />
-          <Text style={styles.badgeText}>Nhóm trưởng</Text>
+          <Text style={styles.badgeText}>{t("groupMembers.badges.owner")}</Text>
         </View>
       );
     } else if (role === "admin") {
       return (
         <View style={[styles.badge, styles.adminBadge]}>
           <Ionicons name="shield-checkmark" size={12} color="#FFF" />
-          <Text style={styles.badgeText}>Admin</Text>
+          <Text style={styles.badgeText}>{t("groupMembers.badges.admin")}</Text>
         </View>
       );
     }
@@ -277,7 +285,7 @@ export default function GroupMembersScreen() {
             }
           >
             <Ionicons name="arrow-up-circle" size={18} color="#4CAF50" />
-            <Text style={styles.promoteText}>Admin</Text>
+            <Text style={styles.promoteText}>{t("groupMembers.actions.promote")}</Text>
           </TouchableOpacity>
         )}
         {isOwner && item.role === "admin" && (
@@ -288,7 +296,7 @@ export default function GroupMembersScreen() {
             }
           >
             <Ionicons name="arrow-down-circle" size={18} color="#FF9800" />
-            <Text style={styles.demoteText}>Hạ cấp</Text>
+            <Text style={styles.demoteText}>{t("groupMembers.actions.demote")}</Text>
           </TouchableOpacity>
         )}
         {(isAdmin && item.role === "member") ||
@@ -300,7 +308,7 @@ export default function GroupMembersScreen() {
             }
           >
             <Ionicons name="person-remove" size={18} color="#F44336" />
-            <Text style={styles.kickText}>Kick</Text>
+            <Text style={styles.kickText}>{t("groupMembers.actions.kick")}</Text>
           </TouchableOpacity>
         ) : null}
       </View>
@@ -325,7 +333,7 @@ export default function GroupMembersScreen() {
               <Text style={styles.memberName} numberOfLines={1}>
                 {item.fullName || item.username}
               </Text>
-              {isCurrentUser && <Text style={styles.youLabel}>(Bạn)</Text>}
+              {isCurrentUser && <Text style={styles.youLabel}>{t("groupMembers.badges.you")}</Text>}
             </View>
             <Text style={styles.memberUsername} numberOfLines={1}>
               @{item.username}
@@ -366,19 +374,19 @@ export default function GroupMembersScreen() {
       <View style={styles.statItem}>
         <Ionicons name="people" size={20} color="#5F8F3C" />
         <Text style={styles.statNumber}>{stats.total}</Text>
-        <Text style={styles.statLabel}>Thành viên</Text>
+        <Text style={styles.statLabel}>{t("groupMembers.stats.total")}</Text>
       </View>
       <View style={styles.statDivider} />
       <View style={styles.statItem}>
         <Ionicons name="shield-checkmark" size={20} color="#2196F3" />
         <Text style={styles.statNumber}>{stats.admins}</Text>
-        <Text style={styles.statLabel}>Admin</Text>
+        <Text style={styles.statLabel}>{t("groupMembers.stats.admins")}</Text>
       </View>
       <View style={styles.statDivider} />
       <View style={styles.statItem}>
         <Ionicons name="person" size={20} color="#999" />
         <Text style={styles.statNumber}>{stats.members}</Text>
-        <Text style={styles.statLabel}>Member</Text>
+        <Text style={styles.statLabel}>{t("groupMembers.stats.members")}</Text>
       </View>
     </View>
   );
@@ -403,7 +411,7 @@ export default function GroupMembersScreen() {
             selectedFilter === "all" && styles.filterTabTextActive,
           ]}
         >
-          Tất cả ({members.length})
+          {t("groupMembers.filters.all")} ({members.length})
         </Text>
       </TouchableOpacity>
       <TouchableOpacity
@@ -427,7 +435,7 @@ export default function GroupMembersScreen() {
             selectedFilter === "admin" && styles.filterTabTextActive,
           ]}
         >
-          Admin ({stats.admins})
+          {t("groupMembers.filters.admin")} ({stats.admins})
         </Text>
       </TouchableOpacity>
       <TouchableOpacity
@@ -451,7 +459,7 @@ export default function GroupMembersScreen() {
             selectedFilter === "member" && styles.filterTabTextActive,
           ]}
         >
-          Member ({stats.members})
+          {t("groupMembers.filters.member")} ({stats.members})
         </Text>
       </TouchableOpacity>
     </ScrollView>
@@ -461,8 +469,8 @@ export default function GroupMembersScreen() {
     return (
       <SafeAreaView style={styles.container}>
         <ImageBackground
-          source={require("../images/background1.png")}
-          style={styles.backgroundImage}
+          source={theme.backgroundImage1}
+          style={authStyles.background}
           resizeMode="cover"
         >
           <LinearGradient
@@ -477,12 +485,12 @@ export default function GroupMembersScreen() {
             >
               <Ionicons name="arrow-back" size={24} color="#fff" />
             </TouchableOpacity>
-            <Text style={styles.title}>Thành viên</Text>
+            <Text style={styles.title}>{t("groupMembers.title")}</Text>
             <View style={styles.backButton} />
           </LinearGradient>
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color={AppColors.secondary} />
-            <Text style={styles.loadingText}>Đang tải danh sách...</Text>
+            <Text style={styles.loadingText}>{t("groupMembers.loading")}</Text>
           </View>
         </ImageBackground>
       </SafeAreaView>
@@ -492,8 +500,8 @@ export default function GroupMembersScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <ImageBackground
-        source={require("../images/background1.png")}
-        style={styles.backgroundImage}
+        source={theme.backgroundImage1}
+        style={authStyles.background}
         resizeMode="cover"
       >
         <LinearGradient
@@ -508,7 +516,7 @@ export default function GroupMembersScreen() {
           >
             <Ionicons name="arrow-back" size={24} color="#fff" />
           </TouchableOpacity>
-          <Text style={styles.title}>Thành viên</Text>
+          <Text style={styles.title}>{t("groupMembers.title")}</Text>
           <View style={styles.backButton} />
         </LinearGradient>
 
@@ -523,7 +531,7 @@ export default function GroupMembersScreen() {
           />
           <TextInput
             style={styles.searchInput}
-            placeholder="Tìm kiếm thành viên..."
+            placeholder={t("groupMembers.search.placeholder")}
             placeholderTextColor={AppColors.textSecondary}
             value={searchQuery}
             onChangeText={setSearchQuery}
@@ -567,12 +575,12 @@ export default function GroupMembersScreen() {
               />
               <Text style={styles.emptyText}>
                 {searchQuery
-                  ? "Không tìm thấy thành viên"
-                  : "Chưa có thành viên nào"}
+                  ? t("groupMembers.empty.search")
+                  : t("groupMembers.empty.noMembers")}
               </Text>
               {searchQuery && (
                 <Text style={styles.emptySubtext}>
-                  Thử tìm kiếm với từ khóa khác
+                  {t("groupMembers.empty.searchSubtext")}
                 </Text>
               )}
             </View>
@@ -582,7 +590,7 @@ export default function GroupMembersScreen() {
         {creatingChat && (
           <View style={styles.creatingOverlay}>
             <ActivityIndicator size="large" color={AppColors.secondary} />
-            <Text style={styles.creatingText}>Đang tạo cuộc trò chuyện...</Text>
+            <Text style={styles.creatingText}>{t("groupMembers.creating")}</Text>
           </View>
         )}
       </ImageBackground>

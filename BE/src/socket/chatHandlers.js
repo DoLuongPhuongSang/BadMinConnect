@@ -177,34 +177,46 @@ module.exports = (io, socket) => {
       // Clear typing indicator when message is sent
       clearTypingIndicator(io, conversationId, socket.userId);
 
-      // Get all participants except sender
-      const recipientIds = conversation.participants.filter(
-        participantId => participantId.toString() !== socket.userId.toString()
-      );
+      // Get public keys for ALL participants (including sender)
+      // Sender also needs encrypted version to decrypt their own message later
+      const allParticipantIds = conversation.participants.map(p => p.toString());
 
-      // Get public keys for all recipients
-      const recipients = await User.find({
-        _id: { $in: recipientIds }
-      }).select('publicKey');
+      const participants = await User.find({
+        _id: { $in: allParticipantIds }
+      }).select('_id publicKey');
 
-      // Encrypt message for each recipient using their public key
-      const encryptedContent = recipients.map(recipient => {
+      // Filter out participants without publicKey and log warning
+      const validParticipants = participants.filter(p => {
+        if (!p.publicKey) {
+          console.warn(`⚠️ User ${p._id} has no publicKey - skipping encryption`);
+          return false;
+        }
+        return true;
+      });
+
+      if (validParticipants.length === 0) {
+        return socket.emit("error", {
+          message: "No participants have encryption keys. Please update all participants to support E2EE."
+        });
+      }
+
+      // Encrypt message for each participant using their public key
+      const encryptedContent = validParticipants.map(participant => {
         try {
-          const encrypted = encryptMessageAsymmetric(content, recipient.publicKey);
+          const encrypted = encryptMessageAsymmetric(content, participant.publicKey);
           return {
-            recipientId: recipient._id,
+            recipientId: participant._id,
             content: encrypted
           };
         } catch (error) {
-          console.error(`Failed to encrypt for recipient ${recipient._id}:`, error);
-          // Skip this recipient if encryption fails
+          console.error(`Failed to encrypt for participant ${participant._id}:`, error);
           return null;
         }
       }).filter(Boolean); // Remove null entries
 
       if (encryptedContent.length === 0) {
         return socket.emit("error", {
-          message: "Failed to encrypt message for any recipients"
+          message: "Failed to encrypt message for any participants"
         });
       }
 

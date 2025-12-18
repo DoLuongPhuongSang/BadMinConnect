@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState } from "react";
 import {
   StyleSheet,
   Text,
@@ -9,108 +9,80 @@ import {
   TextInput,
   SafeAreaView,
 } from "react-native";
-import { AppColors } from "../constants/theme";
+import { AppColors, getTheme } from "../constants/theme";
+import { useSelector } from "react-redux";
 import AppHeader from "../components/AppHeader";
 import Toast from "react-native-toast-message";
-import socketService from "../services/socketService";
-import { notificationService } from "../services/notificationService";
+import { io } from "socket.io-client";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useTranslation } from "react-i18next";
 
 const HomeScreen = ({ navigation }) => {
+  const [notifications, setNotifications] = useState([]);
+  const { t } = useTranslation();
   const [unreadCount, setUnreadCount] = useState(0);
+  const darkMode = useSelector((state) => state.ui.darkMode);
+  const theme = getTheme(darkMode);
 
-  // -----------------------------
-  // Fetch unread count on mount
-  // -----------------------------
-  const fetchUnreadCount = useCallback(async () => {
-    try {
-      const count = await notificationService.getUnreadCount();
-      setUnreadCount(count);
-    } catch (error) {
-      console.error("Fetch unread count error:", error);
-    }
+  useEffect(() => {
+    const initSocket = async () => {
+      const token = await AsyncStorage.getItem("token");
+      if (!token) return;
+
+      const socket = io("http://10.121.237.85:3000", {
+        auth: { token },
+        transports: ["websocket"],
+      });
+
+      socket.on("connect", () => console.log("Socket connected:", socket.id));
+
+      socket.on("notification", (data) => {
+        // Hiển thị Toast
+        Toast.show({
+          type:
+            data.type === "chat"
+              ? "info"
+              : data.type === "booking"
+              ? "success"
+              : "info",
+          text1: data.title,
+          text2: data.body,
+          position: "top",
+          visibilityTime: 4000,
+        });
+
+        // Lưu vào danh sách notifications và tăng badge
+        setNotifications((prev) => [data, ...prev]);
+        setUnreadCount((prev) => prev + 1);
+      });
+
+      socket.on("disconnect", () => console.log("Socket disconnected"));
+    };
+
+    initSocket();
   }, []);
-
-  useEffect(() => {
-    fetchUnreadCount();
-  }, [fetchUnreadCount]);
-
-  // -----------------------------
-  // Socket.io realtime notification - sử dụng socketService tập trung
-  // -----------------------------
-  useEffect(() => {
-    let unsubscribeNotification = null;
-
-    const setupSocket = async () => {
-      try {
-        // Đảm bảo socket đã kết nối
-        await socketService.connect();
-
-        // Lắng nghe notification event
-        unsubscribeNotification = notificationService.setupNotificationListener(
-          (data) => {
-            // Hiển thị Toast
-            Toast.show({
-              type:
-                data.type === "chat"
-                  ? "info"
-                  : data.type === "booking"
-                  ? "success"
-                  : "info",
-              text1: data.title,
-              text2: data.body,
-              position: "top",
-              visibilityTime: 4000,
-            });
-
-            socket.on("notification", (data) => {
-              // Hiển thị Toast
-              Toast.show({
-                type:
-                  data.type === "chat"
-                    ? "info"
-                    : data.type === "booking"
-                    ? "success"
-                    : "info",
-                text1: data.title,
-                text2: data.body,
-                position: "top",
-                visibilityTime: 4000,
-              });
-
-              // Lưu vào danh sách notifications và tăng badge
-              setNotifications((prev) => [data, ...prev]);
-              setUnreadCount((prev) => prev + 1);
-            });
-
-            socket.on("disconnect", () => console.log("Socket disconnected"));
-            // Cập nhật unread count
-            fetchUnreadCount();
-          }
-        );
-      } catch (error) {
-        console.error("Setup socket notification error:", error);
-      }
-    };
-
-    setupSocket();
-
-    // Cleanup
-    return () => {
-      if (unsubscribeNotification) {
-        unsubscribeNotification();
-      }
-    };
-  }, [fetchUnreadCount]);
 
   // -----------------------------
   // Dữ liệu mẫu
   // -----------------------------
   const categories = [
-    { id: 1, title: "Slot vãng lai", color: "#E8FF38", borderColor: "#DEDE32" },
-    { id: 2, title: "Sân cầu lông", color: "#7EFF4F", borderColor: "#00A71F" },
+    {
+      id: 1,
+      title: t("home.categories.walkinSlots"),
+      color: "#E8FF38",
+      borderColor: "#DEDE32",
+      route: "SlotListScreen"
+    },
+    {
+      id: 2,
+      title: t("home.categories.courts"),
+      color: "#7EFF4F",
+      borderColor: "#00A71F",
+      route: "CourtList" 
+    },
     {
       id: 3,
-      title: "Nhóm cầu lông",
+      title: t("home.categories.groups"),
       color: "#5990FF",
       borderColor: "#002687",
       route: "GroupListScreen",
@@ -130,17 +102,14 @@ const HomeScreen = ({ navigation }) => {
   ];
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.cardBg }]}>
       {/* Header */}
       <AppHeader
-        title="BadMinConnect"
+        title={t("home.title")}
         unread={unreadCount}
         onPressNotifications={() => {
-          navigation.navigate("NotificationsScreen");
-          // Refresh unread count after navigating back
-          setTimeout(() => {
-            fetchUnreadCount();
-          }, 500);
+          navigation.navigate("NotificationsScreen", { notifications });
+          setUnreadCount(0);
         }}
       />
 
@@ -172,14 +141,26 @@ const HomeScreen = ({ navigation }) => {
                   style={styles.categoryIcon}
                 />
               </View>
-              <Text style={styles.categoryText}>{category.title}</Text>
+              <Text style={[styles.categoryText, { color: theme.textPrimary }]}>
+                {category.title}
+              </Text>
             </TouchableOpacity>
           ))}
         </View>
 
         {/* Nearby Slots */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Slot vãng lai sân ở gần</Text>
+        <View
+          style={[
+            styles.section,
+            {
+              backgroundColor: theme.sectionBg,
+              borderColor: darkMode ? AppColors.borderDark : AppColors.black,
+            },
+          ]}
+        >
+          <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>
+            {t("home.sections.nearbySlots")}
+          </Text>
           <View style={styles.locationList}>
             {nearbySlots.map((loc, index) => (
               <View key={index}>
@@ -191,7 +172,11 @@ const HomeScreen = ({ navigation }) => {
                     source={{ uri: "https://placehold.co/20x20" }}
                     style={styles.locationIcon}
                   />
-                  <Text style={styles.locationText}>{loc}</Text>
+                  <Text
+                    style={[styles.locationText, { color: theme.textPrimary }]}
+                  >
+                    {loc}
+                  </Text>
                 </TouchableOpacity>
                 {index < nearbySlots.length - 1 && (
                   <View style={styles.separator} />
@@ -202,8 +187,18 @@ const HomeScreen = ({ navigation }) => {
         </View>
 
         {/* VIP Slots */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Slot đăng tin VIP</Text>
+        <View
+          style={[
+            styles.section,
+            {
+              backgroundColor: theme.sectionBg,
+              borderColor: darkMode ? AppColors.borderDark : AppColors.black,
+            },
+          ]}
+        >
+          <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>
+            {t("home.sections.vipSlots")}
+          </Text>
           <View style={styles.locationList}>
             {vipSlots.map((loc, index) => (
               <View key={index}>
@@ -215,7 +210,11 @@ const HomeScreen = ({ navigation }) => {
                     source={{ uri: "https://placehold.co/20x20" }}
                     style={styles.locationIcon}
                   />
-                  <Text style={styles.locationText}>{loc}</Text>
+                  <Text
+                    style={[styles.locationText, { color: theme.textPrimary }]}
+                  >
+                    {loc}
+                  </Text>
                 </TouchableOpacity>
                 {index < vipSlots.length - 1 && (
                   <View style={styles.separator} />
@@ -225,52 +224,6 @@ const HomeScreen = ({ navigation }) => {
           </View>
         </View>
       </ScrollView>
-
-      {/* Quick access to Courts list for testing */}
-      <View
-        style={{
-          padding: 12,
-          borderTopWidth: 1,
-          borderColor: "#EEE",
-          backgroundColor: AppColors.white,
-        }}
-      >
-        <TouchableOpacity
-          style={{
-            backgroundColor: AppColors.primary,
-            padding: 12,
-            borderRadius: 10,
-            alignItems: "center",
-          }}
-          onPress={() => navigation.navigate("CourtList")}
-        >
-          <Text style={{ color: "#fff", fontWeight: "700" }}>
-            Danh sách sân
-          </Text>
-        </TouchableOpacity>
-      </View>
-      <View
-        style={{
-          padding: 12,
-          borderTopWidth: 1,
-          borderColor: "#EEE",
-          backgroundColor: AppColors.white,
-        }}
-      >
-        <TouchableOpacity
-          style={{
-            backgroundColor: AppColors.primary,
-            padding: 12,
-            borderRadius: 10,
-            alignItems: "center",
-          }}
-          onPress={() => navigation.navigate("GroupListScreen")}
-        >
-          <Text style={{ color: "#fff", fontWeight: "700" }}>
-            Danh sách nhóm
-          </Text>
-        </TouchableOpacity>
-      </View>
 
       {/* Toast */}
       <Toast />

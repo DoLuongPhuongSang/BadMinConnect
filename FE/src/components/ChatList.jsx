@@ -14,6 +14,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { AppColors, AppSizes, AppFonts } from "../constants/theme.js";
 import { useConversations } from "../hooks/useChat";
 import NewChatModal from "./NewChatModal";
+import { useSelector } from "react-redux";
+import { getTheme } from "../constants/theme";
 
 const TABS = [
   { id: "all", label: "Tất cả" },
@@ -23,6 +25,9 @@ const TABS = [
 ];
 
 export default function ChatList({ onSelectChat }) {
+  const darkMode = useSelector((state) => state.ui.darkMode);
+  const theme = getTheme(darkMode);
+
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState("all");
   const [showNewChatModal, setShowNewChatModal] = useState(false);
@@ -101,7 +106,7 @@ export default function ChatList({ onSelectChat }) {
 
         <View style={styles.chatContent}>
           <View style={styles.chatHeader}>
-            <Text style={styles.chatName} numberOfLines={1}>
+            <Text style={[styles.chatName, { color: theme.textPrimary }]} numberOfLines={1}>
               {name}
             </Text>
             {item.type !== "personal" && (
@@ -112,7 +117,7 @@ export default function ChatList({ onSelectChat }) {
               </View>
             )}
           </View>
-          <Text style={styles.chatMessage} numberOfLines={1}>
+          <Text style={[styles.chatMessage, { color: theme.textSecondary }]} numberOfLines={1}>
             {lastMessage}
           </Text>
         </View>
@@ -137,8 +142,23 @@ export default function ChatList({ onSelectChat }) {
         size={64}
         color={AppColors.gray400}
       />
-      <Text style={styles.emptyText}>Không tìm thấy cuộc trò chuyện</Text>
-      <Text style={styles.emptySubtext}>Hãy thử tìm kiếm với từ khóa khác</Text>
+      <Text
+        style={[
+          styles.emptyText,
+          { color: theme.textPrimary },
+        ]}
+      >
+        Không tìm thấy cuộc trò chuyện
+      </Text>
+
+      <Text
+        style={[
+          styles.emptySubtext,
+          { color: theme.textSecondary },
+        ]}
+      >
+        Hãy thử tìm kiếm với từ khóa khác
+      </Text>
     </View>
   );
 

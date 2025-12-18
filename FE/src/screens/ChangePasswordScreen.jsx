@@ -9,6 +9,7 @@ import {
   Alert,
   KeyboardAvoidingView,
   Platform,
+  Text
 } from "react-native";
 import { Typography } from "../components/ui/Typography";
 import { Button } from "../components/ui/Button";
@@ -17,8 +18,12 @@ import { useNavigation } from "@react-navigation/native";
 import { styles as authStyles } from "../styles/authStyles";
 import useForm from "../hooks/useForm";
 import Logo from "../images/Logo_dk_dn_qmk.svg";
+import { useSelector } from "react-redux";
+import { getTheme } from "../constants/theme";
 
 export default function ChangePasswordScreen() {
+  const darkMode = useSelector((state) => state.ui.darkMode);
+  const theme = getTheme(darkMode);
   const navigation = useNavigation();
   const [isLoading, setIsLoading] = useState(false);
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
@@ -85,11 +90,11 @@ export default function ChangePasswordScreen() {
       style={{ flex: 1 }}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <ImageBackground
-        source={require("../images/background1.png")}
-        style={authStyles.background}
-        resizeMode="cover"
-      >
+        <ImageBackground
+          source={theme.backgroundImage}
+          style={authStyles.background}
+          resizeMode="cover"
+        >
         <ScrollView
           contentContainerStyle={authStyles.scrollContent}
           keyboardShouldPersistTaps="handled"
@@ -98,18 +103,33 @@ export default function ChangePasswordScreen() {
             <Logo width={120} height={120} />
           </View>
 
-          <Typography variant="heading1" style={authStyles.headingCenter}>
+          <Typography variant="heading1"             
+            style={[
+              authStyles.headingCenter,
+              { color: theme.textheading},
+            ]}>
             ĐỔI MẬT KHẨU
           </Typography>
 
-          <Typography variant="regularText" style={authStyles.smallTextCenter}>
+          <Typography variant="regularText" 
+            style={[
+              authStyles.smallTextCenter,
+              { color: theme.textPrimary},
+            ]}
+          >
             Vui lòng nhập mật khẩu hiện tại và mật khẩu mới của bạn
           </Typography>
 
           <View style={authStyles.passwordContainer}>
             <Input
               ref={inputRefs.currentPassword}
-              label="Mật khẩu hiện tại"
+              label={
+                <View>
+                  <Text style={[styles.labelText, { color: theme.textPrimary }]}>
+                    Mật khẩu hiện tại
+                  </Text>
+                </View>
+              }  
               placeholder="Nhập mật khẩu hiện tại"
               secureTextEntry={!showCurrentPassword}
               value={values.currentPassword}
@@ -137,7 +157,13 @@ export default function ChangePasswordScreen() {
 
           <View style={authStyles.passwordContainer}>
             <Input
-              label="Mật khẩu mới"
+              label={
+                <View>
+                  <Text style={[styles.labelText, { color: theme.textPrimary }]}>
+                    Mật khẩu mới
+                  </Text>
+                </View>
+              }  
               placeholder="Nhập mật khẩu mới"
               secureTextEntry={!showNewPassword}
               value={values.newPassword}
@@ -165,7 +191,13 @@ export default function ChangePasswordScreen() {
 
           <View style={authStyles.passwordContainer}>
             <Input
-              label="Xác nhận mật khẩu mới"
+              label={
+                <View>
+                  <Text style={[styles.labelText, { color: theme.textPrimary }]}>
+                    Xác nhận mật khẩu mới
+                  </Text>
+                </View>
+              }  
               placeholder="Nhập lại mật khẩu mới"
               secureTextEntry={!showConfirmPassword}
               value={values.confirmPassword}
@@ -213,6 +245,9 @@ export default function ChangePasswordScreen() {
             title={isLoading ? "Đang lưu..." : "Đổi mật khẩu"}
             onPress={handleSubmit(onSubmit)}
             disabled={isLoading}
+            style={{
+              backgroundColor: theme.primary,
+            }}
           />
 
           <Typography variant="smallText" style={authStyles.smallTextCenter}>
@@ -249,5 +284,10 @@ const styles = StyleSheet.create({
   requirementText: {
     color: "#666",
     marginBottom: 4,
+  },
+  labelText: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#333",
   },
 });

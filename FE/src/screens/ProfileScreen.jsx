@@ -20,14 +20,20 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import { useCallback } from "react";
+import { useSelector } from "react-redux";
+import { toggleDarkMode } from "../../store/reducers/uiReducer";
+import i18n from "../localization/i18n";
+import { useTranslation } from "react-i18next";
+import { levelToDisplay } from "../utils/levelMapping";
 
 const ProfileScreen = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigation = useNavigation();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const darkMode = useSelector((state) => state.ui.darkMode);
   const [languageModalVisible, setLanguageModalVisible] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [selectedLanguage, setSelectedLanguage] = useState("vi");
 
@@ -62,9 +68,13 @@ const ProfileScreen = () => {
       const savedNotifications = await AsyncStorage.getItem("notifications");
       const savedLanguage = await AsyncStorage.getItem("language");
 
-      if (savedDarkMode !== null) setDarkMode(savedDarkMode === "true");
+      if (savedDarkMode !== null) {
+        dispatch(toggleDarkMode(savedDarkMode === "true"));
+      }
+
       if (savedNotifications !== null)
         setNotificationsEnabled(savedNotifications === "true");
+
       if (savedLanguage !== null) setSelectedLanguage(savedLanguage);
     } catch (error) {
       console.error("Failed to load settings:", error);
@@ -80,14 +90,8 @@ const ProfileScreen = () => {
   };
 
   const handleToggleDarkMode = async (value) => {
-    setDarkMode(value);
+    dispatch(toggleDarkMode(value));
     await AsyncStorage.setItem("darkMode", value.toString());
-    Alert.alert(
-      "Thông báo",
-      `Chế độ ${
-        value ? "tối" : "sáng"
-      } sẽ được áp dụng sau khi khởi động lại app`
-    );
   };
 
   const handleToggleNotifications = async (value) => {
@@ -96,8 +100,9 @@ const ProfileScreen = () => {
   };
 
   const handleSelectLanguage = async (lang) => {
+    await i18n.changeLanguage(lang);
+    await AsyncStorage.setItem("LANGUAGE", lang);
     setSelectedLanguage(lang);
-    await AsyncStorage.setItem("language", lang);
     setLanguageModalVisible(false);
     Alert.alert(
       "Thông báo",
@@ -105,14 +110,26 @@ const ProfileScreen = () => {
     );
   };
 
+  // Theme values derived from darkMode (used for dynamic styling)
+  const theme = {
+    headerBg: darkMode ? "rgba(20, 20, 20, 0.15)" : "rgba(204, 250, 190, 0.85)",
+    sectionBg: darkMode
+      ? "rgba(20, 20, 20, 0.15)"
+      : "rgba(204, 250, 190, 0.85)",
+    cardBg: darkMode ? "rgba(20, 20, 20, 0.15)" : AppColors.white,
+    textPrimary: darkMode ? "#FFFFFF" : AppColors.textPrimary,
+    textSecondary: darkMode ? "#99A1AF" : AppColors.textSecondary,
+    iconBg: darkMode ? AppColors.primaryDark : AppColors.secondary,
+  };
+
   const handleLogout = async () => {
-    Alert.alert("Đăng xuất", "Bạn có chắc chắn muốn đăng xuất?", [
+    Alert.alert(t("profile.logout.title"), t("profile.logout.message"), [
       {
-        text: "Hủy",
+        text: t("common.cancel"),
         style: "cancel",
       },
       {
-        text: "Đăng xuất",
+        text: t("profile.logout.button"),
         style: "destructive",
         onPress: async () => {
           try {
@@ -130,12 +147,12 @@ const ProfileScreen = () => {
   const menuItems = [
     {
       icon: "person-outline",
-      label: "Chỉnh sửa thông tin",
+      label: t("profile.account.editProfile"),
       onPress: handleEditProfile,
     },
     {
       icon: "key-outline",
-      label: "Đổi mật khẩu",
+      label: t("profile.account.changePassword"),
       onPress: handleChangePassword,
     },
   ];
@@ -143,23 +160,23 @@ const ProfileScreen = () => {
   const settingsItems = [
     {
       icon: "moon-outline",
-      label: "Chế độ tối",
+      label: t("profile.settings.darkMode"),
       type: "toggle",
       value: darkMode,
       onToggle: handleToggleDarkMode,
     },
     {
       icon: "notifications-outline",
-      label: "Thông báo",
+      label: t("profile.settings.notifications"),
       type: "toggle",
       value: notificationsEnabled,
       onToggle: handleToggleNotifications,
     },
     {
       icon: "language-outline",
-      label: "Ngôn ngữ",
+      label: t("profile.settings.language"),
       type: "navigate",
-      value: selectedLanguage === "vi" ? "Tiếng Việt" : "English",
+      value: t(`profile.languages.${selectedLanguage}`),
       onPress: () => setLanguageModalVisible(true),
     },
   ];
@@ -167,19 +184,21 @@ const ProfileScreen = () => {
   const otherItems = [
     {
       icon: "shield-checkmark-outline",
-      label: "Bảo mật & Quyền riêng tư",
-      onPress: () => Alert.alert("Thông báo", "Tính năng đang phát triển"),
+      label: t("profile.other.security"),
+      onPress: () =>
+        Alert.alert(t("common.notification"), "Tính năng đang phát triển"),
     },
     {
       icon: "help-circle-outline",
-      label: "Trợ giúp & Hỗ trợ",
-      onPress: () => Alert.alert("Thông báo", "Tính năng đang phát triển"),
+      label: t("profile.other.help"),
+      onPress: () =>
+        Alert.alert(t("common.notification"), "Tính năng đang phát triển"),
     },
     {
       icon: "information-circle-outline",
-      label: "Về BadminConnect",
+      label: t("profile.other.about"),
       onPress: () =>
-        Alert.alert("BadminConnect", "Version 1.0.0\nE2EE Chat Application"),
+        Alert.alert("BadminConnect", t("profile.other.aboutContent")),
     },
   ];
 
@@ -187,7 +206,7 @@ const ProfileScreen = () => {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.loadingContainer}>
-          <Text style={styles.loadingText}>Đang tải...</Text>
+          <Text style={styles.loadingText}>{t("common.loading")}</Text>
         </View>
       </SafeAreaView>
     );
@@ -196,7 +215,7 @@ const ProfileScreen = () => {
   return (
     <SafeAreaView style={styles.container}>
       <ImageBackground
-        source={require("../images/background1.png")}
+        source={require("../images/background.png")}
         style={styles.backgroundImage}
         resizeMode="cover"
       >
@@ -204,7 +223,7 @@ const ProfileScreen = () => {
           style={styles.scrollView}
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.header}>
+          <View style={[styles.header, { backgroundColor: theme.headerBg }]}>
             <View style={styles.avatarContainer}>
               {user?.avatar ? (
                 <Image source={{ uri: user.avatar }} style={styles.avatar} />
@@ -220,7 +239,7 @@ const ProfileScreen = () => {
             </View>
 
             <Text style={styles.name}>
-              {user?.fullName || user?.username || "Người dùng"}
+              {user?.fullName || user?.username || t("profile.defaultUser")}
             </Text>
             <Text style={styles.email}>{user?.email || ""}</Text>
 
@@ -231,7 +250,9 @@ const ProfileScreen = () => {
                   size={AppSizes.iconSm}
                   color={AppColors.primary}
                 />
-                <Text style={styles.badgeText}>{user.level}</Text>
+                <Text style={styles.badgeText}>
+                  {levelToDisplay(user.level, t)}
+                </Text>
               </View>
             )}
 
@@ -247,25 +268,36 @@ const ProfileScreen = () => {
             )}
           </View>
 
-          <View style={styles.statsContainer}>
+          <View
+            style={[
+              styles.statsContainer,
+              { backgroundColor: theme.sectionBg },
+            ]}
+          >
             <View style={styles.statItem}>
               <Text style={styles.statValue}>0</Text>
-              <Text style={styles.statLabel}>Sân đã đặt</Text>
+              <Text style={styles.statLabel}>
+                {t("profile.stats.bookedCourts")}
+              </Text>
             </View>
             <View style={styles.statDivider} />
             <View style={styles.statItem}>
               <Text style={styles.statValue}>0</Text>
-              <Text style={styles.statLabel}>Trận đấu</Text>
+              <Text style={styles.statLabel}>{t("profile.stats.matches")}</Text>
             </View>
             <View style={styles.statDivider} />
             <View style={styles.statItem}>
               <Text style={styles.statValue}>0</Text>
-              <Text style={styles.statLabel}>Bạn bè</Text>
+              <Text style={styles.statLabel}>{t("profile.stats.friends")}</Text>
             </View>
           </View>
 
-          <View style={styles.menuSection}>
-            <Text style={styles.sectionTitle}>Tài khoản</Text>
+          <View
+            style={[styles.menuSection, { backgroundColor: theme.sectionBg }]}
+          >
+            <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>
+              {t("profile.sections.account")}
+            </Text>
             {menuItems.map((item, index) => (
               <TouchableOpacity
                 key={index}
@@ -274,14 +306,23 @@ const ProfileScreen = () => {
                 activeOpacity={0.7}
               >
                 <View style={styles.menuItemLeft}>
-                  <View style={styles.menuIconContainer}>
+                  <View
+                    style={[
+                      styles.menuIconContainer,
+                      { backgroundColor: theme.iconBg },
+                    ]}
+                  >
                     <Ionicons
                       name={item.icon}
                       size={AppSizes.iconMd}
                       color={AppColors.white}
                     />
                   </View>
-                  <Text style={styles.menuLabel}>{item.label}</Text>
+                  <Text
+                    style={[styles.menuLabel, { color: theme.textPrimary }]}
+                  >
+                    {item.label}
+                  </Text>
                 </View>
                 <Ionicons
                   name="chevron-forward"
@@ -292,19 +333,32 @@ const ProfileScreen = () => {
             ))}
           </View>
 
-          <View style={styles.menuSection}>
-            <Text style={styles.sectionTitle}>Cài đặt</Text>
+          <View
+            style={[styles.menuSection, { backgroundColor: theme.sectionBg }]}
+          >
+            <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>
+              Cài đặt
+            </Text>
             {settingsItems.map((item, index) => (
               <View key={index} style={styles.menuItem}>
                 <View style={styles.menuItemLeft}>
-                  <View style={styles.menuIconContainer}>
+                  <View
+                    style={[
+                      styles.menuIconContainer,
+                      { backgroundColor: theme.iconBg },
+                    ]}
+                  >
                     <Ionicons
                       name={item.icon}
                       size={AppSizes.iconMd}
                       color={AppColors.white}
                     />
                   </View>
-                  <Text style={styles.menuLabel}>{item.label}</Text>
+                  <Text
+                    style={[styles.menuLabel, { color: theme.textPrimary }]}
+                  >
+                    {item.label}
+                  </Text>
                 </View>
                 {item.type === "toggle" ? (
                   <Switch
@@ -324,7 +378,14 @@ const ProfileScreen = () => {
                     style={styles.languageButton}
                     activeOpacity={0.7}
                   >
-                    <Text style={styles.languageValue}>{item.value}</Text>
+                    <Text
+                      style={[
+                        styles.languageValue,
+                        { color: theme.textSecondary },
+                      ]}
+                    >
+                      {item.value}
+                    </Text>
                     <Ionicons
                       name="chevron-forward"
                       size={AppSizes.iconSm}
@@ -336,8 +397,12 @@ const ProfileScreen = () => {
             ))}
           </View>
 
-          <View style={styles.menuSection}>
-            <Text style={styles.sectionTitle}>Khác</Text>
+          <View
+            style={[styles.menuSection, { backgroundColor: theme.sectionBg }]}
+          >
+            <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>
+              Khác
+            </Text>
             {otherItems.map((item, index) => (
               <TouchableOpacity
                 key={index}
@@ -346,14 +411,23 @@ const ProfileScreen = () => {
                 activeOpacity={0.7}
               >
                 <View style={styles.menuItemLeft}>
-                  <View style={styles.menuIconContainer}>
+                  <View
+                    style={[
+                      styles.menuIconContainer,
+                      { backgroundColor: theme.iconBg },
+                    ]}
+                  >
                     <Ionicons
                       name={item.icon}
                       size={AppSizes.iconMd}
                       color={AppColors.white}
                     />
                   </View>
-                  <Text style={styles.menuLabel}>{item.label}</Text>
+                  <Text
+                    style={[styles.menuLabel, { color: theme.textPrimary }]}
+                  >
+                    {item.label}
+                  </Text>
                 </View>
                 <Ionicons
                   name="chevron-forward"
@@ -374,12 +448,14 @@ const ProfileScreen = () => {
               size={AppSizes.iconMd}
               color={AppColors.error}
             />
-            <Text style={styles.logoutText}>Đăng xuất</Text>
+            <Text style={styles.logoutText}>{t("profile.logout.button")}</Text>
           </TouchableOpacity>
 
           <View style={styles.footer}>
-            <Text style={styles.footerText}>BadminConnect v1.0.0</Text>
-            <Text style={styles.footerText}>© 2024 All rights reserved</Text>
+            <Text style={styles.footerText}>{t("profile.footer.version")}</Text>
+            <Text style={styles.footerText}>
+              {t("profile.footer.copyright")}
+            </Text>
           </View>
         </ScrollView>
       </ImageBackground>
@@ -393,7 +469,9 @@ const ProfileScreen = () => {
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Chọn ngôn ngữ</Text>
+              <Text style={styles.modalTitle}>
+                {t("profile.languageModal.title")}
+              </Text>
               <TouchableOpacity onPress={() => setLanguageModalVisible(false)}>
                 <Ionicons
                   name="close"
@@ -411,7 +489,9 @@ const ProfileScreen = () => {
                 ]}
                 onPress={() => handleSelectLanguage("vi")}
               >
-                <Text style={styles.languageOptionText}>Tiếng Việt</Text>
+                <Text style={styles.languageOptionText}>
+                  {t("profile.languages.vi")}
+                </Text>
                 {selectedLanguage === "vi" && (
                   <Ionicons
                     name="checkmark-circle"
@@ -428,7 +508,9 @@ const ProfileScreen = () => {
                 ]}
                 onPress={() => handleSelectLanguage("en")}
               >
-                <Text style={styles.languageOptionText}>English</Text>
+                <Text style={styles.languageOptionText}>
+                  {t("profile.languages.en")}
+                </Text>
                 {selectedLanguage === "en" && (
                   <Ionicons
                     name="checkmark-circle"
@@ -468,7 +550,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    backgroundColor: "rgba(204, 250, 190, 0.85)",
+    // backgroundColor: "rgba(204, 250, 190, 0.85)",
     alignItems: "center",
     paddingTop: AppSizes.xxl,
     paddingBottom: AppSizes.xl,

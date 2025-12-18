@@ -13,8 +13,10 @@ import { useNavigation } from "@react-navigation/native";
 import { AppColors, AppSizes } from "../constants/theme";
 import { Typography } from "../components/ui/Typography";
 import { notificationService } from "../services/notificationService";
+import { useTranslation } from "react-i18next";
 
 const NotificationsScreen = () => {
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -120,7 +122,7 @@ const NotificationsScreen = () => {
     <SafeAreaView style={styles.wrapper}>
       <View style={styles.header}>
         <Typography variant="heading2" style={styles.headerTitle}>
-          Thông báo
+          {t("notifications.title")}
         </Typography>
       </View>
 
@@ -138,7 +140,7 @@ const NotificationsScreen = () => {
           }
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
-              <Text style={styles.emptyText}>Chưa có thông báo nào</Text>
+              <Text style={styles.emptyText}>{t("notifications.empty")}</Text>
             </View>
           }
           refreshControl={

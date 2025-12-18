@@ -3,6 +3,8 @@ import "react-native-get-random-values";
 import CryptoJS from "crypto-js";
 import jsrsasign from "jsrsasign";
 import keyStorage from "./sqliteKeyStorage";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import forge from "node-forge";
 
 /**
  * Asymmetric E2EE Crypto Utilities for Frontend
@@ -117,15 +119,24 @@ export const decryptMessageAsymmetric = (encryptedMessage, privateKey) => {
   }
 
   try {
-    // Load private key
-    const rsaKey = jsrsasign.KEYUTIL.getKey(privateKey);
+    // Parse PEM private key
+    const privateKeyObj = forge.pki.privateKeyFromPem(privateKey);
 
-    // Decrypt using RSA-OAEP padding
-    const decrypted = rsaKey.decrypt(encryptedMessage, 'RSAOAEP');
+    // Decode base64 encrypted message to bytes
+    const encryptedBytes = forge.util.decode64(encryptedMessage);
 
-    if (!decrypted) {
+    // Decrypt using RSA-OAEP with SHA256
+    // This matches backend: RSA_PKCS1_OAEP_PADDING with oaepHash: 'sha256'
+    const decryptedBytes = privateKeyObj.decrypt(encryptedBytes, 'RSA-OAEP', {
+      md: forge.md.sha256.create(),
+    });
+
+    if (!decryptedBytes) {
       throw new Error("Decryption failed - invalid key or corrupted data");
     }
+
+    // Convert from binary string to UTF-8 (for Vietnamese and other multibyte chars)
+    const decrypted = forge.util.decodeUtf8(decryptedBytes);
 
     return decrypted;
   } catch (error) {

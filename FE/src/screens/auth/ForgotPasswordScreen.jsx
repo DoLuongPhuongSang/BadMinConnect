@@ -8,8 +8,10 @@ import { styles as authStyles } from "../../styles/authStyles";
 import { authService } from "../../services/authService";
 import useForm from "../../hooks/useForm";
 import Logo from "../../images/Logo_dk_dn_qmk.svg";
+import { useTranslation } from "react-i18next";
 
 export default function ForgotPasswordScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -17,9 +19,9 @@ export default function ForgotPasswordScreen() {
     const newErrors = {};
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!values.email.trim()) {
-      newErrors.email = "Email là bắt buộc";
+      newErrors.email = t("auth.validation.emailRequired");
     } else if (!emailRegex.test(values.email)) {
-      newErrors.email = "Email không hợp lệ";
+      newErrors.email = t("auth.validation.emailInvalid");
     }
     return newErrors;
   };
@@ -40,9 +42,9 @@ export default function ForgotPasswordScreen() {
       navigation.navigate("OTPVerificationScreen", { email: data.email });
     } catch (error) {
       console.error("Forgot password error:", error);
-      let errorMessage = "Gửi yêu cầu thất bại. Vui lòng thử lại.";
+      let errorMessage = t("auth.forgotPassword.requestFailed");
       if (error.response?.status === 404) {
-        errorMessage = "Email không tồn tại trong hệ thống";
+        errorMessage = t("auth.forgotPassword.emailNotFound");
       } else if (error.response?.data?.message) {
         errorMessage = error.response.data.message;
       } else if (error.message) {
@@ -68,18 +70,18 @@ export default function ForgotPasswordScreen() {
 
         {/* Title */}
         <Typography variant="heading1" style={authStyles.headingCenter}>
-          QUÊN MẬT KHẨU
+          {t("auth.forgotPassword.title")}
         </Typography>
 
         {/* Description */}
         <Typography variant="regularText" style={authStyles.smallTextCenter}>
-          Để tiếp tục quá trình thiết lập lại mật khẩu, vui lòng nhập email của bạn
+          {t("auth.forgotPassword.description")}
         </Typography>
 
         {/* Email Input */}
         <Input
           ref={inputRefs.email}
-          placeholder="Nhập email ..."
+          placeholder={t("auth.forgotPassword.emailPlaceholder")}
           value={values.email}
           onChangeText={handleChange("email")}
           keyboardType="email-address"
@@ -93,20 +95,20 @@ export default function ForgotPasswordScreen() {
 
         {/* Submit Button */}
         <Button
-          title={isLoading ? "Đang gửi..." : "Tiếp tục"}
+          title={isLoading ? t("auth.forgotPassword.continueButtonLoading") : t("auth.forgotPassword.continueButton")}
           onPress={handleSubmit(onSubmit)}
           disabled={isLoading}
         />
 
         {/* Login link */}
         <Typography variant="smallText" style={authStyles.smallTextCenter}>
-          Quay trở lại?
+          {t("auth.forgotPassword.backToLogin")}
           <Typography
             variant="link"
             onPress={() => navigation.navigate("LoginScreen")}
             style={authStyles.registerLink}
           >
-            {" "}Đăng nhập
+            {" "}{t("auth.forgotPassword.login")}
           </Typography>
         </Typography>
       </ScrollView>

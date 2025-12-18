@@ -30,8 +30,7 @@ import GroupSettingsScreen from "../screens/GroupSettingsScreen";
 const Stack = createNativeStackNavigator();
 
 export const AppStackNavigator = () => {
-  const token = useSelector((state) => state.authReducer.token);
-
+  const token = useSelector((state) => state.auth.token);
   return (
     <NavigationContainer>
       <Stack.Navigator
@@ -71,14 +70,26 @@ export const AppStackNavigator = () => {
 
             <Stack.Screen name="SlotListScreen" component={SlotListScreen} />
 
-            <Stack.Screen name="SlotDetail" component={SlotDetailScreen} />
+            <Stack.Screen
+              name="SlotDetailScreen"
+              component={SlotDetailScreen}
+            />
             <Stack.Screen name="CourtList" component={CourtListScreen} />
             <Stack.Screen name="CourtDetail" component={CourtDetailScreen} />
             <Stack.Screen name="GroupList" component={GroupListScreen} />
             <Stack.Screen name="GroupListScreen" component={GroupListScreen} />
-            <Stack.Screen name="CreateGroupScreen" component={CreateGroupScreen} />
-            <Stack.Screen name="GroupMembersScreen" component={GroupMembersScreen} />
-            <Stack.Screen name="GroupSettingsScreen" component={GroupSettingsScreen} />
+            <Stack.Screen
+              name="CreateGroupScreen"
+              component={CreateGroupScreen}
+            />
+            <Stack.Screen
+              name="GroupMembersScreen"
+              component={GroupMembersScreen}
+            />
+            <Stack.Screen
+              name="GroupSettingsScreen"
+              component={GroupSettingsScreen}
+            />
             <Stack.Screen name="GroupChatScreen" component={GroupChatScreen} />
 
             {/* Màn hình có header riêng */}

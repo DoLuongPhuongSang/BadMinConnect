@@ -15,8 +15,9 @@ import { Typography } from "../components/ui/Typography";
 import { AppSizes, AppColors } from "../constants/theme";
 import userService from "../services/userService";
 import chatService from "../services/chatService";
+import { useTranslation } from "react-i18next";
 
-const PlayerItem = ({ item, onPress, onChatPress }) => (
+const PlayerItem = ({ item, onPress, onChatPress, t }) => (
   <View style={styles.playerItem}>
     <TouchableOpacity
       onPress={() => onPress(item)}
@@ -34,11 +35,11 @@ const PlayerItem = ({ item, onPress, onChatPress }) => (
           {item.username}
         </Typography>
         <Typography variant="placeholder" style={styles.area}>
-          {item.area || "Không xác định"}
+          {item.area || t("playerList.level.unknown")}
         </Typography>
         <View style={styles.levelRatingRow}>
           <Typography variant="mediumText" style={styles.level}>
-            {item.level || "Chưa xếp loại"}
+            {item.level || t("playerList.level.unranked")}
           </Typography>
           {item.rating && (
             <Typography variant="smallText" style={styles.rating}>
@@ -74,6 +75,7 @@ const PlayerItem = ({ item, onPress, onChatPress }) => (
 );
 
 const PlayerListScreen = ({ navigation }) => {
+  const { t } = useTranslation();
   const [players, setPlayers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -150,12 +152,12 @@ const PlayerListScreen = ({ navigation }) => {
       <View style={styles.emptyContainer}>
         <Ionicons name="people-outline" size={64} color={AppColors.gray400} />
         <Typography variant="heading3" style={styles.emptyText}>
-          {searchQuery ? "Không tìm thấy người chơi" : "Chưa có người chơi"}
+          {searchQuery ? t("playerList.empty.search") : t("playerList.empty.noPlayers")}
         </Typography>
         <Typography variant="placeholder" style={styles.emptySubtext}>
           {searchQuery
-            ? "Thử tìm kiếm với từ khóa khác"
-            : "Hãy mời bạn bè tham gia"}
+            ? t("playerList.empty.searchSubtext")
+            : t("playerList.empty.noPlayersSubtext")}
         </Typography>
       </View>
     );
@@ -165,7 +167,7 @@ const PlayerListScreen = ({ navigation }) => {
     <View style={styles.wrapper}>
       <View style={styles.header}>
         <Typography variant="heading2" style={styles.headerTitle}>
-          Danh sách người chơi
+          {t("playerList.title")}
         </Typography>
       </View>
 
@@ -173,7 +175,7 @@ const PlayerListScreen = ({ navigation }) => {
         <Ionicons name="search" size={20} color={AppColors.gray500} />
         <TextInput
           style={styles.searchInput}
-          placeholder="Tìm kiếm theo tên hoặc email..."
+          placeholder={t("playerList.search.placeholder")}
           value={searchQuery}
           onChangeText={setSearchQuery}
           placeholderTextColor={AppColors.gray500}
@@ -198,6 +200,7 @@ const PlayerListScreen = ({ navigation }) => {
               item={item}
               onPress={handlePlayerPress}
               onChatPress={handleChatPress}
+              t={t}
             />
           )}
           contentContainerStyle={
@@ -218,7 +221,7 @@ const PlayerListScreen = ({ navigation }) => {
         <View style={styles.creatingOverlay}>
           <ActivityIndicator size="large" color={AppColors.primary} />
           <Typography variant="mediumText" style={styles.creatingText}>
-            Đang tạo cuộc trò chuyện...
+            {t("playerList.creating")}
           </Typography>
         </View>
       )}

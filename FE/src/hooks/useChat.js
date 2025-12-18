@@ -166,7 +166,8 @@ export const useMessages = (conversationId) => {
         socketService.leaveConversation(conversationId);
       };
     }
-  }, [conversationId, currentUserId, userPrivateKey, fetchMessages]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [conversationId, currentUserId, userPrivateKey]);
 
   // Listen for new messages and decrypt
   useSocketEvent(

@@ -11,6 +11,8 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { AppColors, AppSizes, AppFonts } from '../../constants/theme';
+import { useTranslation } from 'react-i18next';
+import { levelToDisplay } from '../../utils/levelMapping';
 
 const GroupDetailModal = ({
   visible,
@@ -23,6 +25,8 @@ const GroupDetailModal = ({
   onGroupSettings,
   onLeaveGroup,
 }) => {
+  const { t } = useTranslation();
+
   if (!group) return null;
 
   const isAdmin = group.role === "admin" || group.role === "owner";
@@ -60,31 +64,31 @@ const GroupDetailModal = ({
             <View style={styles.detailSection}>
               <View style={styles.detailRow}>
                 <Ionicons name="location" size={20} color={AppColors.secondary} />
-                <Text style={styles.detailLabel}>Địa điểm:</Text>
+                <Text style={styles.detailLabel}>{t("groupList.modal.location")}</Text>
                 <Text style={styles.detailValue}>{group.location}</Text>
               </View>
 
               <View style={styles.detailRow}>
                 <Ionicons name="trending-up" size={20} color={AppColors.secondary} />
-                <Text style={styles.detailLabel}>Trình độ:</Text>
-                <Text style={styles.detailValue}>{group.level}</Text>
+                <Text style={styles.detailLabel}>{t("groupList.modal.level")}</Text>
+                <Text style={styles.detailValue}>{levelToDisplay(group.level, t)}</Text>
               </View>
 
               <View style={styles.detailRow}>
                 <Ionicons name="people" size={20} color={AppColors.secondary} />
-                <Text style={styles.detailLabel}>Thành viên:</Text>
-                <Text style={styles.detailValue}>{group.memberCount || 0} người</Text>
+                <Text style={styles.detailLabel}>{t("groupList.modal.members")}</Text>
+                <Text style={styles.detailValue}>{group.memberCount || 0} {t("groupList.modal.people")}</Text>
               </View>
             </View>
 
             <View style={styles.detailSection}>
-              <Text style={styles.sectionTitle}>Mô tả</Text>
+              <Text style={styles.sectionTitle}>{t("groupList.modal.description")}</Text>
               <Text style={styles.description}>{group.description}</Text>
             </View>
 
             {group.admins && group.admins.length > 0 && (
               <View style={styles.detailSection}>
-                <Text style={styles.sectionTitle}>Quản trị viên</Text>
+                <Text style={styles.sectionTitle}>{t("groupList.modal.admins")}</Text>
                 {group.admins.map((admin, index) => (
                   <View key={index} style={styles.adminRow}>
                     <Ionicons name="shield-checkmark" size={18} color={AppColors.secondary} />
@@ -109,7 +113,7 @@ const GroupDetailModal = ({
                   end={{ x: 1, y: 1 }}
                 >
                   <Ionicons name="add-circle" size={22} color={AppColors.white} />
-                  <Text style={styles.actionButtonText}>Gửi yêu cầu tham gia</Text>
+                  <Text style={styles.actionButtonText}>{t("groupList.modal.joinRequest")}</Text>
                 </LinearGradient>
               </TouchableOpacity>
             )}
@@ -118,7 +122,7 @@ const GroupDetailModal = ({
               <>
                 <View style={styles.pendingContainer}>
                   <Ionicons name="time-outline" size={24} color={AppColors.warning} />
-                  <Text style={styles.pendingText}>Đang chờ admin duyệt yêu cầu...</Text>
+                  <Text style={styles.pendingText}>{t("groupList.modal.pendingMessage")}</Text>
                 </View>
                 <TouchableOpacity
                   style={styles.actionButtonDanger}
@@ -126,7 +130,7 @@ const GroupDetailModal = ({
                   activeOpacity={0.8}
                 >
                   <Ionicons name="close-circle-outline" size={22} color={AppColors.error} />
-                  <Text style={styles.actionButtonDangerText}>Hủy yêu cầu</Text>
+                  <Text style={styles.actionButtonDangerText}>{t("groupList.modal.cancelRequest")}</Text>
                 </TouchableOpacity>
               </>
             )}
@@ -145,7 +149,7 @@ const GroupDetailModal = ({
                     end={{ x: 1, y: 1 }}
                   >
                     <Ionicons name="chatbubbles" size={22} color={AppColors.white} />
-                    <Text style={styles.actionButtonText}>Chat nhóm</Text>
+                    <Text style={styles.actionButtonText}>{t("groupList.modal.chatGroup")}</Text>
                   </LinearGradient>
                 </TouchableOpacity>
 
@@ -155,7 +159,7 @@ const GroupDetailModal = ({
                   activeOpacity={0.8}
                 >
                   <Ionicons name="people" size={22} color={AppColors.secondary} />
-                  <Text style={styles.actionButtonSecondaryText}>Xem thành viên</Text>
+                  <Text style={styles.actionButtonSecondaryText}>{t("groupList.modal.viewMembers")}</Text>
                 </TouchableOpacity>
 
                 {isAdmin && onGroupSettings && (
@@ -165,7 +169,7 @@ const GroupDetailModal = ({
                     activeOpacity={0.8}
                   >
                     <Ionicons name="settings" size={22} color={AppColors.secondary} />
-                    <Text style={styles.actionButtonSecondaryText}>Cài đặt nhóm</Text>
+                    <Text style={styles.actionButtonSecondaryText}>{t("groupList.modal.groupSettings")}</Text>
                   </TouchableOpacity>
                 )}
 
@@ -175,7 +179,7 @@ const GroupDetailModal = ({
                   activeOpacity={0.8}
                 >
                   <Ionicons name="exit-outline" size={22} color={AppColors.error} />
-                  <Text style={styles.actionButtonDangerText}>Rời nhóm</Text>
+                  <Text style={styles.actionButtonDangerText}>{t("groupList.modal.leaveGroup")}</Text>
                 </TouchableOpacity>
               </>
             )}
