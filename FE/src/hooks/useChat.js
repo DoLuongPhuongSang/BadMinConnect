@@ -7,7 +7,6 @@ import {
   decryptMessageAsymmetric,
   decryptMessageForUser,
   getUserPrivateKey,
-  clearUserPrivateKey,
 } from "../utils/crypto";
 
 export const useConversations = () => {
@@ -70,15 +69,26 @@ export const useMessages = (conversationId) => {
   useEffect(() => {
     const loadUserData = async () => {
       try {
-        const privateKey = await getUserPrivateKey();
-        setUserPrivateKey(privateKey);
+        // Get current user ID from storage
+        const storedUser = await AsyncStorage.getItem('user');
+        if (!storedUser) {
+          console.warn("No user data found");
+          return;
+        }
 
-        // Get current user ID from storage or context
-        // TODO: Get from auth context or storage
-        const storedUser = await AsyncStorage.getItem('@user');
-        if (storedUser) {
-          const userData = JSON.parse(storedUser);
-          setCurrentUserId(userData.id);
+        const userData = JSON.parse(storedUser);
+        const userId = userData.id;
+        setCurrentUserId(userId);
+
+        // Try to get cached private key from memory (set during login)
+        // If not available, we'll need to request password
+        // For now, check if there's a cached key in AsyncStorage (temporary solution)
+        const cachedKey = await AsyncStorage.getItem('@cachedPrivateKey');
+        if (cachedKey) {
+          setUserPrivateKey(cachedKey);
+          console.log("Using cached private key");
+        } else {
+          console.warn("Private key not cached - messages may not decrypt");
         }
       } catch (err) {
         console.error("Failed to load user data:", err);

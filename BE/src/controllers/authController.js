@@ -3,12 +3,11 @@ const OTP = require("../models/OTP");
 const generateOTP = require("../utils/generateOTP");
 const sendEmail = require("../utils/sendEmail");
 const { generateToken } = require("../utils/jwt");
-const { generateKeyPair } = require("../utils/crypto");
 
 // [POST] /api/auth/register
 exports.register = async (req, res) => {
   try {
-    const { username, email, password, phone, dateOfBirth, gender } = req.body;
+    const { username, email, password, phone, dateOfBirth, gender, publicKey } = req.body;
 
     const existEmail = await User.findOne({ email });
     if (existEmail) {
@@ -18,9 +17,15 @@ exports.register = async (req, res) => {
       });
     }
 
-    // Generate RSA key pair for E2EE
-    const { publicKey, privateKey } = generateKeyPair();
+    // Validate publicKey is provided
+    if (!publicKey) {
+      return res.status(400).json({
+        success: false,
+        message: "Public key is required for E2EE",
+      });
+    }
 
+    // Store ONLY publicKey (privateKey stays on user's device)
     const user = new User({
       username,
       email,
@@ -28,8 +33,8 @@ exports.register = async (req, res) => {
       phone,
       dateOfBirth,
       gender,
-      publicKey,
-      privateKey,
+      publicKey,  // Only public key stored
+      // privateKey is NOT stored - it stays on user's device
     });
 
     await user.save();
@@ -298,13 +303,18 @@ exports.getCurrentUser = async (req, res) => {
   }
 };
 
-// [PATCH] /api/auth/update-keys
-exports.updateUserKeys = async (req, res) => {
+// [PATCH] /api/auth/update-public-key
+exports.updatePublicKey = async (req, res) => {
   try {
     const userId = req.user.id;
+    const { publicKey } = req.body;
 
-    // Generate new RSA key pair
-    const { publicKey, privateKey } = generateKeyPair();
+    if (!publicKey) {
+      return res.status(400).json({
+        success: false,
+        message: "Public key is required",
+      });
+    }
 
     const user = await User.findById(userId);
     if (!user) {
@@ -314,21 +324,20 @@ exports.updateUserKeys = async (req, res) => {
       });
     }
 
-    // Update with new key pair
+    // Update ONLY public key (private key stays on device)
     user.publicKey = publicKey;
-    user.privateKey = privateKey;
     await user.save();
 
     res.json({
       success: true,
-      message: "User encryption keys updated successfully",
-      publicKey, // Return new public key to frontend
+      message: "Public key updated successfully",
+      publicKey,
     });
   } catch (error) {
-    console.error("Update user keys error:", error);
+    console.error("Update public key error:", error);
     res.status(500).json({
       success: false,
-      message: "Failed to update user keys",
+      message: "Failed to update public key",
       error: error.message,
     });
   }

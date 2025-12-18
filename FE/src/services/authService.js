@@ -2,37 +2,47 @@ import api, { setAuthToken, clearAuthToken } from "./api";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import socketService from "./socketService";
 import {
-  generateUserKey,
-  storeUserKey,
-  clearUserKey,
+  generateKeyPairOnDevice,
+  storeUserKeys,
+  getUserPrivateKey,
+  getUserPublicKey,
+  hasUserKeys,
+  clearUserPrivateKey,
 } from "../utils/crypto";
 
 export const authService = {
   register: async (data) => {
     try {
-      // Send registration WITHOUT userKey first
-      const response = await api.post("/api/auth/register", data);
+      // Generate RSA key pair on device BEFORE registration
+      const { publicKey, privateKey } = generateKeyPairOnDevice();
+      console.log("✅ E2EE: RSA key pair generated on device");
+
+      // Send registration with ONLY publicKey (privateKey stays on device)
+      const response = await api.post("/api/auth/register", {
+        ...data,
+        publicKey  // Only public key sent to server
+      });
 
       if (response.data.token) {
         await setAuthToken(response.data.token);
       }
 
       if (response.data.user) {
+        const userId = response.data.user.id;
         await AsyncStorage.setItem("user", JSON.stringify(response.data.user));
-        await AsyncStorage.setItem("userId", response.data.user.id);
+        await AsyncStorage.setItem("userId", userId);
 
-        // E2EE: Generate userKey with REAL userId and store
+        // E2EE: Store keys securely in SQLite (encrypted with password)
         try {
-          const userKey = generateUserKey(response.data.user.id, data.password);
-          await storeUserKey(userKey);
-          console.log("✅ E2EE: User encryption key generated and stored locally");
-
-          // Update server with userKey (using REAL userId)
-          await api.patch("/api/auth/update-key", { userKey });
-          console.log("✅ E2EE: User encryption key updated on server");
+          await storeUserKeys(userId, publicKey, privateKey, data.password);
+          
+          // Cache decrypted private key in memory for session
+          await AsyncStorage.setItem('@cachedPrivateKey', privateKey);
+          
+          console.log("✅ E2EE: Keys stored securely in SQLite and cached");
         } catch (cryptoError) {
-          console.error("⚠️ E2EE: Failed to setup encryption key:", cryptoError);
-          // Don't fail registration if E2EE setup fails
+          console.error("⚠️ E2EE: Failed to store keys:", cryptoError);
+          // Don't fail registration if key storage fails
         }
 
         // Reconnect socket with new token
@@ -53,7 +63,7 @@ export const authService = {
 
   login: async (data) => {
     try {
-      // Send login request WITHOUT userKey first
+      // Send login request
       const response = await api.post("/api/auth/login", data);
 
       if (response.data.token) {
@@ -61,20 +71,41 @@ export const authService = {
       }
 
       if (response.data.user) {
+        const userId = response.data.user.id;
         await AsyncStorage.setItem("user", JSON.stringify(response.data.user));
-        await AsyncStorage.setItem("userId", response.data.user.id);
+        await AsyncStorage.setItem("userId", userId);
 
-        // E2EE: Generate userKey with REAL userId and store
+        // E2EE: Check if keys exist, if not generate new ones
         try {
-          const userKey = generateUserKey(response.data.user.id, data.password);
-          await storeUserKey(userKey);
-          console.log("✅ E2EE: User encryption key generated and stored locally");
-
-          // Update server with userKey (using REAL userId)
-          await api.patch("/api/auth/update-key", { userKey });
-          console.log("✅ E2EE: User encryption key updated on server");
+          const hasKeys = await hasUserKeys(userId);
+          
+          if (!hasKeys) {
+            // Generate new key pair for existing user (migration case)
+            console.log("⚠️ E2EE: No keys found, generating new key pair");
+            const { publicKey, privateKey } = generateKeyPairOnDevice();
+            
+            // Store in SQLite
+            await storeUserKeys(userId, publicKey, privateKey, data.password);
+            
+            // Cache decrypted private key in memory for session
+            await AsyncStorage.setItem('@cachedPrivateKey', privateKey);
+            
+            // Update server with new public key
+            await api.patch("/api/auth/update-public-key", { publicKey });
+            console.log("✅ E2EE: New keys generated and stored");
+          } else {
+            // Retrieve and cache the private key for this session
+            const privateKey = await getUserPrivateKey(userId, data.password);
+            if (!privateKey) {
+              console.error("⚠️ E2EE: Failed to retrieve private key - password may be incorrect");
+            } else {
+              // Cache decrypted private key in memory for session (cleared on logout)
+              await AsyncStorage.setItem('@cachedPrivateKey', privateKey);
+              console.log("✅ E2EE: Private key retrieved and cached");
+            }
+          }
         } catch (cryptoError) {
-          console.error("⚠️ E2EE: Failed to setup encryption key:", cryptoError);
+          console.error("⚠️ E2EE: Failed to setup/retrieve encryption keys:", cryptoError);
           // Don't fail login if E2EE setup fails
         }
 
@@ -126,16 +157,33 @@ export const authService = {
 
   logout: async () => {
     try {
+      // Get userId before clearing storage
+      const userId = await AsyncStorage.getItem("userId");
+      
       await api.post("/api/auth/logout");
       socketService.disconnect();
       await clearAuthToken();
-      await clearUserKey(); // Clear E2EE encryption key
+      
+      // Clear cached private key from memory
+      await AsyncStorage.removeItem('@cachedPrivateKey');
+      
+      // Note: We don't delete keys from SQLite on logout
+      // Keys remain encrypted in SQLite for next login
+      // Only the cached decrypted key is cleared
+      
       return { success: true };
     } catch (error) {
       console.error("❌ Logout error:", error.response?.data || error.message);
       socketService.disconnect();
       await clearAuthToken();
-      await clearUserKey(); // Clear E2EE encryption key even on error
+      
+      // Clear cached key even on error
+      try {
+        await AsyncStorage.removeItem('@cachedPrivateKey');
+      } catch (clearError) {
+        console.error("Failed to clear cached key:", clearError);
+      }
+      
       throw error;
     }
   },
