@@ -119,7 +119,7 @@ export const useMessages = (conversationId) => {
         content: decryptedContent,
       };
     } catch (err) {
-      console.error("❌ Failed to decrypt message:", err);
+      console.error("Failed to decrypt message:", err);
       return {
         ...message,
         content: "[Failed to decrypt message]",
@@ -149,7 +149,7 @@ export const useMessages = (conversationId) => {
         setError(null);
       } catch (err) {
         setError(err.message);
-        console.error("❌ Fetch messages error:", err);
+        console.error("Fetch messages error:", err);
       } finally {
         setLoading(false);
       }

@@ -44,7 +44,6 @@ export const generateKeyPairOnDevice = () => {
 export const storeUserKeys = async (userId, publicKey, privateKey, password) => {
   try {
     await keyStorage.storeKeys(userId, publicKey, privateKey, password);
-    console.log("✅ User keys stored securely in SQLite");
   } catch (error) {
     console.error("Failed to store user keys:", error);
     throw error;
@@ -101,7 +100,6 @@ export const hasUserKeys = async (userId) => {
 export const clearUserPrivateKey = async (userId) => {
   try {
     await keyStorage.deleteKeys(userId);
-    console.log("✅ User keys cleared");
   } catch (error) {
     console.error("Failed to clear user private key:", error);
   }

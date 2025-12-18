@@ -133,7 +133,7 @@ export default function CourtDetailScreen() {
           <View style={styles.titleRow}>
             <Text style={styles.courtName}>{court.name}</Text>
             <View style={styles.ratingContainer}>
-              <Text style={styles.rating}>⭐ {court.rating?.toFixed(1) || t("courtDetail.rating")}</Text>
+              <Text style={styles.rating}>{court.rating?.toFixed(1) || t("courtDetail.rating")}</Text>
               <Text style={styles.reviewCount}>
                 ({court.totalReviews || 0} {t("courtDetail.reviews")})
               </Text>
@@ -141,7 +141,7 @@ export default function CourtDetailScreen() {
           </View>
 
           <Text style={styles.address}>
-            📍 {court.address}
+            {court.address}
           </Text>
 
           <View style={styles.detailsRow}>
@@ -152,7 +152,7 @@ export default function CourtDetailScreen() {
             <View style={styles.detailItem}>
               <Text style={styles.detailLabel}>{t("courtDetail.labels.type")}</Text>
               <Text style={styles.detailValue}>
-                {court.type === 'indoor' ? `🏠 ${t("courtDetail.courtType.indoor")}` : `🌳 ${t("courtDetail.courtType.outdoor")}`}
+                {court.type === 'indoor' ? t("courtDetail.courtType.indoor") : t("courtDetail.courtType.outdoor")}
               </Text>
             </View>
             <View style={styles.detailItem}>

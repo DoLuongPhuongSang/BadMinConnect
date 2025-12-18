@@ -8,16 +8,16 @@ const { generateKeyPair, encryptMessageAsymmetric, decryptMessageAsymmetric } = 
 const connectDB = async () => {
   try {
     await mongoose.connect(process.env.MONGODB_URI || "mongodb://localhost:27017/yourdb");
-    console.log("✅ MongoDB connected");
+    console.log(" MongoDB connected");
   } catch (error) {
-    console.error("❌ MongoDB connection error:", error);
+    console.error(" MongoDB connection error:", error);
     process.exit(1);
   }
 };
 
 // Test RSA key generation
 const testKeyGeneration = () => {
-  console.log("🧪 Testing RSA key generation...");
+  console.log("Testing RSA key generation...");
 
   try {
     const { publicKey, privateKey } = generateKeyPair();
@@ -30,17 +30,17 @@ const testKeyGeneration = () => {
       throw new Error("Invalid PEM format");
     }
 
-    console.log("✅ Key generation test passed");
+    console.log(" Key generation test passed");
     return { publicKey, privateKey };
   } catch (error) {
-    console.error("❌ Key generation test failed:", error);
+    console.error(" Key generation test failed:", error);
     throw error;
   }
 };
 
 // Test encryption/decryption
 const testEncryptionDecryption = (publicKey, privateKey) => {
-  console.log("🧪 Testing encryption/decryption...");
+  console.log("Testing encryption/decryption...");
 
   try {
     const testMessage = "Hello, this is a test message for E2EE!";
@@ -56,16 +56,16 @@ const testEncryptionDecryption = (publicKey, privateKey) => {
       throw new Error(`Decryption failed: expected "${testMessage}", got "${decrypted}"`);
     }
 
-    console.log("✅ Encryption/decryption test passed");
+    console.log(" Encryption/decryption test passed");
   } catch (error) {
-    console.error("❌ Encryption/decryption test failed:", error);
+    console.error(" Encryption/decryption test failed:", error);
     throw error;
   }
 };
 
 // Test user key storage
 const testUserKeyStorage = async (publicKey, privateKey) => {
-  console.log("🧪 Testing user key storage...");
+  console.log("Testing user key storage...");
 
   try {
     // Create test user
@@ -81,7 +81,7 @@ const testUserKeyStorage = async (publicKey, privateKey) => {
     });
 
     await testUser.save();
-    console.log("✅ User created with keys");
+    console.log(" User created with keys");
 
     // Retrieve user and verify keys
     const retrievedUser = await User.findById(testUser._id);
@@ -89,22 +89,22 @@ const testUserKeyStorage = async (publicKey, privateKey) => {
       throw new Error("Keys not stored properly");
     }
 
-    console.log("✅ User key storage test passed");
+    console.log(" User key storage test passed");
 
     // Cleanup
     await User.findByIdAndDelete(testUser._id);
-    console.log("✅ Test user cleaned up");
+    console.log(" Test user cleaned up");
 
     return retrievedUser;
   } catch (error) {
-    console.error("❌ User key storage test failed:", error);
+    console.error(" User key storage test failed:", error);
     throw error;
   }
 };
 
 // Test conversation creation (should work without E2EE fields)
 const testConversationCreation = async (user1, user2) => {
-  console.log("🧪 Testing conversation creation...");
+  console.log("Testing conversation creation...");
 
   try {
     const conversation = new Conversation({
@@ -114,24 +114,24 @@ const testConversationCreation = async (user1, user2) => {
     });
 
     await conversation.save();
-    console.log("✅ Conversation created without E2EE fields");
+    console.log(" Conversation created without E2EE fields");
 
     // Verify no E2EE fields exist
     if (conversation.encryptedKeys || conversation.e2eeEnabled !== undefined) {
       throw new Error("Old E2EE fields still present");
     }
 
-    console.log("✅ Conversation creation test passed");
+    console.log(" Conversation creation test passed");
     return conversation;
   } catch (error) {
-    console.error("❌ Conversation creation test failed:", error);
+    console.error(" Conversation creation test failed:", error);
     throw error;
   }
 };
 
 // Test message encryption per recipient
 const testMessageEncryption = async (conversation, user1, user2) => {
-  console.log("🧪 Testing message encryption per recipient...");
+  console.log("Testing message encryption per recipient...");
 
   try {
     // Simulate what happens in socket handler
@@ -147,7 +147,7 @@ const testMessageEncryption = async (conversation, user1, user2) => {
       content: encryptMessageAsymmetric(messageContent, recipient.publicKey)
     }));
 
-    console.log(`✅ Message encrypted for ${encryptedContent.length} recipients`);
+    console.log(` Message encrypted for ${encryptedContent.length} recipients`);
 
     // Create message
     const message = new Message({
@@ -159,7 +159,7 @@ const testMessageEncryption = async (conversation, user1, user2) => {
     });
 
     await message.save();
-    console.log("✅ Message created with encrypted content per recipient");
+    console.log(" Message created with encrypted content per recipient");
 
     // Verify message structure
     if (!message.encryptedContent || !Array.isArray(message.encryptedContent)) {
@@ -188,10 +188,10 @@ const testMessageEncryption = async (conversation, user1, user2) => {
       }
     }
 
-    console.log("✅ Message encryption/decryption test passed");
+    console.log(" Message encryption/decryption test passed");
     return message;
   } catch (error) {
-    console.error("❌ Message encryption test failed:", error);
+    console.error(" Message encryption test failed:", error);
     throw error;
   }
 };
@@ -199,7 +199,7 @@ const testMessageEncryption = async (conversation, user1, user2) => {
 // Main test execution
 const runTests = async () => {
   try {
-    console.log("🚀 Starting Asymmetric E2EE Tests...\n");
+    console.log(" Starting Asymmetric E2EE Tests...\n");
 
     // Test key generation
     const { publicKey, privateKey } = testKeyGeneration();
@@ -231,14 +231,14 @@ const runTests = async () => {
     await User.findByIdAndDelete(user1._id);
     await User.findByIdAndDelete(user2._id);
 
-    console.log("🎉 All Asymmetric E2EE tests passed!");
+    console.log(" All Asymmetric E2EE tests passed!");
 
   } catch (error) {
-    console.error("❌ Test suite failed:", error);
+    console.error(" Test suite failed:", error);
     process.exit(1);
   } finally {
     await mongoose.connection.close();
-    console.log("🏁 Test script finished");
+    console.log("st script finished");
     process.exit(0);
   }
 };

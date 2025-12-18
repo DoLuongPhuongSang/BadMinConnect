@@ -13,7 +13,7 @@ export const API_BASE_URL = getApiUrl();
 export const SOCKET_URL = API_BASE_URL;
 export const COURT_URL = `${API_BASE_URL}/api/courts`;
 
-console.log("🔗 API Config:", {
+console.log("API Config:", {
   API_BASE_URL,
   SOCKET_URL,
 });

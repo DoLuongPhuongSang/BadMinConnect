@@ -19,7 +19,7 @@ class SocketService {
         throw new Error("No authentication token");
       }
 
-      console.log("🔌 Connecting to socket:", SOCKET_URL);
+      console.log("Connecting to socket:", SOCKET_URL);
 
       this.socket = io(SOCKET_URL, {
         auth: { token },
@@ -32,24 +32,24 @@ class SocketService {
       });
 
       this.socket.on("connect", () => {
-        console.log("✅ Socket connected:", this.socket.id);
+        console.log("Socket connected:", this.socket.id);
       });
 
       this.socket.on("disconnect", (reason) => {
-        console.log("🔌 Socket disconnected:", reason);
+        console.log("Socket disconnected:", reason);
       });
 
       this.socket.on("connect_error", (error) => {
-        console.error("❌ Socket connection error:", error.message);
+        console.error("Socket connection error:", error.message);
       });
 
       this.socket.on("error", (error) => {
-        console.error("❌ Socket error:", error);
+        console.error("Socket error:", error);
       });
 
       return this.socket;
     } catch (error) {
-      console.error("❌ Failed to connect socket:", error);
+      console.error("Failed to connect socket:", error);
       throw error;
     }
   }
@@ -65,7 +65,7 @@ class SocketService {
       this.listeners.clear();
       this.socket.disconnect();
       this.socket = null;
-      console.log("🔌 Socket disconnected");
+      console.log("Socket disconnected");
     }
   }
 
@@ -75,7 +75,7 @@ class SocketService {
 
   on(event, callback) {
     if (!this.socket) {
-      console.warn("⚠️ Socket not connected");
+      console.warn("Socket not connected");
       return;
     }
 
@@ -114,7 +114,7 @@ class SocketService {
 
   emit(event, data) {
     if (!this.socket?.connected) {
-      console.warn("⚠️ Socket not connected, cannot emit:", event);
+      console.warn("Socket not connected, cannot emit:", event);
       return;
     }
     this.socket.emit(event, data);
@@ -129,7 +129,7 @@ class SocketService {
   }
 
   sendMessage(data) {
-    console.log("📨 Emitting send_message:", data);
+    console.log("Emitting send_message:", data);
     this.emit("send_message", data);
   }
 

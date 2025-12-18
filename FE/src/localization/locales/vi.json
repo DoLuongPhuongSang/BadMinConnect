@@ -376,8 +376,8 @@
       "description": "Mô tả"
     },
     "sections": {
-      "nearbySlots": "🔹 Slot ở gần bạn",
-      "vipSlots": "⭐ Slot VIP nổi bật"
+      "nearbySlots": "Slot ở gần bạn",
+      "vipSlots": "Slot VIP nổi bật"
     },
     "buttons": {
       "message": "Nhắn tin",
@@ -429,8 +429,8 @@
         "button": "OK"
       },
       "success": {
-        "title": "✅ Đặt sân thành công!",
-        "pending": "⏳ Đặt sân đang chờ thanh toán",
+        "title": "Đặt sân thành công!",
+        "pending": "Đặt sân đang chờ thanh toán",
         "courtLabel": "Sân:",
         "dateLabel": "Ngày:",
         "timeLabel": "Thời gian:",

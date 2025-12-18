@@ -274,7 +274,7 @@ const PaymentScreen = ({ navigation }) => {
                     {bookingTime ? (
                       <View style={styles.selectedTimeContainer}>
                         <Text style={styles.selectedTimeText}>
-                          📅 {bookingTime.date.toLocaleDateString("vi-VN")}
+                          {bookingTime.date.toLocaleDateString("vi-VN")}
                         </Text>
                         <Text style={styles.selectedTimeText}>
                           ⏰{" "}

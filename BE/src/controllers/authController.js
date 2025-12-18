@@ -96,7 +96,7 @@ exports.login = async (req, res) => {
 
     // Auto-generate RSA keys for old users without keys
     if (!user.publicKey || !user.privateKey) {
-      console.log(`🔑 Generating RSA keys for existing user: ${user.username}`);
+      console.log(`Generating RSA keys for existing user: ${user.username}`);
       const { publicKey, privateKey } = generateKeyPair();
       user.publicKey = publicKey;
       user.privateKey = privateKey;

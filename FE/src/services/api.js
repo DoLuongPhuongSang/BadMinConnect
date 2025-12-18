@@ -22,7 +22,7 @@ api.interceptors.request.use(
       }
 
       if (__DEV__) {
-        console.log("📤 API Request:", {
+        console.log("API Request:", {
           method: config.method?.toUpperCase(),
           url: config.url,
           fullURL: `${API_BASE_URL}${config.url}`,
@@ -45,7 +45,7 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => {
     if (__DEV__) {
-      console.log("✅ API Response:", {
+        console.log("API Response:", {
         status: response.status,
         url: response.config.url,
       });
@@ -54,7 +54,7 @@ api.interceptors.response.use(
   },
   async (error) => {
     if (__DEV__) {
-      console.error("❌ API Error:", {
+        console.error("API Error:", {
         status: error.response?.status,
         url: error.config?.url,
         message: error.response?.data?.message || error.message,

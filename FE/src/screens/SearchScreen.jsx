@@ -355,12 +355,12 @@ export default function SearchScreen() {
                     <Text
                       style={[styles.infoText, { color: theme.textPrimary }]}
                     >
-                      ⏱️ {slot.startTime} - {slot.endTime}
+                      {slot.startTime} - {slot.endTime}
                     </Text>
                     <Text
                       style={[styles.infoText, { color: theme.textPrimary}]}
                     >
-                      📅 {slot.date}
+                      {slot.date}
                     </Text>
                   </View>
                   <View style={styles.slotFooter}>

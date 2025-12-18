@@ -108,7 +108,7 @@ module.exports = (io, socket) => {
         });
       });
 
-      console.log(`✅ User ${socket.userId} is now online`);
+      console.log(`User ${socket.userId} is now online`);
     } catch (error) {
       console.error("Failed to broadcast online status:", error);
     }
@@ -188,7 +188,7 @@ module.exports = (io, socket) => {
       // Filter out participants without publicKey and log warning
       const validParticipants = participants.filter(p => {
         if (!p.publicKey) {
-          console.warn(`⚠️ User ${p._id} has no publicKey - skipping encryption`);
+          console.warn(`User ${p._id} has no publicKey - skipping encryption`);
           return false;
         }
         return true;
@@ -293,11 +293,11 @@ module.exports = (io, socket) => {
 
       if (message.type === "text" || message.type === "court_share") {
         // All messages are now encrypted with asymmetric encryption
-        messagePreview = "🔒 Tin nhắn được mã hóa";
+        messagePreview = "Tin nhắn được mã hóa";
       } else if (message.type === "image") {
-        messagePreview = "📷 Đã gửi một hình ảnh";
+        messagePreview = "Đã gửi một hình ảnh";
       } else if (message.type === "file") {
-        messagePreview = "📎 Đã gửi một tệp tin";
+        messagePreview = "Đã gửi một tệp tin";
       }
 
       // Send notification to each participant (except sender)
@@ -494,7 +494,7 @@ module.exports = (io, socket) => {
             });
           });
 
-          console.log(`❌ User ${socket.userId} is now offline`);
+          console.log(`User ${socket.userId} is now offline`);
         } catch (error) {
           console.error("Failed to broadcast offline status:", error);
         }

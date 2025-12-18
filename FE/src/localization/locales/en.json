@@ -376,8 +376,8 @@
       "description": "Description"
     },
     "sections": {
-      "nearbySlots": "🔹 Nearby Slots",
-      "vipSlots": "⭐ Featured VIP Slots"
+      "nearbySlots": "Nearby Slots",
+      "vipSlots": "Featured VIP Slots"
     },
     "buttons": {
       "message": "Message",
@@ -429,8 +429,8 @@
         "button": "OK"
       },
       "success": {
-        "title": "✅ Booking Successful!",
-        "pending": "⏳ Booking Pending Payment",
+        "title": "Booking Successful!",
+        "pending": "Booking Pending Payment",
         "courtLabel": "Court:",
         "dateLabel": "Date:",
         "timeLabel": "Time:",

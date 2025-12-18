@@ -36,10 +36,9 @@ class KeyStorageService {
       `);
       
       this.initialized = true;
-      console.log('✅ SQLite database initialized');
       return true;
     } catch (error) {
-      console.error('❌ Failed to initialize SQLite:', error);
+      console.error('Failed to initialize SQLite:', error);
       throw error;
     }
   }
@@ -111,10 +110,9 @@ class KeyStorageService {
         [userId, encrypted, salt, publicKey, now, now]
       );
 
-      console.log('✅ Keys stored in SQLite');
       return true;
     } catch (error) {
-      console.error('❌ Failed to store keys:', error);
+      console.error('Failed to store keys:', error);
       throw error;
     }
   }
@@ -148,7 +146,7 @@ class KeyStorageService {
 
       return privateKey;
     } catch (error) {
-      console.error('❌ Failed to retrieve private key:', error);
+      console.error('Failed to retrieve private key:', error);
       throw error;
     }
   }
@@ -171,7 +169,7 @@ class KeyStorageService {
 
       return result?.public_key || null;
     } catch (error) {
-      console.error('❌ Failed to retrieve public key:', error);
+      console.error('Failed to retrieve public key:', error);
       return null;
     }
   }
@@ -194,7 +192,7 @@ class KeyStorageService {
 
       return result?.count > 0;
     } catch (error) {
-      console.error('❌ Failed to check keys:', error);
+      console.error('Failed to check keys:', error);
       return false;
     }
   }
@@ -214,10 +212,9 @@ class KeyStorageService {
         [userId]
       );
 
-      console.log('✅ Keys deleted from SQLite');
       return true;
     } catch (error) {
-      console.error('❌ Failed to delete keys:', error);
+      console.error('Failed to delete keys:', error);
       throw error;
     }
   }
@@ -244,10 +241,9 @@ class KeyStorageService {
         [encrypted, salt, now, userId]
       );
 
-      console.log('✅ Private key updated');
       return true;
     } catch (error) {
-      console.error('❌ Failed to update private key:', error);
+      console.error('Failed to update private key:', error);
       throw error;
     }
   }
@@ -273,7 +269,7 @@ class KeyStorageService {
         updatedAt: new Date(result.updated_at)
       } : null;
     } catch (error) {
-      console.error('❌ Failed to get metadata:', error);
+      console.error('Failed to get metadata:', error);
       return null;
     }
   }

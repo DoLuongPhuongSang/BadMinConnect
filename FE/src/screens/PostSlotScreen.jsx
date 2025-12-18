@@ -578,7 +578,7 @@ export default function PostSlotScreen() {
 
         <View style={styles.tipBox}>
           <Typography variant="regularText" style={styles.tipText}>
-            💡 Mẹo: Slot có thông tin đầy đủ và ảnh đẹp sẽ thu hút nhiều người tham gia hơn!
+            Mẹo: Slot có thông tin đầy đủ và ảnh đẹp sẽ thu hút nhiều người tham gia hơn!
           </Typography>
         </View>
       </ScrollView>

@@ -47,12 +47,12 @@ const CourtCard = ({ item, onPress }) => {
         <View style={styles.row}>
           <Text style={styles.price}>{formatPrice(item.priceRange)}</Text>
           <View style={styles.ratingContainer}>
-            <Text style={styles.rating}>⭐ {item.rating?.toFixed(1) || t("courtList.rating")}</Text>
+            <Text style={styles.rating}>{item.rating?.toFixed(1) || t("courtList.rating")}</Text>
           </View>
         </View>
         <View style={styles.courtInfo}>
           <Text style={styles.courtType}>
-            {item.type === 'indoor' ? `🏠 ${t("courtList.courtType.indoor")}` : `🌳 ${t("courtList.courtType.outdoor")}`}
+            {item.type === 'indoor' ? t("courtList.courtType.indoor") : t("courtList.courtType.outdoor")}
           </Text>
           <Text style={styles.totalCourts}>
             {item.totalCourts} {t("courtList.courts")}

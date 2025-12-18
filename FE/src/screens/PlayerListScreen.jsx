@@ -43,7 +43,7 @@ const PlayerItem = ({ item, onPress, onChatPress, t }) => (
           </Typography>
           {item.rating && (
             <Typography variant="smallText" style={styles.rating}>
-              ⭐ {item.rating.toFixed(1)}
+              {item.rating.toFixed(1)}
             </Typography>
           )}
         </View>

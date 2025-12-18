@@ -23,7 +23,7 @@ const CustomTabBar = ({ state, descriptors, navigation }) => {
   const insets = useSafeAreaInsets();
   const focusedIndex = state.index;
 
-  // 🌙 LẤY DARK MODE TỪ REDUX
+  // LẤY DARK MODE TỪ REDUX
   const darkMode = useSelector((state) => state.ui.darkMode);
   const theme = getTheme(darkMode);
 

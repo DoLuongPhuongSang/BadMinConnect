@@ -64,14 +64,14 @@ export default function ChatDetail({
     const handleUserOnline = ({ userId }) => {
       if (userId === otherUserId) {
         setIsOnline(true);
-        console.log(`✅ User ${userId} came online`);
+        console.log(`User ${userId} came online`);
       }
     };
 
     const handleUserOffline = ({ userId }) => {
       if (userId === otherUserId) {
         setIsOnline(false);
-        console.log(`❌ User ${userId} went offline`);
+        console.log(`User ${userId} went offline`);
       }
     };
 

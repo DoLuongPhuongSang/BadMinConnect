@@ -294,7 +294,7 @@ const PostSlotScreen: React.FC<PostSlotScreenProps> = ({ navigation }) => {
 
         {/* Tip Box */}
         <View style={styles.tipBox}>
-          <Text style={styles.tipEmoji}>💡</Text>
+          <Text style={styles.tipEmoji}></Text>
           <Text style={styles.tipText}>
             Mẹo: Slot có thông tin đầy đủ và ảnh đẹp sẽ thu hút nhiều người tham gia hơn!
           </Text>
