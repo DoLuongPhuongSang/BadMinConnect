@@ -15,15 +15,18 @@ import {
   ScrollView,
 } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
-import { AppColors, AppSizes, AppFonts } from "../constants/theme";
+import { AppColors, AppSizes, AppFonts, getTheme } from "../constants/theme";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import groupService from "../services/groupService";
 import chatService from "../services/chatService";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useTranslation } from "react-i18next";
-
+import { useSelector } from "react-redux";
+import { styles as authStyles } from "../styles/authStyles";
 export default function GroupMembersScreen() {
+  const darkMode = useSelector((state) => state.ui.darkMode);
+  const theme = getTheme(darkMode);
   const { t } = useTranslation();
   const navigation = useNavigation();
   const route = useRoute();
@@ -466,8 +469,8 @@ export default function GroupMembersScreen() {
     return (
       <SafeAreaView style={styles.container}>
         <ImageBackground
-          source={require("../images/background1.png")}
-          style={styles.backgroundImage}
+          source={theme.backgroundImage1}
+          style={authStyles.background}
           resizeMode="cover"
         >
           <LinearGradient
@@ -497,8 +500,8 @@ export default function GroupMembersScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <ImageBackground
-        source={require("../images/background1.png")}
-        style={styles.backgroundImage}
+        source={theme.backgroundImage1}
+        style={authStyles.background}
         resizeMode="cover"
       >
         <LinearGradient

@@ -25,8 +25,13 @@ import {
 } from '../components/groups';
 import groupService from '../services/groupService';
 import { useTranslation } from 'react-i18next';
+import { useSelector } from "react-redux";
+import { getTheme } from "../constants/theme";
+import { styles as authStyles } from "../styles/authStyles";
 
 export default function GroupListScreen() {
+  const darkMode = useSelector((state) => state.ui.darkMode);
+  const theme = getTheme(darkMode);
   const { t } = useTranslation();
   const navigation = useNavigation();
   const [activeTab, setActiveTab] = useState('all');
@@ -283,8 +288,8 @@ export default function GroupListScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <ImageBackground
-        source={require('../images/background1.png')}
-        style={styles.backgroundImage}
+        source={theme.backgroundImage1}
+        style={authStyles.background}
         resizeMode="cover"
       >
         <LinearGradient
