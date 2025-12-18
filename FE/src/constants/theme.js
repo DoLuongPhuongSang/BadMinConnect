@@ -131,6 +131,7 @@ export function getTheme(darkMode) {
     headerBg: darkMode ? "rgba(20,20,20,0.15)" : "rgba(204,250,190,0.85)",
     sectionBg: darkMode ? "rgba(10,10,10,0.6)" : "rgba(204,250,190,0.85)",
     cardBg: darkMode ? "rgba(15,15,15,0.48)" : AppColors.white,
+    card1Bg: darkMode ? AppColors.white : "rgba(204,250,190,0.85)",
 
     // TEXT
     textPrimary: darkMode ? AppColors.textWhite : AppColors.textPrimary,

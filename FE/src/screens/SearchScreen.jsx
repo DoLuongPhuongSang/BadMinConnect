@@ -197,7 +197,7 @@ export default function SearchScreen() {
             <Picker
               selectedValue={priceRange}
               onValueChange={setPriceRange}
-              style={[styles.picker, { backgroundColor: theme.sectionBg }]}
+              style={[styles.picker, { backgroundColor: theme.card1Bg }]}
             >
               <Picker.Item label="0 – 50.000đ" value="0-50000" />
               <Picker.Item label="50.000 – 150.000đ" value="50000-150000" />
@@ -211,7 +211,7 @@ export default function SearchScreen() {
             <Picker
               selectedValue={levelFilter}
               onValueChange={setLevelFilter}
-              style={[styles.picker, { backgroundColor: theme.sectionBg }]}
+              style={[styles.picker, { backgroundColor: theme.card1Bg}]}
             >
               <Picker.Item label="Tất cả" value="all" />
               <Picker.Item label="Người mới" value="beginner" />
@@ -226,7 +226,7 @@ export default function SearchScreen() {
             <Picker
               selectedValue={dateFilter}
               onValueChange={setDateFilter}
-              style={[styles.picker, { backgroundColor: theme.sectionBg }]}
+              style={[styles.picker, { backgroundColor: theme.card1Bg}]}
             >
               <Picker.Item label="Tất cả" value="all" />
               <Picker.Item label="Hôm nay" value="today" />
@@ -241,7 +241,7 @@ export default function SearchScreen() {
             <Picker
               selectedValue={missingFilter}
               onValueChange={setMissingFilter}
-              style={[styles.picker, { backgroundColor: theme.sectionBg }]}
+              style={[styles.picker, { backgroundColor: theme.card1Bg }]}
             >
               <Picker.Item label="Tất cả" value="all" />
               <Picker.Item label="1 người" value="1" />
@@ -251,7 +251,7 @@ export default function SearchScreen() {
 
             {/* APPLY */}
             <TouchableOpacity
-              style={styles.applyBtn}
+              style={[styles.applyBtn, { backgroundColor: theme.primary}]}
               onPress={() => {
                 setMode("slots");
                 fetchSlotsWithFilter();
@@ -268,7 +268,7 @@ export default function SearchScreen() {
       <View style={{ flex: 1, flexDirection: "column" }}>
         {/* MAP */}
         <MapView
-          style={[styles.map, { flex: mode === "courts" ? 1 : 0.5 }]}
+          style={[styles.map, { flex: mode === "courts" ? 1 : 3 }]}
           initialRegion={{
             latitude: userLocation.latitude,
             longitude: userLocation.longitude,
@@ -317,7 +317,7 @@ export default function SearchScreen() {
             {filtered.length === 0 ? (
               <View style={styles.emptyContainer}>
                 <Text
-                  style={[styles.emptyText, { color: theme.textSecondary }]}
+                  style={[styles.emptyText, { color: theme.textheading }]}
                 >
                   Không tìm thấy slot nào
                 </Text>
@@ -346,26 +346,26 @@ export default function SearchScreen() {
                       {slot.title}
                     </Text>
                     <Text
-                      style={[styles.slotPrice, { color: AppColors.primary }]}
+                      style={[styles.slotPrice, { color: AppColors.secondary }]}
                     >
                       {slot.price.toLocaleString()}đ
                     </Text>
                   </View>
                   <View style={styles.slotInfo}>
                     <Text
-                      style={[styles.infoText, { color: theme.textSecondary }]}
+                      style={[styles.infoText, { color: theme.textPrimary }]}
                     >
                       ⏱️ {slot.startTime} - {slot.endTime}
                     </Text>
                     <Text
-                      style={[styles.infoText, { color: theme.textSecondary }]}
+                      style={[styles.infoText, { color: theme.textPrimary}]}
                     >
                       📅 {slot.date}
                     </Text>
                   </View>
                   <View style={styles.slotFooter}>
                     <Text
-                      style={[styles.levelBadge, { color: AppColors.primary }]}
+                      style={[styles.levelBadge, {color: theme.textPrimary}]}
                     >
                       {slot.level}
                     </Text>
@@ -456,7 +456,6 @@ const styles = StyleSheet.create({
 
   applyBtn: {
     marginTop: 15,
-    backgroundColor: "#004528",
     padding: 12,
     borderRadius: 8,
     alignItems: "center",
@@ -535,7 +534,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 4,
-    backgroundColor: "rgba(45, 80, 22, 0.1)",
   },
 
   remainingText: {
