@@ -14,8 +14,8 @@ import {
   SafeAreaView,
 } from "react-native";
 import { Typography } from "../components/ui/Typography";
-import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
+import AppButton from "../components/AppButton";
 import { useNavigation } from "@react-navigation/native";
 import { styles as authStyles } from "../styles/authStyles";
 import useForm from "../hooks/useForm";
@@ -343,13 +343,11 @@ export default function EditProfileScreen() {
               <Ionicons name="chevron-down" size={20} color="#5F8F3C" />
             </TouchableOpacity>
 
-            <Button
+            <AppButton
               title={isLoading ? t("editProfile.buttons.saving") : t("editProfile.buttons.save")}
               onPress={handleSubmit(onSubmit)}
               disabled={isLoading}
-              style={{
-                backgroundColor: theme.primary,
-              }}
+              fullWidth
             />
           </ScrollView>
         </ImageBackground>

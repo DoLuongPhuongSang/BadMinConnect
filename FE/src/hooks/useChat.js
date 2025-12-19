@@ -80,15 +80,25 @@ export const useMessages = (conversationId) => {
         const userId = userData.id;
         setCurrentUserId(userId);
 
-        // Try to get cached private key from memory (set during login)
-        // If not available, we'll need to request password
-        // For now, check if there's a cached key in AsyncStorage (temporary solution)
         const cachedKey = await AsyncStorage.getItem('@cachedPrivateKey');
         if (cachedKey) {
           setUserPrivateKey(cachedKey);
           console.log("Using cached private key");
         } else {
-          console.warn("Private key not cached - messages may not decrypt");
+          console.warn("Private key not cached yet, will retry...");
+          const retryDelays = [500, 1000, 2000];
+
+          for (const delay of retryDelays) {
+            await new Promise(resolve => setTimeout(resolve, delay));
+            const retryKey = await AsyncStorage.getItem('@cachedPrivateKey');
+            if (retryKey) {
+              setUserPrivateKey(retryKey);
+              console.log(`Private key loaded after ${delay}ms retry`);
+              return;
+            }
+          }
+
+          console.error("Private key not available after retries, messages may not decrypt");
         }
       } catch (err) {
         console.error("Failed to load user data:", err);

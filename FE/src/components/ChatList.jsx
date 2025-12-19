@@ -2,27 +2,21 @@ import React, { useState, useMemo } from "react";
 import {
   View,
   Text,
-  TextInput,
   FlatList,
-  TouchableOpacity,
   StyleSheet,
-  Image,
-  ActivityIndicator,
   RefreshControl,
+  TouchableOpacity,
+  TextInput,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { AppColors, AppSizes, AppFonts } from "../constants/theme.js";
+import { LinearGradient } from "expo-linear-gradient";
+import { AppColors, AppSizes, AppFonts } from "../constants/theme";
 import { useConversations } from "../hooks/useChat";
 import NewChatModal from "./NewChatModal";
 import { useSelector } from "react-redux";
 import { getTheme } from "../constants/theme";
-
-const TABS = [
-  { id: "all", label: "Tất cả" },
-  { id: "personal", label: "Cá nhân" },
-  { id: "group", label: "Nhóm" },
-  { id: "court", label: "Sân" },
-];
+import { AppCard, AppAvatar } from "./ui";
+import { ChatTabs } from "./chat";
 
 export default function ChatList({ onSelectChat }) {
   const darkMode = useSelector((state) => state.ui.darkMode);
@@ -40,9 +34,9 @@ export default function ChatList({ onSelectChat }) {
   };
 
   const getLastMessageText = (conv) => {
-    if (!conv.lastMessage) return "No messages yet";
+    if (!conv.lastMessage) return "Chưa có tin nhắn";
     const msg = conv.lastMessage;
-    if (msg.type === "court_share") return "Shared a court";
+    if (msg.type === "court_share") return "Đã chia sẻ sân";
     return msg.content;
   };
 
@@ -55,12 +49,22 @@ export default function ChatList({ onSelectChat }) {
     const diffHours = Math.floor(diffMins / 60);
     const diffDays = Math.floor(diffHours / 24);
 
-    if (diffMins < 60) return `${diffMins}m`;
-    if (diffHours < 24) return `${diffHours}h`;
+    if (diffMins < 1) return "Vừa xong";
+    if (diffMins < 60) return `${diffMins} phút`;
+    if (diffHours < 24) return `${diffHours} giờ`;
     if (diffDays === 1) return "Hôm qua";
     if (diffDays < 7) return `${diffDays} ngày`;
 
     return `${Math.floor(diffDays / 7)} tuần`;
+  };
+
+  const getCounts = () => {
+    return {
+      all: conversations.length,
+      personal: conversations.filter((c) => c.type === "personal").length,
+      group: conversations.filter((c) => c.type === "group").length,
+      court: conversations.filter((c) => c.type === "court").length,
+    };
   };
 
   const filteredChats = useMemo(() => {
@@ -79,187 +83,140 @@ export default function ChatList({ onSelectChat }) {
     const name = getConversationName(item);
     const lastMessage = getLastMessageText(item);
     const timestamp = getTimestamp(item.updatedAt);
+    const hasUnread = item.unreadCount > 0;
 
     return (
-      <TouchableOpacity
-        style={styles.chatItem}
-        onPress={() =>
-          onSelectChat({
-            id: item._id,
-            name,
-            avatar: item.avatar,
-            type: item.type,
-            participants: item.participants,
-            groupData: item.groupId, // Pass populated group data
-          })
-        }
-        activeOpacity={0.7}
-      >
-        <Image
-          source={
-            item.avatar
-              ? { uri: item.avatar }
-              : require("../images/App_Logo.png")
+      <View style={styles.card}>
+        <TouchableOpacity
+          style={styles.cardTouchable}
+          onPress={() =>
+            onSelectChat({
+              id: item._id,
+              name,
+              avatar: item.avatar,
+              type: item.type,
+              participants: item.participants,
+              groupData: item.groupId,
+            })
           }
-          style={styles.chatAvatar}
-        />
-
-        <View style={styles.chatContent}>
-          <View style={styles.chatHeader}>
-            <Text style={[styles.chatName, { color: theme.textPrimary }]} numberOfLines={1}>
-              {name}
-            </Text>
-            {item.type !== "personal" && (
-              <View style={styles.chatTypeBadge}>
-                <Text style={styles.chatTypeText}>
-                  {item.type === "group" ? "Nhóm" : "Sân"}
-                </Text>
-              </View>
-            )}
-          </View>
-          <Text style={[styles.chatMessage, { color: theme.textSecondary }]} numberOfLines={1}>
-            {lastMessage}
-          </Text>
-        </View>
-        <View style={styles.chatMeta}>
-          <Text style={styles.chatTime}>{timestamp}</Text>
-          {item.unreadCount > 0 && (
-            <View style={styles.unreadBadge}>
-              <Text style={styles.unreadText}>
-                {item.unreadCount > 99 ? "99+" : item.unreadCount}
+          activeOpacity={0.7}
+        >
+          <AppAvatar
+            source={item.avatar ? { uri: item.avatar } : null}
+            name={name}
+            size="medium"
+            showOnlineIndicator={item.type === "personal"}
+            isOnline={item.isOnline}
+          />
+          <View style={styles.chatContent}>
+            <View style={styles.chatHeader}>
+              <Text
+                style={[
+                  styles.chatName,
+                  { fontWeight: hasUnread ? AppFonts.bold : AppFonts.medium },
+                ]}
+                numberOfLines={1}
+              >
+                {name}
               </Text>
+              <Text style={styles.timestamp}>{timestamp}</Text>
             </View>
-          )}
-        </View>
-      </TouchableOpacity>
+            <View style={styles.messageRow}>
+              <Text
+                style={[
+                  styles.lastMessage,
+                  { fontWeight: hasUnread ? AppFonts.medium : AppFonts.regular },
+                ]}
+                numberOfLines={1}
+              >
+                {lastMessage}
+              </Text>
+              {hasUnread && (
+                <View style={styles.unreadBadge}>
+                  <Text style={styles.unreadText}>{item.unreadCount}</Text>
+                </View>
+              )}
+            </View>
+          </View>
+        </TouchableOpacity>
+      </View>
     );
   };
 
-  const renderEmptyState = () => (
-    <View style={styles.emptyContainer}>
-      <Ionicons
-        name="chatbubbles-outline"
-        size={64}
-        color={AppColors.gray400}
-      />
-      <Text
-        style={[
-          styles.emptyText,
-          { color: theme.textPrimary },
-        ]}
-      >
-        Không tìm thấy cuộc trò chuyện
-      </Text>
-
-      <Text
-        style={[
-          styles.emptySubtext,
-          { color: theme.textSecondary },
-        ]}
-      >
-        Hãy thử tìm kiếm với từ khóa khác
-      </Text>
-    </View>
-  );
-
   return (
     <View style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <View style={styles.headerTop}>
-          <Text style={styles.headerTitle}>Tin nhắn</Text>
+      <LinearGradient
+        colors={["#C9FF94", "#7CB342", "#2D6A4F"]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.header}
+      >
+        <View style={styles.backButton} />
+        <Text style={styles.title}>Tin nhắn</Text>
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={() => setShowNewChatModal(true)}
+        >
+          <Ionicons name="add-circle" size={28} color={AppColors.white} />
+        </TouchableOpacity>
+      </LinearGradient>
 
-          <TouchableOpacity
-            style={styles.newChatButton}
-            onPress={() => setShowNewChatModal(true)}
-          >
-            <Ionicons name="add-circle" size={32} color={AppColors.white} />
-          </TouchableOpacity>
-        </View>
-        <View style={styles.searchContainer}>
-          <Ionicons
-            name="search"
-            size={AppSizes.iconSm}
-            color={AppColors.gray500}
-            style={styles.searchIcon}
-          />
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Tìm kiếm cuộc trò chuyện..."
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            placeholderTextColor={AppColors.gray500}
-          />
-          {searchQuery.length > 0 && (
-            <TouchableOpacity onPress={() => setSearchQuery("")}>
-              <Ionicons
-                name="close-circle"
-                size={AppSizes.iconSm}
-                color={AppColors.gray500}
-              />
-            </TouchableOpacity>
-          )}
-        </View>
-      </View>
+      <ChatTabs
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        counts={getCounts()}
+      />
 
-      {/* Tabs */}
-      <View style={styles.tabsContainer}>
-        <View style={styles.tabsWrapper}>
-          {TABS.map((tab) => (
-            <TouchableOpacity
-              key={tab.id}
-              style={[
-                styles.tabButton,
-                activeTab === tab.id && styles.tabButtonActive,
-              ]}
-              onPress={() => setActiveTab(tab.id)}
-              activeOpacity={0.7}
-            >
-              <Text
-                style={[
-                  styles.tabText,
-                  activeTab === tab.id && styles.tabTextActive,
-                ]}
-              >
-                {tab.label}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-      </View>
-
-      {/* Chat List */}
-      {loading && conversations.length === 0 ? (
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={AppColors.primary} />
-        </View>
-      ) : (
-        <FlatList
-          data={filteredChats}
-          keyExtractor={(item) => item._id}
-          renderItem={renderChatItem}
-          ListEmptyComponent={renderEmptyState}
-          contentContainerStyle={
-            filteredChats.length === 0 && styles.emptyListContent
-          }
-          showsVerticalScrollIndicator={false}
-          refreshControl={
-            <RefreshControl
-              refreshing={loading}
-              onRefresh={refetch}
-              colors={[AppColors.primary]}
-            />
-          }
+      <View style={styles.searchContainer}>
+        <Ionicons name="search" size={20} color={AppColors.textSecondary} style={styles.searchIcon} />
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Tìm kiếm cuộc trò chuyện..."
+          placeholderTextColor={AppColors.textSecondary}
+          value={searchQuery}
+          onChangeText={setSearchQuery}
         />
-      )}
+        {searchQuery.length > 0 && (
+          <TouchableOpacity onPress={() => setSearchQuery('')} style={styles.clearButton}>
+            <Ionicons name="close-circle" size={20} color={AppColors.textSecondary} />
+          </TouchableOpacity>
+        )}
+      </View>
+
+      <FlatList
+        data={filteredChats}
+        keyExtractor={(item) => item._id}
+        renderItem={renderChatItem}
+        contentContainerStyle={filteredChats.length === 0 ? styles.listEmpty : styles.list}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={loading}
+            onRefresh={refetch}
+            colors={[AppColors.secondary]}
+            tintColor={AppColors.secondary}
+          />
+        }
+        ItemSeparatorComponent={() => <View style={{ height: AppSizes.xs }} />}
+        ListEmptyComponent={
+          <View style={styles.emptyContainer}>
+            <Ionicons name="chatbubbles-outline" size={64} color={AppColors.gray400} />
+            <Text style={styles.emptyText}>
+              {searchQuery ? "Không tìm thấy cuộc trò chuyện" : "Chưa có cuộc trò chuyện nào"}
+            </Text>
+            <Text style={styles.emptySubtext}>
+              {searchQuery ? "Thử tìm kiếm với từ khóa khác" : "Bắt đầu trò chuyện với bạn bè của bạn"}
+            </Text>
+          </View>
+        }
+      />
+
       <NewChatModal
         visible={showNewChatModal}
         onClose={() => setShowNewChatModal(false)}
         onChatCreated={(chat) => {
           setShowNewChatModal(false);
-
           refetch();
-
           onSelectChat(chat);
         }}
       />
@@ -270,185 +227,148 @@ export default function ChatList({ onSelectChat }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: AppColors.backgroundWhite,
   },
-
-  // Header Styles
   header: {
-    backgroundColor: AppColors.primary,
-    paddingTop: 50,
-    paddingBottom: AppSizes.lg,
-    paddingHorizontal: AppSizes.lg,
+    height: 68,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingTop: 8,
+    shadowColor: '#0D532B',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+    elevation: 4,
   },
-  headerTop: {
-    flexDirection: "row",
-
-    alignItems: "center",
-
-    justifyContent: "space-between",
-
-    marginBottom: AppSizes.md,
+  backButton: {
+    width: 40,
+    height: 40,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-
-  headerTitle: {
-    color: AppColors.textWhite,
-
-    fontSize: AppFonts.xxl,
-
-    fontWeight: AppFonts.bold,
+  title: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#fff',
+    flex: 1,
+    textAlign: 'center',
   },
-
-  newChatButton: {
-    padding: 4,
+  list: {
+    padding: AppSizes.lg,
+    paddingBottom: AppSizes.xxl * 3,
+  },
+  listEmpty: {
+    flex: 1,
+    paddingBottom: AppSizes.xxl * 3,
   },
   searchContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: AppColors.white,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+    marginHorizontal: AppSizes.lg,
+    marginBottom: AppSizes.md,
     borderRadius: AppSizes.radiusMd,
     paddingHorizontal: AppSizes.md,
-    height: 44,
+    paddingVertical: AppSizes.sm,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.08,
+    shadowRadius: 2,
+    elevation: 2,
   },
   searchIcon: {
     marginRight: AppSizes.sm,
   },
   searchInput: {
     flex: 1,
-    color: AppColors.textPrimary,
     fontSize: AppFonts.md,
+    color: AppColors.textPrimary,
+    padding: 0,
   },
-
-  // Tabs Styles
-  tabsContainer: {
-    backgroundColor: AppColors.accent,
-    paddingVertical: AppSizes.sm,
-    paddingHorizontal: AppSizes.lg,
-  },
-  tabsWrapper: {
-    flexDirection: "row",
-    justifyContent: "space-around",
-    backgroundColor: AppColors.gray200,
-    borderRadius: 50,
+  clearButton: {
     padding: 4,
+    marginLeft: AppSizes.xs,
   },
-  tabButton: {
-    paddingVertical: AppSizes.sm,
-    paddingHorizontal: AppSizes.md,
-    borderRadius: AppSizes.radiusMd,
-    minWidth: 70,
-    alignItems: "center",
+  card: {
+    backgroundColor: AppColors.white,
+    borderRadius: AppSizes.radiusLg,
+    padding: AppSizes.md,
+    shadowColor: AppColors.black,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.06,
+    shadowRadius: 2,
+    elevation: 2,
+    borderWidth: 1,
+    borderColor: AppColors.gray200,
   },
-  tabButtonActive: {
-    backgroundColor: AppColors.primary,
-  },
-  tabText: {
-    color: AppColors.primary,
-    fontWeight: AppFonts.medium,
-    fontSize: AppFonts.sm,
-  },
-  tabTextActive: {
-    color: AppColors.textWhite,
-    fontWeight: AppFonts.semiBold,
-  },
-
-  // Chat Item Styles
-  chatItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: AppSizes.lg,
-    paddingVertical: AppSizes.md,
-    backgroundColor: "transparent",
-    borderBottomWidth: 1,
-    borderBottomColor: AppColors.border,
-  },
-  chatAvatar: {
-    width: AppSizes.avatarMd,
-    height: AppSizes.avatarMd,
-    borderRadius: AppSizes.avatarMd / 2,
-    marginRight: AppSizes.md,
+  cardTouchable: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   chatContent: {
     flex: 1,
-    marginRight: AppSizes.sm,
+    marginLeft: AppSizes.md,
   },
   chatHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 4,
-  },
-  chatName: {
-    fontWeight: AppFonts.semiBold,
-    color: AppColors.textPrimary,
-    fontSize: AppFonts.md,
-    flex: 1,
-  },
-  chatTypeBadge: {
-    backgroundColor: AppColors.primary,
-    paddingHorizontal: AppSizes.sm,
-    paddingVertical: 2,
-    borderRadius: AppSizes.radiusSm,
-    marginLeft: AppSizes.sm,
-  },
-  chatTypeText: {
-    color: AppColors.textWhite,
-    fontSize: AppFonts.xs,
-    fontWeight: AppFonts.medium,
-  },
-  chatMessage: {
-    color: AppColors.textSecondary,
-    fontSize: AppFonts.sm,
-  },
-
-  // Meta Styles
-  chatMeta: {
-    alignItems: "flex-end",
-    justifyContent: "space-between",
-    minHeight: AppSizes.avatarMd,
-  },
-  chatTime: {
-    color: AppColors.gray500,
-    fontSize: AppFonts.xs,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     marginBottom: AppSizes.xs,
   },
+  chatName: {
+    fontSize: AppFonts.md,
+    color: AppColors.textPrimary,
+    flex: 1,
+  },
+  timestamp: {
+    fontSize: AppFonts.sm,
+    color: AppColors.textSecondary,
+    marginLeft: AppSizes.sm,
+  },
+  messageRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  lastMessage: {
+    fontSize: AppFonts.sm,
+    color: AppColors.textSecondary,
+    flex: 1,
+  },
   unreadBadge: {
-    backgroundColor: AppColors.badgeRed,
+    backgroundColor: AppColors.secondary,
     minWidth: 20,
     height: 20,
-    borderRadius: 10,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: 6,
+    borderRadius: AppSizes.radiusFull,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: AppSizes.sm,
+    paddingHorizontal: AppSizes.xs,
   },
   unreadText: {
-    color: AppColors.textWhite,
+    color: AppColors.white,
     fontSize: AppFonts.xs,
-    fontWeight: AppFonts.semiBold,
+    fontWeight: AppFonts.bold,
   },
-
-  // Empty State
   emptyContainer: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingVertical: 60,
-  },
-  emptyListContent: {
-    flexGrow: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 80,
+    paddingHorizontal: AppSizes.xl,
   },
   emptyText: {
-    color: AppColors.textPrimary,
     fontSize: AppFonts.lg,
     fontWeight: AppFonts.semiBold,
+    color: AppColors.textPrimary,
     marginTop: AppSizes.lg,
+    textAlign: 'center',
   },
   emptySubtext: {
-    color: AppColors.textSecondary,
     fontSize: AppFonts.sm,
-    marginTop: AppSizes.xs,
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+    color: AppColors.textSecondary,
+    marginTop: AppSizes.sm,
+    textAlign: 'center',
   },
 });

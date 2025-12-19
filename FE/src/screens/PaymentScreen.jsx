@@ -25,6 +25,7 @@ import {
   getTheme,
 } from "../constants/theme.js";
 import { useTranslation } from "react-i18next";
+import { styles as authStyles } from "../styles/authStyles";
 
 const PaymentScreen = ({ navigation }) => {
   const { t } = useTranslation();
@@ -208,8 +209,8 @@ const PaymentScreen = ({ navigation }) => {
 
   return (
     <ImageBackground
-      source={require("../images/background.png")}
-      style={styles.background}
+      source={theme.backgroundImage1}
+      style={authStyles.background}
       resizeMode="cover"
     >
       <SafeAreaView style={styles.container}>
@@ -451,9 +452,6 @@ const PaymentScreen = ({ navigation }) => {
 export default PaymentScreen;
 
 const styles = StyleSheet.create({
-  background: {
-    flex: 1,
-  },
   container: {
     flex: 1,
   },

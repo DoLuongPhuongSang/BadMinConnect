@@ -20,13 +20,14 @@ import forge from "node-forge";
  */
 export const generateKeyPairOnDevice = () => {
   try {
-    // Generate RSA-2048 key pair
-    const keyPair = jsrsasign.KEYUTIL.generateKeypair("RSA", 2048);
-    
-    // Convert to PEM format
-    const publicKey = jsrsasign.KEYUTIL.getPEM(keyPair.pubKeyObj, "PKCS8PUB");
-    const privateKey = jsrsasign.KEYUTIL.getPEM(keyPair.prvKeyObj, "PKCS8PRV");
-    
+    const keypair = forge.pki.rsa.generateKeyPair({
+      bits: 2048,
+      workers: -1
+    });
+
+    const publicKey = forge.pki.publicKeyToPem(keypair.publicKey);
+    const privateKey = forge.pki.privateKeyToPem(keypair.privateKey);
+
     return { publicKey, privateKey };
   } catch (error) {
     console.error("Failed to generate key pair:", error);

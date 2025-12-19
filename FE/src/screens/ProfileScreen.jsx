@@ -111,16 +111,8 @@ const ProfileScreen = () => {
   };
 
   // Theme values derived from darkMode (used for dynamic styling)
-  const theme = {
-    headerBg: darkMode ? "rgba(20, 20, 20, 0.15)" : "rgba(204, 250, 190, 0.85)",
-    sectionBg: darkMode
-      ? "rgba(20, 20, 20, 0.15)"
-      : "rgba(204, 250, 190, 0.85)",
-    cardBg: darkMode ? "rgba(20, 20, 20, 0.15)" : AppColors.white,
-    textPrimary: darkMode ? "#FFFFFF" : AppColors.textPrimary,
-    textSecondary: darkMode ? "#99A1AF" : AppColors.textSecondary,
-    iconBg: darkMode ? AppColors.primaryDark : AppColors.secondary,
-  };
+  const { getTheme } = require("../constants/theme");
+  const theme = getTheme(darkMode);
 
   const handleLogout = async () => {
     Alert.alert(t("profile.logout.title"), t("profile.logout.message"), [
@@ -681,13 +673,6 @@ const styles = StyleSheet.create({
     backgroundColor: AppColors.secondary,
     justifyContent: "center",
     alignItems: "center",
-    borderWidth: 2,
-    borderColor: AppColors.primaryDark,
-    shadowColor: AppColors.primaryDark,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3,
-    elevation: 3,
   },
   menuLabel: {
     fontSize: AppFonts.md,
@@ -697,19 +682,14 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(255, 243, 224, 0.90)",
-    paddingVertical: AppSizes.lg,
+    backgroundColor: "rgba(244, 67, 54, 0.05)",
+    paddingVertical: AppSizes.md,
     marginHorizontal: AppSizes.lg,
     marginBottom: AppSizes.xl,
     borderRadius: AppSizes.radiusMd,
     gap: AppSizes.sm,
-    borderWidth: 2,
+    borderWidth: 1.5,
     borderColor: AppColors.error,
-    shadowColor: AppColors.error,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-    elevation: 3,
   },
   logoutText: {
     fontSize: AppFonts.lg,
@@ -741,9 +721,14 @@ const styles = StyleSheet.create({
   },
   modalContent: {
     backgroundColor: AppColors.white,
-    borderTopLeftRadius: AppSizes.radiusLg,
-    borderTopRightRadius: AppSizes.radiusLg,
+    borderTopLeftRadius: AppSizes.radiusXl,
+    borderTopRightRadius: AppSizes.radiusXl,
     paddingBottom: AppSizes.xxl,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: -2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
+    elevation: 8,
   },
   modalHeader: {
     flexDirection: "row",
@@ -831,14 +816,9 @@ const styles = StyleSheet.create({
     borderColor: AppColors.gray300,
   },
   languageOptionSelected: {
-    backgroundColor: AppColors.accent,
-    borderWidth: 2,
+    backgroundColor: AppColors.white,
+    borderWidth: 1.5,
     borderColor: AppColors.secondary,
-    shadowColor: AppColors.secondary,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3,
-    elevation: 3,
   },
   languageOptionText: {
     fontSize: AppFonts.md,

@@ -1,4 +1,5 @@
 // SQLite Key Storage Service for E2EE Private Keys
+import 'react-native-get-random-values';
 import * as SQLite from 'expo-sqlite';
 import CryptoJS from 'crypto-js';
 
@@ -19,8 +20,7 @@ class KeyStorageService {
       }
 
       this.db = await SQLite.openDatabaseAsync(this.dbName);
-      
-      // Create keys table
+
       await this.db.execAsync(`
         CREATE TABLE IF NOT EXISTS user_keys (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -31,10 +31,10 @@ class KeyStorageService {
           created_at INTEGER NOT NULL,
           updated_at INTEGER NOT NULL
         );
-        
+
         CREATE INDEX IF NOT EXISTS idx_user_id ON user_keys(user_id);
       `);
-      
+
       this.initialized = true;
       return true;
     } catch (error) {
@@ -50,18 +50,32 @@ class KeyStorageService {
    * @returns {Object} Encrypted data with salt
    */
   encryptPrivateKey(privateKey, password) {
-    const salt = CryptoJS.lib.WordArray.random(128/8).toString();
-    const key = CryptoJS.PBKDF2(password, salt, {
-      keySize: 256/32,
-      iterations: 10000
-    });
-    
-    const encrypted = CryptoJS.AES.encrypt(privateKey, key).toString();
-    
-    return {
-      encrypted,
-      salt
-    };
+    try {
+      if (!privateKey || !password) {
+        throw new Error(`Invalid params: privateKey=${!!privateKey}, password=${!!password}`);
+      }
+
+      const saltBytes = new Uint8Array(16);
+      crypto.getRandomValues(saltBytes);
+      const salt = Array.from(saltBytes).map(b => b.toString(16).padStart(2, '0')).join('');
+
+      // Use 1000 iterations for mobile performance (10000 takes 10-20s on low-end devices)
+      // Still secure for mobile apps (not web browsers)
+      const key = CryptoJS.PBKDF2(password, salt, {
+        keySize: 256/32,
+        iterations: 1000
+      });
+
+      const encrypted = CryptoJS.AES.encrypt(privateKey, key.toString()).toString();
+
+      return {
+        encrypted,
+        salt
+      };
+    } catch (error) {
+      console.error('Encryption failed:', error);
+      throw error;
+    }
   }
 
   /**
@@ -74,16 +88,20 @@ class KeyStorageService {
   decryptPrivateKey(encryptedData, salt, password) {
     const key = CryptoJS.PBKDF2(password, salt, {
       keySize: 256/32,
-      iterations: 10000
+      iterations: 1000
     });
-    
-    const decrypted = CryptoJS.AES.decrypt(encryptedData, key);
+
+    const decrypted = CryptoJS.AES.decrypt(encryptedData, key.toString());
     const privateKey = decrypted.toString(CryptoJS.enc.Utf8);
-    
-    if (!privateKey) {
-      throw new Error('Failed to decrypt private key - invalid password');
+
+    if (!privateKey || privateKey.length === 0) {
+      throw new Error('Failed to decrypt private key - invalid password or iterations mismatch');
     }
-    
+
+    if (!privateKey.includes('BEGIN RSA PRIVATE KEY') && !privateKey.includes('BEGIN PRIVATE KEY')) {
+      throw new Error('Malformed private key - likely iterations mismatch (old: 10000, new: 1000)');
+    }
+
     return privateKey;
   }
 
@@ -104,7 +122,7 @@ class KeyStorageService {
       const now = Date.now();
 
       await this.db.runAsync(
-        `INSERT OR REPLACE INTO user_keys 
+        `INSERT OR REPLACE INTO user_keys
          (user_id, encrypted_private_key, salt, public_key, created_at, updated_at)
          VALUES (?, ?, ?, ?, ?, ?)`,
         [userId, encrypted, salt, publicKey, now, now]

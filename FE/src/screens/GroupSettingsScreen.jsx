@@ -13,22 +13,26 @@ import {
   SafeAreaView,
   TextInput,
 } from "react-native";
-import { Button } from "../components/ui/Button";
 import { useNavigation, useRoute } from "@react-navigation/native";
-import { styles as authStyles } from "../styles/authStyles";
 import * as ImagePicker from "expo-image-picker";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import { AppColors } from "../constants/theme";
+import { AppColors, AppSizes, AppFonts } from "../constants/theme";
+import AppButton from "../components/AppButton";
 import groupService from "../services/groupService";
 import { useTranslation } from "react-i18next";
 import { levelToServer, levelToDisplay, getLevelOptions } from "../utils/levelMapping";
+import { useSelector } from "react-redux";
+import { getTheme } from "../constants/theme";
+import { styles as authStyles } from "../styles/authStyles";
 
 export default function GroupSettingsScreen() {
   const { t } = useTranslation();
   const navigation = useNavigation();
   const route = useRoute();
   const { group } = route.params || {};
+  const darkMode = useSelector((state) => state.ui.darkMode);
+  const theme = getTheme(darkMode);
 
   const [isLoading, setIsLoading] = useState(false);
   const [groupImage, setGroupImage] = useState(group?.image || null);
@@ -197,7 +201,7 @@ export default function GroupSettingsScreen() {
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <ImageBackground
-          source={require("../images/background1.png")}
+          source={theme.backgroundImage1}
           style={authStyles.background}
           resizeMode="cover"
         >
@@ -311,19 +315,22 @@ export default function GroupSettingsScreen() {
               )}
             </View>
 
-            <Button
+            <AppButton
               title={isLoading ? t("groupSettings.buttons.saving") : t("groupSettings.buttons.save")}
               onPress={handleSubmit}
               disabled={isLoading}
+              fullWidth
             />
 
-            <TouchableOpacity
-              style={styles.deleteButton}
-              onPress={handleDeleteGroup}
-            >
-              <Ionicons name="trash-outline" size={20} color="#FFF" />
-              <Text style={styles.deleteButtonText}>{t("groupSettings.buttons.delete")}</Text>
-            </TouchableOpacity>
+            <View style={{ marginTop: AppSizes.md }}>
+              <AppButton
+                title={t("groupSettings.buttons.delete")}
+                variant="danger"
+                onPress={handleDeleteGroup}
+                icon={<Ionicons name="trash-outline" size={20} color={AppColors.error} />}
+                fullWidth
+              />
+            </View>
           </ScrollView>
         </ImageBackground>
       </KeyboardAvoidingView>
@@ -473,21 +480,5 @@ const styles = StyleSheet.create({
   },
   levelChipTextActive: {
     color: "#FFF",
-  },
-  deleteButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#F44336",
-    paddingVertical: 14,
-    paddingHorizontal: 24,
-    borderRadius: 8,
-    marginTop: 12,
-    gap: 8,
-  },
-  deleteButtonText: {
-    color: "#FFF",
-    fontSize: 16,
-    fontWeight: "700",
   },
 });

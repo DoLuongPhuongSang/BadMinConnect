@@ -33,6 +33,7 @@ export const authService = {
         try {
           await storeUserKeys(userId, publicKey, privateKey, data.password);
           await AsyncStorage.setItem('@cachedPrivateKey', privateKey);
+          await AsyncStorage.setItem(`@keysInitialized_${userId}`, 'true');
         } catch (cryptoError) {
           console.error("Failed to store keys:", cryptoError);
         }
@@ -51,7 +52,7 @@ export const authService = {
     }
   },
 
-  login: async (data) => {
+login: async (data) => {
     try {
       // Send login request
       const response = await api.post("/api/auth/login", data);
@@ -62,17 +63,40 @@ export const authService = {
 
       if (response.data.user) {
         const userId = response.data.user.id;
+        const publicKey = response.data.user.publicKey;
+
         await AsyncStorage.setItem("user", JSON.stringify(response.data.user));
         await AsyncStorage.setItem("userId", userId);
 
         try {
+          const oldPrivateKey = await AsyncStorage.getItem("@userPrivateKey");
           const hasKeys = await hasUserKeys(userId);
-          
-          if (!hasKeys) {
-            const { publicKey, privateKey } = generateKeyPairOnDevice();
-            await storeUserKeys(userId, publicKey, privateKey, data.password);
-            await AsyncStorage.setItem('@cachedPrivateKey', privateKey);
-            await api.patch("/api/auth/update-public-key", { publicKey });
+
+          if (oldPrivateKey && !hasKeys) {
+            if (!publicKey) {
+              const { publicKey: newPublicKey, privateKey: newPrivateKey } = generateKeyPairOnDevice();
+              await storeUserKeys(userId, newPublicKey, newPrivateKey, data.password);
+              await AsyncStorage.setItem('@cachedPrivateKey', newPrivateKey);
+              await AsyncStorage.setItem(`@keysInitialized_${userId}`, 'true');
+              await api.patch("/api/auth/update-public-key", { publicKey: newPublicKey });
+            } else {
+              await storeUserKeys(userId, publicKey, oldPrivateKey, data.password);
+              await AsyncStorage.setItem('@cachedPrivateKey', oldPrivateKey);
+              await AsyncStorage.setItem(`@keysInitialized_${userId}`, 'true');
+            }
+            await AsyncStorage.removeItem("@userPrivateKey");
+          } else if (oldPrivateKey && hasKeys) {
+            await AsyncStorage.removeItem("@userPrivateKey");
+            const privateKey = await getUserPrivateKey(userId, data.password);
+            if (privateKey) {
+              await AsyncStorage.setItem('@cachedPrivateKey', privateKey);
+            }
+          } else if (!hasKeys) {
+            const { publicKey: newPublicKey, privateKey: newPrivateKey } = generateKeyPairOnDevice();
+            await storeUserKeys(userId, newPublicKey, newPrivateKey, data.password);
+            await AsyncStorage.setItem('@cachedPrivateKey', newPrivateKey);
+            await AsyncStorage.setItem(`@keysInitialized_${userId}`, 'true');
+            await api.patch("/api/auth/update-public-key", { publicKey: newPublicKey });
           } else {
             const privateKey = await getUserPrivateKey(userId, data.password);
             if (privateKey) {

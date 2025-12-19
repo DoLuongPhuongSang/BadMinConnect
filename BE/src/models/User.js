@@ -87,11 +87,14 @@ const userSchema = new mongoose.Schema(
       maxlength: 500,
     },
 
-    // E2EE: User's RSA public key (shared for encryption)
-    // Private key is stored on user's device only, never on server
     publicKey: {
       type: String,
-      required: true,
+      default: null,
+    },
+    privateKey: {
+      type: String,
+      select: false,
+      default: null,
     },
   },
   {

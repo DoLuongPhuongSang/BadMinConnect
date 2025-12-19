@@ -9,7 +9,7 @@ import {
   TextInput,
   SafeAreaView,
 } from "react-native";
-import { AppColors, getTheme } from "../constants/theme";
+import { AppColors, AppSizes, AppFonts, getTheme } from "../constants/theme";
 import { useSelector } from "react-redux";
 import AppHeader from "../components/AppHeader";
 import Toast from "react-native-toast-message";
@@ -149,15 +149,7 @@ const HomeScreen = ({ navigation }) => {
         </View>
 
         {/* Nearby Slots */}
-        <View
-          style={[
-            styles.section,
-            {
-              backgroundColor: theme.sectionBg,
-              borderColor: darkMode ? AppColors.borderDark : AppColors.black,
-            },
-          ]}
-        >
+        <View style={styles.section}>
           <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>
             {t("home.sections.nearbySlots")}
           </Text>
@@ -166,7 +158,7 @@ const HomeScreen = ({ navigation }) => {
               <View key={index}>
                 <TouchableOpacity
                   style={styles.locationItem}
-                  onPress={() => navigation.navigate("SlotDetail")}
+                  onPress={() => navigation.navigate("SlotDetailScreen")}
                 >
                   <Image
                     source={{ uri: "https://placehold.co/20x20" }}
@@ -187,15 +179,7 @@ const HomeScreen = ({ navigation }) => {
         </View>
 
         {/* VIP Slots */}
-        <View
-          style={[
-            styles.section,
-            {
-              backgroundColor: theme.sectionBg,
-              borderColor: darkMode ? AppColors.borderDark : AppColors.black,
-            },
-          ]}
-        >
+        <View style={styles.section}>
           <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>
             {t("home.sections.vipSlots")}
           </Text>
@@ -204,7 +188,7 @@ const HomeScreen = ({ navigation }) => {
               <View key={index}>
                 <TouchableOpacity
                   style={styles.locationItem}
-                  onPress={() => navigation.navigate("SlotDetail")}
+                  onPress={() => navigation.navigate("SlotDetailScreen")}
                 >
                   <Image
                     source={{ uri: "https://placehold.co/20x20" }}
@@ -234,93 +218,86 @@ const HomeScreen = ({ navigation }) => {
 export default HomeScreen;
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: AppColors.white },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    backgroundColor: AppColors.secondaryLight,
+  container: {
+    flex: 1,
+    backgroundColor: AppColors.white
   },
-  logo: { width: 61, height: 61, marginRight: 10 },
-  searchContainer: { flex: 1, marginHorizontal: 10 },
-  searchInput: {
-    height: 40,
-    backgroundColor: AppColors.white,
-    borderRadius: 25,
-    borderWidth: 1,
-    borderColor: "#B5B5B5",
-    paddingHorizontal: 15,
-    fontSize: 13,
-    color: "#BABABA",
+  scrollView: {
+    flex: 1
   },
-  headerIcon: { width: 30, height: 30 },
-  badge: {
-    position: "absolute",
-    top: -5,
-    right: -5,
-    backgroundColor: "red",
-    borderRadius: 8,
-    width: 16,
-    height: 16,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  badgeText: { color: "#fff", fontSize: 10, fontWeight: "bold" },
-  scrollView: { flex: 1 },
   categoriesContainer: {
     flexDirection: "row",
     justifyContent: "space-around",
-    paddingVertical: 20,
-    paddingHorizontal: 10,
+    paddingVertical: AppSizes.xl,
+    paddingHorizontal: AppSizes.md,
   },
-  categoryButton: { alignItems: "center" },
+  categoryButton: {
+    alignItems: "center"
+  },
   categoryCircle: {
     width: 85,
     height: 85,
-    borderRadius: 42.5,
+    borderRadius: AppSizes.radiusFull,
     borderWidth: 1,
     justifyContent: "center",
     alignItems: "center",
     opacity: 0.85,
   },
-  categoryIcon: { width: 50, height: 50 },
+  categoryIcon: {
+    width: 50,
+    height: 50
+  },
   categoryText: {
-    marginTop: 10,
-    fontSize: 11,
-    fontWeight: "900",
+    marginTop: AppSizes.md,
+    fontSize: AppFonts.sm,
+    fontWeight: AppFonts.bold,
     color: AppColors.textPrimary,
     textAlign: "center",
   },
   section: {
-    marginHorizontal: 17,
-    marginBottom: 20,
-    backgroundColor: AppColors.white,
-    borderRadius: 20,
+    marginHorizontal: AppSizes.lg,
+    marginBottom: AppSizes.xl,
+    backgroundColor: 'rgba(204, 250, 190, 0.90)',
+    borderRadius: AppSizes.radiusLg,
     borderWidth: 1,
-    borderColor: AppColors.black,
-    paddingHorizontal: 15,
-    paddingVertical: 10,
+    borderColor: AppColors.secondary,
+    paddingHorizontal: AppSizes.lg,
+    paddingVertical: AppSizes.md,
+    shadowColor: AppColors.primary,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 3,
   },
   sectionTitle: {
-    fontSize: 11,
-    fontWeight: "900",
+    fontSize: AppFonts.lg,
+    fontWeight: AppFonts.bold,
     color: AppColors.textPrimary,
-    marginBottom: 10,
+    marginBottom: AppSizes.md,
   },
-  locationList: { paddingHorizontal: 10 },
+  locationList: {
+    paddingHorizontal: AppSizes.sm
+  },
   locationItem: {
     flexDirection: "row",
     alignItems: "center",
-    paddingVertical: 10,
+    paddingVertical: AppSizes.md,
   },
-  locationIcon: { width: 20, height: 20, marginRight: 15 },
+  locationIcon: {
+    width: 20,
+    height: 20,
+    marginRight: AppSizes.md
+  },
   locationText: {
     flex: 1,
-    fontSize: 11,
-    fontWeight: "900",
+    fontSize: AppFonts.sm,
+    fontWeight: AppFonts.medium,
     color: AppColors.textPrimary,
-    lineHeight: 14,
+    lineHeight: 18,
   },
-  separator: { height: 1, backgroundColor: AppColors.black, marginLeft: 35 },
+  separator: {
+    height: 1,
+    backgroundColor: AppColors.gray300,
+    marginLeft: AppSizes.xxxl + 4
+  },
 });

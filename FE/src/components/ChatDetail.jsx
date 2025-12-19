@@ -12,6 +12,7 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { Ionicons, Feather, MaterialCommunityIcons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { AppColors, AppSizes, AppFonts } from "../constants/theme.js";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import { useMessages, useTypingIndicator } from "../hooks/useChat";
@@ -21,14 +22,23 @@ import { useSelector } from "react-redux";
 import { getTheme } from "../constants/theme";
 
 export default function ChatDetail({
-  chatId,
-  name,
+  chatId: propChatId,
+  name: propName,
   isOnline: initialIsOnline,
-  onBack,
+  onBack: propOnBack,
+  route,
 }) {
   const darkMode = useSelector((state) => state.ui.darkMode);
   const theme = getTheme(darkMode);
   const navigation = useNavigation();
+
+  // Handle both Screen usage (with route params) and Component usage (with direct props)
+  const chatId = propChatId || route?.params?.conversationId;
+  const name = propName || route?.params?.receiverName || route?.params?.groupName;
+  const onBack = propOnBack || (() => navigation.goBack());
+  const isGroupChat = route?.params?.isGroupChat || route?.params?.memberCount !== undefined;
+  const memberCount = route?.params?.memberCount || 0;
+
   const [inputMessage, setInputMessage] = useState("");
   const [currentUserId, setCurrentUserId] = useState(null);
   const [otherUserId, setOtherUserId] = useState(null);
@@ -37,6 +47,15 @@ export default function ChatDetail({
   const typingTimeoutRef = useRef(null);
   const { messages, loading, sendMessage, markAsRead } = useMessages(chatId);
   const { typingUsers, startTyping, stopTyping } = useTypingIndicator(chatId);
+
+  // Debug: Log chatId to check if it's valid
+  useEffect(() => {
+    console.log('ChatDetail chatId:', chatId);
+    console.log('ChatDetail route params:', route?.params);
+    if (!chatId) {
+      console.warn('ChatDetail: chatId is undefined or null!');
+    }
+  }, [chatId]);
 
   // Refetch userId whenever screen is focused (handles login/logout)
   useFocusEffect(
@@ -192,27 +211,34 @@ export default function ChatDetail({
     }
 
     return (
-      <View
-        style={[styles.messageBubble, isSent ? styles.sent : styles.received]}
-      >
-        <Text   
-          style={[
-            styles.messageText,
-            { color: theme.textPrimary },
-          ]}
-          >
-            {item.content}
-        </Text>
-        <View style={styles.messageFooter}>
-          <Text style={[styles.timestamp, { color: theme.textSecondary }]}>{getMessageTime(item.createdAt)}</Text>
-          {isSent && (
-            <Ionicons
-              name={isRead ? "checkmark-done" : "checkmark"}
-              size={14}
-              color={isRead ? AppColors.info : AppColors.gray500}
-              style={{ marginLeft: 4 }}
-            />
-          )}
+      <View style={styles.messageContainer}>
+        {!isSent && isGroupChat && (
+          <Text style={styles.senderName}>
+            {item.sender?.username || item.sender?.fullName || 'User'}
+          </Text>
+        )}
+        <View
+          style={[styles.messageBubble, isSent ? styles.sent : styles.received]}
+        >
+          <Text
+            style={[
+              styles.messageText,
+              { color: theme.textPrimary },
+            ]}
+            >
+              {item.content}
+          </Text>
+          <View style={styles.messageFooter}>
+            <Text style={[styles.timestamp, { color: theme.textSecondary }]}>{getMessageTime(item.createdAt)}</Text>
+            {isSent && (
+              <Ionicons
+                name={isRead ? "checkmark-done" : "checkmark"}
+                size={14}
+                color={isRead ? AppColors.info : AppColors.gray500}
+                style={{ marginLeft: 4 }}
+              />
+            )}
+          </View>
         </View>
       </View>
     );
@@ -225,48 +251,98 @@ export default function ChatDetail({
       keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 0}
     >
       {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity
-          onPress={onBack}
-          style={styles.backButton}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+      {isGroupChat ? (
+        <LinearGradient
+          colors={['#C9FF94', '#7CB342', '#2D6A4F']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.header}
         >
-          <Ionicons name="arrow-back" size={24} color={AppColors.white} />
-        </TouchableOpacity>
+          <TouchableOpacity
+            onPress={onBack}
+            style={styles.backButton}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          >
+            <Ionicons name="arrow-back" size={24} color={AppColors.white} />
+          </TouchableOpacity>
 
-        <View style={styles.headerInfo}>
-          <Text style={styles.name} numberOfLines={1}>
-            {name}
-          </Text>
-          <View style={styles.statusContainer}>
-            <View
-              style={[
-                styles.statusDot,
-                {
-                  backgroundColor: isOnline
-                    ? AppColors.success
-                    : AppColors.gray400,
-                },
-              ]}
-            />
-            <Text style={styles.status}>
-              {isOnline ? "Đang hoạt động" : "Không hoạt động"}
+          <View style={styles.headerInfo}>
+            <Text style={styles.name} numberOfLines={1}>
+              {name}
+            </Text>
+            <Text style={styles.memberCountText}>
+              {memberCount} thành viên
             </Text>
           </View>
-        </View>
 
-        <TouchableOpacity
-          style={styles.moreButton}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          <TouchableOpacity
+            style={styles.moreButton}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            onPress={() => {
+              if (route?.params?.group) {
+                navigation.navigate('GroupMembersScreen', { group: route.params.group });
+              }
+            }}
+          >
+            <Ionicons name="people" size={22} color={AppColors.white} />
+          </TouchableOpacity>
+        </LinearGradient>
+      ) : (
+        <LinearGradient
+          colors={['#C9FF94', '#7CB342', '#2D6A4F']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.header}
         >
-          <Feather name="more-vertical" size={22} color={AppColors.white} />
-        </TouchableOpacity>
-      </View>
+          <TouchableOpacity
+            onPress={onBack}
+            style={styles.backButton}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          >
+            <Ionicons name="arrow-back" size={24} color={AppColors.white} />
+          </TouchableOpacity>
+
+          <View style={styles.headerInfo}>
+            <Text style={styles.name} numberOfLines={1}>
+              {name}
+            </Text>
+            <View style={styles.statusContainer}>
+              <View
+                style={[
+                  styles.statusDot,
+                  {
+                    backgroundColor: isOnline
+                      ? AppColors.success
+                      : AppColors.gray400,
+                  },
+                ]}
+              />
+              <Text style={styles.status}>
+                {isOnline ? "Đang hoạt động" : "Không hoạt động"}
+              </Text>
+            </View>
+          </View>
+
+          <TouchableOpacity
+            style={styles.moreButton}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          >
+            <Feather name="more-vertical" size={22} color={AppColors.white} />
+          </TouchableOpacity>
+        </LinearGradient>
+      )}
 
       {/* Messages */}
-      {loading ? (
+      {!chatId ? (
+        <View style={styles.loadingContainer}>
+          <Ionicons name="chatbubbles-outline" size={64} color={AppColors.gray400} />
+          <Text style={styles.errorText}>Không tìm thấy cuộc trò chuyện</Text>
+          <Text style={styles.errorSubtext}>Vui lòng quay lại và thử lại</Text>
+        </View>
+      ) : loading ? (
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={AppColors.primary} />
+          <Text style={styles.loadingText}>Đang tải tin nhắn...</Text>
         </View>
       ) : (
         <>
@@ -495,6 +571,24 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
+  loadingText: {
+    marginTop: AppSizes.md,
+    fontSize: AppFonts.md,
+    color: AppColors.textSecondary,
+  },
+  errorText: {
+    marginTop: AppSizes.md,
+    fontSize: AppFonts.lg,
+    fontWeight: AppFonts.semiBold,
+    color: AppColors.textPrimary,
+    textAlign: "center",
+  },
+  errorSubtext: {
+    marginTop: AppSizes.sm,
+    fontSize: AppFonts.md,
+    color: AppColors.textSecondary,
+    textAlign: "center",
+  },
 
   typingIndicator: {
     paddingHorizontal: AppSizes.lg,
@@ -505,5 +599,20 @@ const styles = StyleSheet.create({
     fontSize: AppFonts.sm,
     color: AppColors.gray600,
     fontStyle: "italic",
+  },
+
+  // Group chat specific styles
+  messageContainer: {
+    marginVertical: AppSizes.xs,
+  },
+  senderName: {
+    fontSize: AppFonts.xs,
+    color: AppColors.textSecondary,
+    marginBottom: 4,
+    marginLeft: AppSizes.sm,
+  },
+  memberCountText: {
+    color: AppColors.secondaryLight,
+    fontSize: AppFonts.sm,
   },
 });

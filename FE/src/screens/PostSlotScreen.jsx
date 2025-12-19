@@ -12,22 +12,22 @@ import {
   FlatList,
   ActivityIndicator,
   Alert,
+  SafeAreaView,
+  ImageBackground,
 } from "react-native";
-// Chua co het chuyen doi ngon ngu
 import { Ionicons, Feather } from "@expo/vector-icons";
-import { Button } from "../components/ui/Button";
-import { Typography } from "../components/ui/Typography";
 import { Input } from "../components/ui/Input";
+import AppButton from "../components/AppButton";
 import DateTimePicker from "@react-native-community/datetimepicker";
-import { FONT_FAMILY } from "../components/ui/Typography";
 import { styles as authStyles } from "../styles/authStyles";
 import { useNavigation } from "@react-navigation/native";
 import MapView, { Marker } from "react-native-maps";
 import * as ImagePicker from "expo-image-picker";
-import { AppColors, getTheme } from "../constants/theme";
+import { AppColors, AppSizes, AppFonts, getTheme } from "../constants/theme";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
+import { LinearGradient } from "expo-linear-gradient";
 
 export default function PostSlotScreen() {
   const { t } = useTranslation();
@@ -35,45 +35,31 @@ export default function PostSlotScreen() {
   const theme = getTheme(darkMode);
   const navigation = useNavigation();
   const API_URL = process.env.EXPO_PUBLIC_API_URL;
-  // form fields
+
   const [title, setTitle] = useState("");
   const [date, setDate] = useState(null);
-
   const [address, setAddress] = useState("");
   const [missing, setMissing] = useState("");
   const [price, setPrice] = useState("");
   const [description, setDescription] = useState("");
-
   const [startTime, setStartTime] = useState(null);
   const [endTime, setEndTime] = useState(null);
-
   const [showStartPicker, setShowStartPicker] = useState(false);
   const [showEndPicker, setShowEndPicker] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState(false);
-
-  // level / shuttle
   const [selectedLevel, setSelectedLevel] = useState("");
   const [selectedShuttle, setSelectedShuttle] = useState("");
   const [showLevelModal, setShowLevelModal] = useState(false);
   const [showShuttleModal, setShowShuttleModal] = useState(false);
-
-  // images
   const [images, setImages] = useState([]);
-
-  // marker/manual location (when user picks on map without choosing court)
   const [marker, setMarker] = useState(null);
-
-  // courts data + modals
   const [courts, setCourts] = useState([]);
   const [loadingCourts, setLoadingCourts] = useState(false);
   const [courtListVisible, setCourtListVisible] = useState(false);
   const [mapSelectVisible, setMapSelectVisible] = useState(false);
-  const [highlightedCourt, setHighlightedCourt] = useState(null); 
-
-  // selected court (if user chooses court from list or map) -> fills courtId/address/location
+  const [highlightedCourt, setHighlightedCourt] = useState(null);
   const [selectedCourt, setSelectedCourt] = useState(null);
 
-  // pick image
   const pickImage = async () => {
     try {
       const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -83,7 +69,7 @@ export default function PostSlotScreen() {
       }
 
       const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images, 
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
         allowsEditing: true,
         quality: 1,
       });
@@ -98,7 +84,6 @@ export default function PostSlotScreen() {
     }
   };
 
-  // date formatting
   const formatDate = (d) => {
     if (!d) return "";
     try {
@@ -113,7 +98,6 @@ export default function PostSlotScreen() {
     if (selectedDate) setDate(selectedDate);
   };
 
-  // Fetch courts (list) from BE
   useEffect(() => {
     fetchCourts();
   }, []);
@@ -123,7 +107,6 @@ export default function PostSlotScreen() {
     try {
       const res = await fetch(`${API_URL}/api/courts`);
       const data = await res.json();
-      // BE may return array or object -> be defensive
       const arr = Array.isArray(data) ? data : (data.courts || data.items || []);
       const formatted = arr
         .map((c) => ({
@@ -145,7 +128,6 @@ export default function PostSlotScreen() {
     }
   };
 
-  // When user selects a court from list or map, fill address + marker + selectedCourt
   const chooseCourt = (court) => {
     setSelectedCourt(court);
     setAddress(court.address || court.name || "");
@@ -154,7 +136,6 @@ export default function PostSlotScreen() {
     setMapSelectVisible(false);
   };
 
-  // Submit slot
   const submitSlot = async () => {
     if (
       !title ||
@@ -184,18 +165,14 @@ export default function PostSlotScreen() {
         date: date.toISOString(),
         startTime: startTime.toTimeString().slice(0, 5),
         endTime: endTime.toTimeString().slice(0, 5),
-
         level:
           selectedLevel === "Người mới"
             ? "beginner"
             : selectedLevel === "Trung bình"
             ? "intermediate"
             : "advanced",
-
         playType: "doubles",
-
         shuttleType: selectedShuttle === "Lông vũ" ? "feather" : "plastic",
-
         maxPlayers: Number(missing) + 1,
         missingPlayers: Number(missing),
         pricePerPerson: Number(price),
@@ -210,15 +187,12 @@ export default function PostSlotScreen() {
         }),
       };
 
-      // --- TẠO FORM DATA ---
       let formData = new FormData();
 
-      // append fields
       Object.entries(fields).forEach(([key, value]) => {
         formData.append(key, value);
       });
 
-      // append images (expo-image-picker uri)
       images.forEach((uri, index) => {
         formData.append("images", {
           uri: uri,
@@ -233,7 +207,6 @@ export default function PostSlotScreen() {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
-          // KHÔNG ĐƯỢC set Content-Type tay -> fetch tự đặt boundary
         },
         body: formData,
       });
@@ -247,7 +220,6 @@ export default function PostSlotScreen() {
       }
 
       alert("Đăng slot thành công!");
-      // reset form
       setTitle("");
       setDate(null);
       setAddress("");
@@ -267,24 +239,22 @@ export default function PostSlotScreen() {
       } else {
         navigation.navigate("HomeTabs");
       }
-
-      } catch (err) {
-        console.log("Submit error:", err);
-        alert("Không thể kết nối tới server!");
-      }
+    } catch (err) {
+      console.log("Submit error:", err);
+      alert("Không thể kết nối tới server!");
+    }
   };
 
-  // UI render helpers
   const renderCourtItem = ({ item }) => (
-    <TouchableOpacity style={localStyles.courtItem} onPress={() => chooseCourt(item)}>
+    <TouchableOpacity style={styles.courtItem} onPress={() => chooseCourt(item)}>
       <Image
         source={{ uri: item.images && item.images.length > 0 ? item.images[0] : "https://placehold.co/80x80" }}
-        style={localStyles.courtThumb}
+        style={styles.courtThumb}
       />
-      <View style={{ flex: 1, marginLeft: 10 }}>
-        <Text style={{ fontWeight: "600" }}>{item.name}</Text>
-        <Text style={{ color: "#666", fontSize: 12 }}>{item.address}</Text>
-        <Text style={{ color: "#666", fontSize: 12, marginTop: 6 }}>
+      <View style={{ flex: 1, marginLeft: AppSizes.sm }}>
+        <Text style={styles.courtName}>{item.name}</Text>
+        <Text style={styles.courtAddress}>{item.address}</Text>
+        <Text style={styles.courtPrice}>
           Giá từ: {item.priceRange?.min ? item.priceRange.min.toLocaleString() : "—"}đ
         </Text>
       </View>
@@ -292,462 +262,693 @@ export default function PostSlotScreen() {
   );
 
   return (
-    <View style={styles.wrapper}>
-      <View style={[styles.header, { backgroundColor: theme.sectionBg }]}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons
-            name="chevron-back"
-            size={24}
-            color={darkMode ? AppColors.secondaryLight : AppColors.primary}
-          />
-        </TouchableOpacity>
-        <Typography
-          variant="heading2"
-          style={[styles.headerTitle, { color: theme.textPrimary }]}
+    <SafeAreaView style={styles.container}>
+      <ImageBackground
+        source={theme.backgroundImage1}
+        style={authStyles.background}
+        resizeMode="cover"
+      >
+        <LinearGradient
+          colors={["#C9FF94", "#7CB342", "#2D6A4F"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.header}
         >
-          Đăng slot vãng lai
-        </Typography>
-        <View style={{ width: 24 }} />
-      </View>
-
-      <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 160 }} keyboardShouldPersistTaps="handled">
-        <View style={styles.card}>
-          {/* Tên Slot */}
-          <Input
-            label={
-              <>
-                Tên slot / Tiêu đề <Typography style={styles.star}>*</Typography>
-              </>
-            }
-            placeholder="VD: Slot cầu lông tối Thứ 7 – Quận 10"
-            value={title}
-            onChangeText={setTitle}
-          />
-
-          {/* Ngày & Giờ */}
-          <View style={styles.labelWithIconContainer}>
-            <Image source={require("../images/slot/lich.png")} style={styles.labelIcon} />
-            <Typography variant="label">
-              Ngày & Giờ <Typography style={styles.star}>*</Typography>
-            </Typography>
-          </View>
-
-          {/* Ngày chơi */}
-          <Input
-            label="Ngày chơi"
-            value={date ? formatDate(date) : ""}
-            onFocus={() => setShowDatePicker(true)}
-            placeholder="Chọn ngày"
-            labelStyle={styles.labelPlaceholderColor}
-          />
-          {showDatePicker && (
-            <DateTimePicker value={date || new Date()} mode="date" display="default" onChange={handleDateChange} />
-          )}
-
-          {/* Giờ bắt đầu & Giờ kết thúc */}
-          <View style={styles.row}>
-            <View style={{ flex: 1, marginRight: 8 }}>
-              <Input
-                label="Giờ bắt đầu"
-                placeholder="Chọn giờ"
-                labelStyle={styles.labelPlaceholderColor}
-                value={startTime ? startTime.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""}
-                editable={false}
-                rightIcon={
-                  <TouchableOpacity onPress={() => setShowStartPicker(true)}>
-                    <Feather name="clock" size={18} color="#004528" />
-                  </TouchableOpacity>
-                }
-                onPressIn={() => setShowStartPicker(true)}
-              />
-              {showStartPicker && (
-                <DateTimePicker
-                  value={startTime || new Date()}
-                  mode="time"
-                  is24Hour={true}
-                  display={Platform.OS === "ios" ? "spinner" : "default"}
-                  onChange={(e, t) => {
-                    setShowStartPicker(false);
-                    if (t) setStartTime(t);
-                  }}
-                />
-              )}
-            </View>
-
-            <View style={{ flex: 1 }}>
-              <Input
-                label="Giờ kết thúc"
-                placeholder="Chọn giờ"
-                labelStyle={styles.labelPlaceholderColor}
-                value={endTime ? endTime.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""}
-                editable={false}
-                rightIcon={
-                  <TouchableOpacity onPress={() => setShowEndPicker(true)}>
-                    <Feather name="clock" size={18} color="#004528" />
-                  </TouchableOpacity>
-                }
-                onPressIn={() => setShowEndPicker(true)}
-              />
-              {showEndPicker && (
-                <DateTimePicker
-                  value={endTime || new Date()}
-                  mode="time"
-                  is24Hour={true}
-                  display={Platform.OS === "ios" ? "spinner" : "default"}
-                  onChange={(e, t) => {
-                    setShowEndPicker(false);
-                    if (t) setEndTime(t);
-                  }}
-                />
-              )}
-            </View>
-          </View>
-
-          {/* Địa chỉ / chọn sân */}
-          <View style={{ marginBottom: 8 }}>
-            <Typography variant="label">
-              <View style={styles.labelWithIconContainer}>
-                <Image
-                  source={require("../images/slot/dinhvi.png")}
-                  style={styles.labelIcon}
-                />
-                <Typography variant="label">
-                  Địa chỉ sân <Typography style={styles.star}>*</Typography>
-                </Typography>
-              </View>
-            </Typography>
-
-            <TouchableOpacity
-              activeOpacity={0.9}
-              onPress={() => {
-                setCourtListVisible(true);
-              }}
-            >
-              <Input
-                placeholder="Nhập địa chỉ sân cầu lông"
-                value={address}
-                editable={false}          
-                pointerEvents="none"     
-              />
-            </TouchableOpacity>
-
-            {/* Nút chọn trên bản đồ */}
-            <TouchableOpacity
-              style={styles.mapBtn}
-              onPress={() => setMapSelectVisible(true)}
-            >
-              <View style={styles.labelWithIconContainer}>
-                <Image
-                  source={require("../images/slot/bando.png")}
-                  style={styles.labelIcon}
-                />
-                <Typography variant="mediumText" style={{ marginLeft: 5 }}>
-                  Chọn trên bản đồ
-                </Typography>
-              </View>
-            </TouchableOpacity>
-          </View>
-
-          {/* Trình độ & Loại cầu */}
-          <View style={styles.row}>
-            <View style={{ flex: 1, marginRight: 8 }}>
-              <View style={styles.labelWithIconContainer}>
-                <Image source={require("../images/slot/muiten.png")} style={styles.labelIcon} />
-                <Typography variant="label">
-                  Trình độ <Typography style={styles.star}>*</Typography>
-                </Typography>
-              </View>
-              <TouchableOpacity style={styles.timeBox} onPress={() => setShowLevelModal(true)}>
-                <Typography variant="regularText" style={styles.selectText}>
-                  {selectedLevel || "Chọn trình độ"}
-                </Typography>
-              </TouchableOpacity>
-            </View>
-
-            <View style={{ flex: 1 }}>
-              <View style={styles.labelWithIconContainer}>
-                <Image source={require("../images/slot/nguoi.png")} style={styles.labelIcon} />
-                <Typography variant="label">
-                  Loại cầu <Typography style={styles.star}>*</Typography>
-                </Typography>
-              </View>
-              <TouchableOpacity style={styles.timeBox} onPress={() => setShowShuttleModal(true)}>
-                <Typography variant="regularText" style={styles.selectText}>
-                  {selectedShuttle || "Chọn loại"}
-                </Typography>
-              </TouchableOpacity>
-            </View>
-          </View>
-
-          {/* Modals for level/shuttle */}
-          <Modal visible={showLevelModal} transparent animationType="fade">
-            <View style={styles.modalContainer}>
-              <View style={styles.modalContent}>
-                <Typography variant="label">Chọn trình độ</Typography>
-                {["Người mới", "Trung bình", "Cao cấp"].map((level, idx) => (
-                  <TouchableOpacity
-                    key={idx}
-                    style={styles.optionItem}
-                    onPress={() => {
-                      setSelectedLevel(level);
-                      setShowLevelModal(false);
-                    }}
-                  >
-                    <Typography variant="regularText">{level}</Typography>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </View>
-          </Modal>
-
-          <Modal visible={showShuttleModal} transparent animationType="fade">
-            <View style={styles.modalContainer}>
-              <View style={styles.modalContent}>
-                <Typography variant="label">Chọn loại cầu</Typography>
-                {["Nhựa", "Lông vũ"].map((type) => (
-                  <TouchableOpacity
-                    key={type}
-                    style={styles.optionItem}
-                    onPress={() => {
-                      setSelectedShuttle(type);
-                      setShowShuttleModal(false);
-                    }}
-                  >
-                    <Typography variant="regularText">{type}</Typography>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </View>
-          </Modal>
-
-          {/* Số người thiếu & Giá tiền */}
-          <View style={styles.row}>
-            <View style={{ flex: 1, marginRight: 8 }}>
-              <View style={styles.labelWithIconContainer}>
-                <Image source={require("../images/slot/nguoi.png")} style={styles.labelIcon} />
-                <Typography variant="label">
-                  Số người thiếu <Typography style={styles.star}>*</Typography>
-                </Typography>
-              </View>
-              <Input placeholder="0" keyboardType="numeric" value={missing} onChangeText={setMissing} style={{ height: 44 }} />
-            </View>
-
-            <View style={{ flex: 1 }}>
-              <Typography variant="label">
-                Giá tiền/người <Typography style={styles.star}>*</Typography>
-              </Typography>
-              <View style={styles.inputWrapper}>
-                <TextInput placeholder="0" placeholderTextColor="#999" keyboardType="numeric" value={price} onChangeText={setPrice} style={styles.priceInput} />
-                <Text style={styles.regularText}>₫</Text>
-              </View>
-            </View>
-          </View>
-
-          {/* Mô tả */}
-          <Input label="Mô tả thêm" placeholder="Chia sẻ thêm về slot của bạn..." value={description} onChangeText={setDescription} multiline numberOfLines={4} style={{ height: 100, textAlignVertical: "top" }} />
-          <Typography variant="smallText" style={styles.limit}>
-            Tối đa 500 ký tự
-          </Typography>
-
-          {/* Ảnh sân */}
-          <View style={styles.labelWithIconContainer}>
-            <Image source={require("../images/slot/camera.png")} style={styles.labelIconFeather} />
-            <View style={{ justifyContent: "center" }}>
-              <Typography variant="label" style={styles.label}>
-                Ảnh sân (Tùy chọn)
-              </Typography>
-            </View>
-          </View>
-
-          <TouchableOpacity style={styles.uploadBox} onPress={pickImage}>
-            <Feather name="camera" size={26} color="#004528" />
-            <Typography variant="mediumText" style={{ marginTop: 5 }}>
-              Chọn ảnh từ thư viện
-            </Typography>
-            <Typography variant="smallText" style={styles.subText}>
-              Tối đa 5 ảnh
-            </Typography>
-
-            <View style={{ flexDirection: "row", flexWrap: "wrap", marginTop: 10 }}>
-              {images.map((uri, index) => (
-                <Image key={index} source={{ uri }} style={{ width: 60, height: 60, marginRight: 5, marginBottom: 5, borderRadius: 8 }} />
-              ))}
-            </View>
+          <TouchableOpacity onPress={() => navigation.goBack()}>
+            <Ionicons name="arrow-back" size={24} color={AppColors.white} />
           </TouchableOpacity>
-        </View>
+          <Text style={styles.headerTitle}>Đăng slot vãng lai</Text>
+          <View style={{ width: 24 }} />
+        </LinearGradient>
 
-        <View style={styles.tipBox}>
-          <Typography variant="regularText" style={styles.tipText}>
-            Mẹo: Slot có thông tin đầy đủ và ảnh đẹp sẽ thu hút nhiều người tham gia hơn!
-          </Typography>
-        </View>
-      </ScrollView>
+        <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+          <View style={styles.card}>
+            <Input
+              label={
+                <>
+                  Tên slot / Tiêu đề <Text style={styles.star}>*</Text>
+                </>
+              }
+              placeholder="VD: Slot cầu lông tối Thứ 7 – Quận 10"
+              value={title}
+              onChangeText={setTitle}
+            />
 
-      {/* Footer */}
-      <View style={styles.footer}>
-        <Button title="Hủy" variant="outline" onPress={() => navigation.goBack()} style={{ flex: 1, marginRight: 10 }} fullWidth />
-        <Button title="Đăng slot" onPress={submitSlot} style={{ flex: 1, marginLeft: 10 }} fullWidth />
-      </View>
+            <View style={styles.labelWithIconContainer}>
+              <Image source={require("../images/slot/lich.png")} style={styles.labelIcon} />
+              <Text style={styles.label}>
+                Ngày & Giờ <Text style={styles.star}>*</Text>
+              </Text>
+            </View>
 
-      {/* ---------------------------
-          COURT LIST MODAL
-      ---------------------------- */}
-      <Modal visible={courtListVisible} animationType="slide">
-        <View style={{ flex: 1 }}>
-          <View style={{ padding: 12, flexDirection: "row", alignItems: "center", borderBottomWidth: 1, borderColor: "#eee" }}>
-            <TouchableOpacity onPress={() => setCourtListVisible(false)}>
-              <Ionicons name="chevron-back" size={22} />
-            </TouchableOpacity>
-            <Text style={{ fontWeight: "700", marginLeft: 12 }}>Chọn sân</Text>
-          </View>
+            <Input
+              label="Ngày chơi"
+              value={date ? formatDate(date) : ""}
+              onFocus={() => setShowDatePicker(true)}
+              placeholder="Chọn ngày"
+            />
+            {showDatePicker && (
+              <DateTimePicker value={date || new Date()} mode="date" display="default" onChange={handleDateChange} />
+            )}
 
-          {loadingCourts ? (
-            <ActivityIndicator size="large" style={{ marginTop: 40 }} />
-          ) : (
-            <FlatList data={courts} keyExtractor={(i) => i._id} renderItem={renderCourtItem} contentContainerStyle={{ padding: 12 }} />
-          )}
-        </View>
-      </Modal>
+            <View style={styles.row}>
+              <View style={{ flex: 1, marginRight: AppSizes.sm }}>
+                <Input
+                  label="Giờ bắt đầu"
+                  placeholder="Chọn giờ"
+                  value={startTime ? startTime.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""}
+                  editable={false}
+                  rightIcon={
+                    <TouchableOpacity onPress={() => setShowStartPicker(true)}>
+                      <Feather name="clock" size={18} color={AppColors.secondary} />
+                    </TouchableOpacity>
+                  }
+                  onPressIn={() => setShowStartPicker(true)}
+                />
+                {showStartPicker && (
+                  <DateTimePicker
+                    value={startTime || new Date()}
+                    mode="time"
+                    is24Hour={true}
+                    display={Platform.OS === "ios" ? "spinner" : "default"}
+                    onChange={(e, t) => {
+                      setShowStartPicker(false);
+                      if (t) setStartTime(t);
+                    }}
+                  />
+                )}
+              </View>
 
-      {/* ---------------------------
-          MAP SELECT MODAL (show all courts)
-      ---------------------------- */}
-      <Modal visible={mapSelectVisible} animationType="slide">
-        <View style={{ flex: 1 }}>
-          <View style={{ height: 56, flexDirection: "row", alignItems: "center", paddingHorizontal: 12, borderBottomWidth: 1, borderColor: "#eee" }}>
-            <TouchableOpacity onPress={() => setMapSelectVisible(false)}>
-              <Ionicons name="chevron-back" size={22} />
-            </TouchableOpacity>
-            <Text style={{ fontWeight: "700", marginLeft: 12, flex: 1 }}>Chọn sân trên bản đồ</Text>
+              <View style={{ flex: 1 }}>
+                <Input
+                  label="Giờ kết thúc"
+                  placeholder="Chọn giờ"
+                  value={endTime ? endTime.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""}
+                  editable={false}
+                  rightIcon={
+                    <TouchableOpacity onPress={() => setShowEndPicker(true)}>
+                      <Feather name="clock" size={18} color={AppColors.secondary} />
+                    </TouchableOpacity>
+                  }
+                  onPressIn={() => setShowEndPicker(true)}
+                />
+                {showEndPicker && (
+                  <DateTimePicker
+                    value={endTime || new Date()}
+                    mode="time"
+                    is24Hour={true}
+                    display={Platform.OS === "ios" ? "spinner" : "default"}
+                    onChange={(e, t) => {
+                      setShowEndPicker(false);
+                      if (t) setEndTime(t);
+                    }}
+                  />
+                )}
+              </View>
+            </View>
 
-            <TouchableOpacity
-              onPress={() => {
-                if (highlightedCourt) chooseCourt(highlightedCourt);
-                else if (marker) {
-                  // allow using manual marker if highlighted not chosen
-                  setSelectedCourt(null);
-                  setAddress(marker ? `Lat: ${marker.latitude.toFixed(5)}, Lng: ${marker.longitude.toFixed(5)}` : "");
-                  setMapSelectVisible(false);
-                } else {
-                  Alert.alert("Chưa chọn sân", "Hãy chạm vào 1 marker sân hoặc đặt 1 vị trí trên bản đồ.");
-                }
-              }}
-              style={{ paddingHorizontal: 12, paddingVertical: 6, backgroundColor: "#004528", borderRadius: 8 }}
-            >
-              <Text style={{ color: "#fff" }}>{highlightedCourt ? "Chọn sân này" : "Chọn vị trí"}</Text>
-            </TouchableOpacity>
-          </View>
+            <View style={{ marginBottom: AppSizes.sm }}>
+              <View style={styles.labelWithIconContainer}>
+                <Image source={require("../images/slot/dinhvi.png")} style={styles.labelIcon} />
+                <Text style={styles.label}>
+                  Địa chỉ sân <Text style={styles.star}>*</Text>
+                </Text>
+              </View>
 
-          <MapView
-            style={{ flex: 1 }}
-            initialRegion={{
-              latitude: courts.length > 0 ? courts[0].lat : 10.762622,
-              longitude: courts.length > 0 ? courts[0].lng : 106.660172,
-              latitudeDelta: 0.05,
-              longitudeDelta: 0.05,
-            }}
-            onPress={(e) => {
-              setMarker(e.nativeEvent.coordinate);
-              setHighlightedCourt(null);
-            }}
-          >
-            {courts.map((c) => (
-              <Marker
-                key={c._id}
-                coordinate={{ latitude: c.lat, longitude: c.lng }}
-                title={c.name}
-                description={c.address}
-                pinColor={highlightedCourt && highlightedCourt._id === c._id ? "green" : "red"}
+              <TouchableOpacity
+                activeOpacity={0.9}
                 onPress={() => {
-                  setHighlightedCourt(c);
-                  setMarker({ latitude: c.lat, longitude: c.lng });
+                  setCourtListVisible(true);
                 }}
-              />
-            ))}
+              >
+                <Input
+                  placeholder="Nhập địa chỉ sân cầu lông"
+                  value={address}
+                  editable={false}
+                  pointerEvents="none"
+                />
+              </TouchableOpacity>
 
-            {marker && <Marker coordinate={marker} pinColor="blue" />}
-          </MapView>
+              <TouchableOpacity
+                style={styles.mapBtn}
+                onPress={() => setMapSelectVisible(true)}
+              >
+                <Image source={require("../images/slot/bando.png")} style={styles.labelIcon} />
+                <Text style={styles.mapBtnText}>Chọn trên bản đồ</Text>
+              </TouchableOpacity>
+            </View>
 
-          {/* optional bottom preview */}
-          <View style={{ padding: 12, borderTopWidth: 1, borderColor: "#eee" }}>
-            {highlightedCourt ? (
-              <View style={{ flexDirection: "row", alignItems: "center" }}>
-                <Image source={{ uri: highlightedCourt.images?.[0] || "https://placehold.co/80x80" }} style={{ width: 72, height: 72, borderRadius: 8 }} />
-                <View style={{ marginLeft: 10, flex: 1 }}>
-                  <Text style={{ fontWeight: "700" }}>{highlightedCourt.name}</Text>
-                  <Text style={{ color: "#666" }}>{highlightedCourt.address}</Text>
-                  <Text style={{ marginTop: 6 }}>Giá từ: {highlightedCourt.priceRange?.min?.toLocaleString() || "—"}đ</Text>
+            <View style={styles.row}>
+              <View style={{ flex: 1, marginRight: AppSizes.sm }}>
+                <View style={styles.labelWithIconContainer}>
+                  <Image source={require("../images/slot/muiten.png")} style={styles.labelIcon} />
+                  <Text style={styles.label}>
+                    Trình độ <Text style={styles.star}>*</Text>
+                  </Text>
+                </View>
+                <TouchableOpacity style={styles.timeBox} onPress={() => setShowLevelModal(true)}>
+                  <Text style={styles.selectText}>{selectedLevel || "Chọn trình độ"}</Text>
+                </TouchableOpacity>
+              </View>
+
+              <View style={{ flex: 1 }}>
+                <View style={styles.labelWithIconContainer}>
+                  <Image source={require("../images/slot/nguoi.png")} style={styles.labelIcon} />
+                  <Text style={styles.label}>
+                    Loại cầu <Text style={styles.star}>*</Text>
+                  </Text>
+                </View>
+                <TouchableOpacity style={styles.timeBox} onPress={() => setShowShuttleModal(true)}>
+                  <Text style={styles.selectText}>{selectedShuttle || "Chọn loại"}</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            <Modal visible={showLevelModal} transparent animationType="fade">
+              <View style={styles.modalContainer}>
+                <View style={styles.modalContent}>
+                  <Text style={styles.modalTitle}>Chọn trình độ</Text>
+                  {["Người mới", "Trung bình", "Cao cấp"].map((level, idx) => (
+                    <TouchableOpacity
+                      key={idx}
+                      style={styles.optionItem}
+                      onPress={() => {
+                        setSelectedLevel(level);
+                        setShowLevelModal(false);
+                      }}
+                    >
+                      <Text style={styles.optionText}>{level}</Text>
+                    </TouchableOpacity>
+                  ))}
                 </View>
               </View>
-            ) : marker ? (
-              <Text>Vị trí đã chọn: {marker.latitude.toFixed(5)}, {marker.longitude.toFixed(5)}</Text>
+            </Modal>
+
+            <Modal visible={showShuttleModal} transparent animationType="fade">
+              <View style={styles.modalContainer}>
+                <View style={styles.modalContent}>
+                  <Text style={styles.modalTitle}>Chọn loại cầu</Text>
+                  {["Nhựa", "Lông vũ"].map((type) => (
+                    <TouchableOpacity
+                      key={type}
+                      style={styles.optionItem}
+                      onPress={() => {
+                        setSelectedShuttle(type);
+                        setShowShuttleModal(false);
+                      }}
+                    >
+                      <Text style={styles.optionText}>{type}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+            </Modal>
+
+            <View style={styles.row}>
+              <View style={{ flex: 1, marginRight: AppSizes.sm }}>
+                <View style={styles.labelWithIconContainer}>
+                  <Image source={require("../images/slot/nguoi.png")} style={styles.labelIcon} />
+                  <Text style={styles.label}>
+                    Số người thiếu <Text style={styles.star}>*</Text>
+                  </Text>
+                </View>
+                <Input placeholder="0" keyboardType="numeric" value={missing} onChangeText={setMissing} style={{ height: 44 }} />
+              </View>
+
+              <View style={{ flex: 1 }}>
+                <Text style={styles.label}>
+                  Giá tiền/người <Text style={styles.star}>*</Text>
+                </Text>
+                <View style={styles.inputWrapper}>
+                  <TextInput
+                    placeholder="0"
+                    placeholderTextColor={AppColors.textSecondary}
+                    keyboardType="numeric"
+                    value={price}
+                    onChangeText={setPrice}
+                    style={styles.priceInput}
+                  />
+                  <Text style={styles.currencyText}>₫</Text>
+                </View>
+              </View>
+            </View>
+
+            <Input
+              label="Mô tả thêm"
+              placeholder="Chia sẻ thêm về slot của bạn..."
+              value={description}
+              onChangeText={setDescription}
+              multiline
+              numberOfLines={4}
+              style={{ height: 100, textAlignVertical: "top" }}
+            />
+            <Text style={styles.limit}>Tối đa 500 ký tự</Text>
+
+            <View style={styles.labelWithIconContainer}>
+              <Image source={require("../images/slot/camera.png")} style={styles.labelIconFeather} />
+              <View style={{ justifyContent: "center" }}>
+                <Text style={styles.label}>Ảnh sân (Tùy chọn)</Text>
+              </View>
+            </View>
+
+            <TouchableOpacity style={styles.uploadBox} onPress={pickImage}>
+              <Feather name="camera" size={26} color={AppColors.secondary} />
+              <Text style={styles.uploadText}>Chọn ảnh từ thư viện</Text>
+              <Text style={styles.subText}>Tối đa 5 ảnh</Text>
+
+              <View style={{ flexDirection: "row", flexWrap: "wrap", marginTop: AppSizes.sm }}>
+                {images.map((uri, index) => (
+                  <Image key={index} source={{ uri }} style={styles.thumbImage} />
+                ))}
+              </View>
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.tipBox}>
+            <Text style={styles.tipText}>
+              Mẹo: Slot có thông tin đầy đủ và ảnh đẹp sẽ thu hút nhiều người tham gia hơn!
+            </Text>
+          </View>
+        </ScrollView>
+
+        <View style={styles.footer}>
+          <AppButton title="Hủy" variant="danger" onPress={() => navigation.goBack()} style={{ flex: 0.5, marginRight: AppSizes.xs }} fullWidth />
+          <AppButton title="Đăng" variant="secondary" onPress={submitSlot} style={{ flex: 1, marginLeft: AppSizes.xs }} fullWidth />
+        </View>
+
+        <Modal visible={courtListVisible} animationType="slide">
+          <View style={{ flex: 1 }}>
+            <View style={styles.modalHeader}>
+              <TouchableOpacity onPress={() => setCourtListVisible(false)}>
+                <Ionicons name="chevron-back" size={22} color={AppColors.textPrimary} />
+              </TouchableOpacity>
+              <Text style={styles.modalHeaderTitle}>Chọn sân</Text>
+            </View>
+
+            {loadingCourts ? (
+              <ActivityIndicator size="large" style={{ marginTop: 40 }} color={AppColors.secondary} />
             ) : (
-              <Text>Chạm vào 1 marker để xem chi tiết hoặc chạm vào bản đồ để đặt vị trí.</Text>
+              <FlatList data={courts} keyExtractor={(i) => i._id} renderItem={renderCourtItem} contentContainerStyle={{ padding: AppSizes.md }} />
             )}
           </View>
-        </View>
-      </Modal>
-    </View>
+        </Modal>
+
+        <Modal visible={mapSelectVisible} animationType="slide">
+          <View style={{ flex: 1 }}>
+            <View style={styles.mapModalHeader}>
+              <TouchableOpacity onPress={() => setMapSelectVisible(false)}>
+                <Ionicons name="chevron-back" size={22} color={AppColors.textPrimary} />
+              </TouchableOpacity>
+              <Text style={styles.mapModalTitle}>Chọn sân trên bản đồ</Text>
+
+              <TouchableOpacity
+                onPress={() => {
+                  if (highlightedCourt) chooseCourt(highlightedCourt);
+                  else if (marker) {
+                    setSelectedCourt(null);
+                    setAddress(marker ? `Lat: ${marker.latitude.toFixed(5)}, Lng: ${marker.longitude.toFixed(5)}` : "");
+                    setMapSelectVisible(false);
+                  } else {
+                    Alert.alert("Chưa chọn sân", "Hãy chạm vào 1 marker sân hoặc đặt 1 vị trí trên bản đồ.");
+                  }
+                }}
+                style={styles.mapSelectBtn}
+              >
+                <Text style={styles.mapSelectBtnText}>{highlightedCourt ? "Chọn sân này" : "Chọn vị trí"}</Text>
+              </TouchableOpacity>
+            </View>
+
+            <MapView
+              style={{ flex: 1 }}
+              initialRegion={{
+                latitude: courts.length > 0 ? courts[0].lat : 10.762622,
+                longitude: courts.length > 0 ? courts[0].lng : 106.660172,
+                latitudeDelta: 0.05,
+                longitudeDelta: 0.05,
+              }}
+              onPress={(e) => {
+                setMarker(e.nativeEvent.coordinate);
+                setHighlightedCourt(null);
+              }}
+            >
+              {courts.map((c) => (
+                <Marker
+                  key={c._id}
+                  coordinate={{ latitude: c.lat, longitude: c.lng }}
+                  title={c.name}
+                  description={c.address}
+                  pinColor={highlightedCourt && highlightedCourt._id === c._id ? "green" : "red"}
+                  onPress={() => {
+                    setHighlightedCourt(c);
+                    setMarker({ latitude: c.lat, longitude: c.lng });
+                  }}
+                />
+              ))}
+
+              {marker && <Marker coordinate={marker} pinColor="blue" />}
+            </MapView>
+
+            <View style={styles.mapPreview}>
+              {highlightedCourt ? (
+                <View style={styles.mapPreviewContent}>
+                  <Image source={{ uri: highlightedCourt.images?.[0] || "https://placehold.co/80x80" }} style={styles.mapPreviewImage} />
+                  <View style={styles.mapPreviewInfo}>
+                    <Text style={styles.mapPreviewName}>{highlightedCourt.name}</Text>
+                    <Text style={styles.mapPreviewAddress}>{highlightedCourt.address}</Text>
+                    <Text style={styles.mapPreviewPrice}>Giá từ: {highlightedCourt.priceRange?.min?.toLocaleString() || "—"}đ</Text>
+                  </View>
+                </View>
+              ) : marker ? (
+                <Text style={styles.mapPreviewText}>Vị trí đã chọn: {marker.latitude.toFixed(5)}, {marker.longitude.toFixed(5)}</Text>
+              ) : (
+                <Text style={styles.mapPreviewText}>Chạm vào 1 marker để xem chi tiết hoặc chạm vào bản đồ để đặt vị trí.</Text>
+              )}
+            </View>
+          </View>
+        </Modal>
+      </ImageBackground>
+    </SafeAreaView>
   );
 }
 
-// ============== STYLES (kế thừa authStyles) ==============
-const localStyles = StyleSheet.create({
-  courtItem: {
-    flexDirection: "row",
-    padding: 10,
-    backgroundColor: "#fff",
-    borderRadius: 10,
-    marginBottom: 10,
-    alignItems: "center",
-    shadowColor: "#000",
-    shadowOpacity: 0.03,
-    shadowOffset: { width: 0, height: 1 },
-    elevation: 1,
-  },
-  courtThumb: { width: 80, height: 80, borderRadius: 8, backgroundColor: "#f2f2f2" },
-});
-
-export const styles = StyleSheet.create({
-  labelWithIconContainer: { flexDirection: "row", alignItems: "center" },
-  labelIcon: { width: 18, height: 18, marginRight: 5, marginTop: -4 },
-  labelIconFeather: { width: 18, height: 18, marginRight: 5, marginTop: -10 },
-  wrapper: {
+const styles = StyleSheet.create({
+  container: {
     flex: 1,
     backgroundColor: "transparent",
   },
-  labelPlaceholderColor: { color: "rgba(88, 79, 72, 0.64)" },
   header: {
+    height: 68,
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    borderBottomWidth: 1,
-    borderColor: "white",
-  },  
+    justifyContent: "space-between",
+    paddingHorizontal: AppSizes.lg,
+    paddingTop: AppSizes.sm,
+    shadowColor: AppColors.primaryDark,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+    elevation: 4,
+  },
   headerTitle: {
     flex: 1,
     textAlign: "center",
+    fontSize: AppFonts.xl,
+    fontWeight: AppFonts.bold,
+    color: AppColors.white,
   },
-  container: { padding: 10 },
-  label: { ...authStyles.label },
-  star: { color: "red" },
-  row: { flexDirection: "row", justifyContent: "space-between", marginBottom: 12 },
-  modalContainer: { ...authStyles.safeArea, backgroundColor: "rgba(0,0,0,0.3)", justifyContent: "center", alignItems: "center" },
-  modalContent: { backgroundColor: "#fff", borderRadius: 12, padding: 20, width: "80%" },
-  optionItem: { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: "#eee" },
-  timeBox: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderWidth: 0.5, borderColor: "#000000", borderRadius: 10, padding: 10, backgroundColor: "#fff", marginTop: 2 },
-  selectText: { marginTop: 2, color: "rgba(31,22,15,0.64)" },
-  inputWrapper: { flexDirection: "row", alignItems: "center", borderWidth: 0.5, borderColor: "#000000", borderRadius: 10, backgroundColor: "white", paddingHorizontal: 10, marginTop: 10, height: 44 },
-  priceInput: { flex: 1, borderWidth: 0, paddingVertical: 10, fontFamily: FONT_FAMILY?.regular || "Montserrat-Regular", fontSize: 14, color: "#333" },
-  regularText: { fontFamily: FONT_FAMILY?.regular || "Montserrat-Regular", fontSize: 14, color: "#000000" },
-  mapBtn: { flexDirection: "row", justifyContent: "center", padding: 10, borderWidth: 0.5, borderColor: "#000000", borderRadius: 10, marginBottom: 12 },
-  subText: { fontSize: 12, color: "#777", marginTop: 4 },
-  tipBox: { backgroundColor: "#E6FFF2", padding: 12, borderRadius: 12, borderColor: "#BFF2D6", borderWidth: 1 },
-  tipText: { fontSize: 13, color: "#08875D" },
-  limit: { fontSize: 12, color: "#888", marginBottom: 12 },
-  uploadBox: { height: 150, borderWidth: 0.5, borderColor: "#000000", borderRadius: 12, justifyContent: "center", alignItems: "center", backgroundColor: "white", marginBottom: 12 },
-  footer: { position: "absolute", bottom: 0, left: 0, right: 0, flexDirection: "row", padding: 10, backgroundColor: "#fff", borderTopWidth: 1, borderTopColor: "rgba(0,0,0,0.08)" },
-  card: { backgroundColor: AppColors.white, borderRadius: 14, padding: 16, marginHorizontal: 0, marginBottom: 16, shadowColor: "#000", shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.06, shadowRadius: 4, elevation: 3 },
-  uploadBox: { height: 150, borderWidth: 1, borderColor: "rgba(0,0,0,0.08)", borderRadius: 12, justifyContent: "center", alignItems: "center", backgroundColor: "white", marginBottom: 12 },
+  scrollView: {
+    flex: 1,
+  },
+  scrollContent: {
+    padding: AppSizes.md,
+    paddingBottom: 120,
+  },
+  card: {
+    backgroundColor: "rgba(204, 250, 190, 0.90)",
+    borderRadius: AppSizes.radiusLg,
+    padding: AppSizes.lg,
+    marginBottom: AppSizes.lg,
+    shadowColor: AppColors.primary,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 3,
+    borderWidth: 1,
+    borderColor: AppColors.secondary,
+  },
+  labelWithIconContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: AppSizes.xs,
+  },
+  labelIcon: {
+    width: 18,
+    height: 18,
+    marginRight: AppSizes.xs,
+  },
+  labelIconFeather: {
+    width: 18,
+    height: 18,
+    marginRight: AppSizes.xs,
+  },
+  label: {
+    fontSize: AppFonts.md,
+    fontWeight: AppFonts.semiBold,
+    color: AppColors.textPrimary,
+  },
+  star: {
+    color: AppColors.error,
+  },
+  row: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: AppSizes.md,
+  },
+  timeBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    borderWidth: 1,
+    borderColor: AppColors.secondary,
+    borderRadius: AppSizes.radiusMd,
+    padding: AppSizes.md,
+    backgroundColor: AppColors.white,
+    marginTop: AppSizes.xxs,
+  },
+  selectText: {
+    marginTop: AppSizes.xxs,
+    color: AppColors.textSecondary,
+    fontSize: AppFonts.md,
+  },
+  inputWrapper: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: AppColors.secondary,
+    borderRadius: AppSizes.radiusMd,
+    backgroundColor: AppColors.white,
+    paddingHorizontal: AppSizes.md,
+    marginTop: AppSizes.sm,
+    height: 44,
+  },
+  priceInput: {
+    flex: 1,
+    borderWidth: 0,
+    paddingVertical: AppSizes.sm,
+    fontSize: AppFonts.md,
+    color: AppColors.textPrimary,
+  },
+  currencyText: {
+    fontSize: AppFonts.md,
+    color: AppColors.textPrimary,
+  },
+  mapBtn: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: AppSizes.md,
+    borderWidth: 1,
+    borderColor: AppColors.secondary,
+    borderRadius: AppSizes.radiusMd,
+    marginTop: AppSizes.sm,
+    backgroundColor: AppColors.white,
+  },
+  mapBtnText: {
+    fontSize: AppFonts.md,
+    color: AppColors.textPrimary,
+    marginLeft: AppSizes.xs,
+  },
+  uploadBox: {
+    height: 150,
+    borderWidth: 1,
+    borderColor: AppColors.border,
+    borderRadius: AppSizes.radiusMd,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: AppColors.white,
+    marginBottom: AppSizes.md,
+  },
+  uploadText: {
+    fontSize: AppFonts.md,
+    color: AppColors.textPrimary,
+    marginTop: AppSizes.xs,
+  },
+  subText: {
+    fontSize: AppFonts.sm,
+    color: AppColors.textSecondary,
+    marginTop: AppSizes.xxs,
+  },
+  thumbImage: {
+    width: 60,
+    height: 60,
+    marginRight: AppSizes.xs,
+    marginBottom: AppSizes.xs,
+    borderRadius: AppSizes.radiusMd,
+  },
+  tipBox: {
+    backgroundColor: "rgba(230, 255, 242, 0.9)",
+    padding: AppSizes.md,
+    borderRadius: AppSizes.radiusMd,
+    borderColor: AppColors.accent,
+    borderWidth: 1,
+  },
+  tipText: {
+    fontSize: AppFonts.sm,
+    color: AppColors.secondary,
+  },
+  limit: {
+    fontSize: AppFonts.sm,
+    color: AppColors.textSecondary,
+    marginBottom: AppSizes.md,
+  },
+  footer: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    flexDirection: "row",
+    padding: AppSizes.md,
+    backgroundColor: AppColors.white,
+    borderTopWidth: 1,
+    borderTopColor: AppColors.border,
+  },
+  modalContainer: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.3)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  modalContent: {
+    backgroundColor: AppColors.white,
+    borderRadius: AppSizes.radiusMd,
+    padding: AppSizes.lg,
+    width: "80%",
+  },
+  modalTitle: {
+    fontSize: AppFonts.lg,
+    fontWeight: AppFonts.bold,
+    color: AppColors.textPrimary,
+    marginBottom: AppSizes.md,
+  },
+  optionItem: {
+    paddingVertical: AppSizes.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: AppColors.border,
+  },
+  optionText: {
+    fontSize: AppFonts.md,
+    color: AppColors.textPrimary,
+  },
+  modalHeader: {
+    padding: AppSizes.md,
+    flexDirection: "row",
+    alignItems: "center",
+    borderBottomWidth: 1,
+    borderColor: AppColors.border,
+  },
+  modalHeaderTitle: {
+    fontWeight: AppFonts.bold,
+    marginLeft: AppSizes.md,
+    fontSize: AppFonts.lg,
+    color: AppColors.textPrimary,
+  },
+  courtItem: {
+    flexDirection: "row",
+    padding: AppSizes.md,
+    backgroundColor: "rgba(204, 250, 190, 0.90)",
+    borderRadius: AppSizes.radiusMd,
+    marginBottom: AppSizes.sm,
+    alignItems: "center",
+    shadowColor: AppColors.primary,
+    shadowOpacity: 0.1,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 2,
+    borderWidth: 1,
+    borderColor: AppColors.secondary,
+  },
+  courtThumb: {
+    width: 80,
+    height: 80,
+    borderRadius: AppSizes.radiusMd,
+    backgroundColor: AppColors.gray200,
+  },
+  courtName: {
+    fontWeight: AppFonts.semiBold,
+    fontSize: AppFonts.md,
+    color: AppColors.textPrimary,
+  },
+  courtAddress: {
+    color: AppColors.textSecondary,
+    fontSize: AppFonts.sm,
+    marginTop: AppSizes.xxs,
+  },
+  courtPrice: {
+    color: AppColors.textSecondary,
+    fontSize: AppFonts.sm,
+    marginTop: AppSizes.xs,
+  },
+  mapModalHeader: {
+    height: 56,
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: AppSizes.md,
+    borderBottomWidth: 1,
+    borderColor: AppColors.border,
+  },
+  mapModalTitle: {
+    fontWeight: AppFonts.bold,
+    marginLeft: AppSizes.md,
+    flex: 1,
+    fontSize: AppFonts.lg,
+    color: AppColors.textPrimary,
+  },
+  mapSelectBtn: {
+    paddingHorizontal: AppSizes.md,
+    paddingVertical: AppSizes.xs,
+    backgroundColor: AppColors.secondary,
+    borderRadius: AppSizes.radiusMd,
+  },
+  mapSelectBtnText: {
+    color: AppColors.white,
+    fontSize: AppFonts.md,
+    fontWeight: AppFonts.semiBold,
+  },
+  mapPreview: {
+    padding: AppSizes.md,
+    borderTopWidth: 1,
+    borderColor: AppColors.border,
+    backgroundColor: AppColors.white,
+  },
+  mapPreviewContent: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  mapPreviewImage: {
+    width: 72,
+    height: 72,
+    borderRadius: AppSizes.radiusMd,
+  },
+  mapPreviewInfo: {
+    marginLeft: AppSizes.sm,
+    flex: 1,
+  },
+  mapPreviewName: {
+    fontWeight: AppFonts.bold,
+    fontSize: AppFonts.md,
+    color: AppColors.textPrimary,
+  },
+  mapPreviewAddress: {
+    color: AppColors.textSecondary,
+    fontSize: AppFonts.sm,
+    marginTop: AppSizes.xxs,
+  },
+  mapPreviewPrice: {
+    marginTop: AppSizes.xs,
+    fontSize: AppFonts.sm,
+    color: AppColors.textPrimary,
+  },
+  mapPreviewText: {
+    fontSize: AppFonts.sm,
+    color: AppColors.textSecondary,
+  },
 });

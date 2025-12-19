@@ -5,7 +5,6 @@ import ChatList from "../components/ChatList";
 import ChatDetail from "../components/ChatDetail";
 import { useSelector } from "react-redux";
 import { getTheme } from "../constants/theme";
-import { styles as authStyles } from "../styles/authStyles";
 
 const ChatScreen = () => {
   const darkMode = useSelector((state) => state.ui.darkMode);
@@ -22,11 +21,16 @@ const ChatScreen = () => {
   }, [route.params?.selectedChat]);
 
   const handleSelectChat = (chat) => {
-    // If it's a group, navigate to GroupChatScreen
     if (chat.type === "group" && chat.groupData) {
-      navigation.navigate("GroupChatScreen", { group: chat.groupData });
+      // Navigate to ChatDetail for group chats
+      navigation.navigate("ChatDetail", {
+        conversationId: chat.id,
+        groupName: chat.groupData.name || chat.name,
+        isGroupChat: true,
+        memberCount: chat.groupData.memberCount,
+        group: chat.groupData,
+      });
     } else {
-      // Otherwise, show ChatDetail for 1:1 conversations
       setSelectedChat(chat);
     }
   };
@@ -34,7 +38,7 @@ const ChatScreen = () => {
   return (
     <ImageBackground
       source={theme.backgroundImage}
-      style={authStyles.background}
+      style={styles.background}
       resizeMode="cover"
     >
       <View style={styles.container}>
@@ -56,8 +60,10 @@ const ChatScreen = () => {
 export default ChatScreen;
 
 const styles = StyleSheet.create({
+  background: {
+    flex: 1,
+  },
   container: {
     flex: 1,
-    backgroundColor: "transparent",
   },
 });

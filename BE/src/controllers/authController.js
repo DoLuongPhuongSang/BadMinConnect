@@ -3,6 +3,7 @@ const OTP = require("../models/OTP");
 const generateOTP = require("../utils/generateOTP");
 const sendEmail = require("../utils/sendEmail");
 const { generateToken } = require("../utils/jwt");
+const { generateKeyPair } = require("../utils/crypto");
 
 // [POST] /api/auth/register
 exports.register = async (req, res) => {
@@ -62,7 +63,6 @@ exports.register = async (req, res) => {
       message: "Đăng ký thành công",
       token,
       user: userResponse,
-      privateKey: user.privateKey, // Send private key to client for E2EE decryption
     });
   } catch (error) {
     console.error("Register error:", error);
@@ -94,15 +94,6 @@ exports.login = async (req, res) => {
       });
     }
 
-    // Auto-generate RSA keys for old users without keys
-    if (!user.publicKey || !user.privateKey) {
-      console.log(`Generating RSA keys for existing user: ${user.username}`);
-      const { publicKey, privateKey } = generateKeyPair();
-      user.publicKey = publicKey;
-      user.privateKey = privateKey;
-      await user.save();
-    }
-
     const token = generateToken(user._id);
 
     const userResponse = {
@@ -118,7 +109,7 @@ exports.login = async (req, res) => {
       area: user.area,
       rating: user.rating,
       bio: user.bio,
-      publicKey: user.publicKey, // E2EE public key for encryption
+      publicKey: user.publicKey,
     };
 
     res.json({
@@ -126,7 +117,6 @@ exports.login = async (req, res) => {
       message: "Đăng nhập thành công",
       token,
       user: userResponse,
-      privateKey: user.privateKey, // Send private key to client for E2EE decryption
     });
   } catch (error) {
     console.error("Login error:", error);

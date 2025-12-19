@@ -487,7 +487,13 @@ export default function GroupListScreen() {
         onChatGroup={() => {
           if (selectedGroup) {
             setShowDetailModal(false);
-            navigation.navigate('GroupChatScreen', { group: selectedGroup });
+            navigation.navigate('ChatDetail', {
+              conversationId: selectedGroup.conversationId,
+              groupName: selectedGroup.name,
+              isGroupChat: true,
+              memberCount: selectedGroup.memberCount,
+              group: selectedGroup,
+            });
           }
         }}
         onViewMembers={() => {

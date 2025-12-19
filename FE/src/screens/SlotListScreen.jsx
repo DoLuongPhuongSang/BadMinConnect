@@ -1,19 +1,23 @@
 import React, { useEffect, useState } from "react";
 import {
   View,
+  Text,
   StyleSheet,
   FlatList,
   Image,
   TouchableOpacity,
   ActivityIndicator,
   RefreshControl,
+  SafeAreaView,
+  ImageBackground,
 } from "react-native";
 import { useSelector } from "react-redux";
 import { Ionicons } from "@expo/vector-icons";
-import { Typography } from "../components/ui/Typography";
-import { AppSizes, AppColors, getTheme } from "../constants/theme";
+import { LinearGradient } from "expo-linear-gradient";
+import { AppSizes, AppColors, AppFonts, getTheme } from "../constants/theme";
 import { useNavigation } from "@react-navigation/native";
 import { useTranslation } from "react-i18next";
+import { styles as authStyles } from "../styles/authStyles";
 
 export default function SlotListScreen() {
   const { t } = useTranslation();
@@ -55,7 +59,6 @@ export default function SlotListScreen() {
         price: s.pricePerPerson
           ? `${s.pricePerPerson.toLocaleString()}đ${t("slotList.perPerson")}`
           : "",
-        // include remaining slots if data available
         remaining:
           s.maxPlayers != null && s.currentPlayers != null
             ? s.maxPlayers - s.currentPlayers
@@ -83,157 +86,229 @@ export default function SlotListScreen() {
   };
 
   const SlotItem = ({ item }) => (
-    <TouchableOpacity
-      style={[styles.slotItem, { backgroundColor: theme.sectionBg }]}
-      onPress={() => openDetail(item)}
-    >
-      {item.image ? (
-        <Image source={{ uri: item.image }} style={styles.image} />
-      ) : (
-        <View style={[styles.image, styles.imagePlaceholder]}>
-          <Ionicons name="calendar" size={32} color={AppColors.white} />
-        </View>
-      )}
-      <View style={styles.slotInfo}>
-        <Typography variant="heading4" style={{ color: theme.textPrimary }}>
-          {item.name}
-        </Typography>
-        <Typography
-          variant="placeholder"
-          style={{ color: theme.textSecondary }}
-        >
-          {item.address}
-        </Typography>
-        {item.remaining != null && (
-          <Typography
-            variant="smallText"
-            style={{
-              color: darkMode ? AppColors.secondaryLight : AppColors.primary,
-              marginTop: 6,
-            }}
-          >
-            Còn {item.remaining} chỗ
-          </Typography>
+    <View style={styles.card}>
+      <TouchableOpacity
+        style={styles.cardTouchable}
+        onPress={() => openDetail(item)}
+        activeOpacity={0.7}
+      >
+        {item.image ? (
+          <Image source={{ uri: item.image }} style={styles.image} />
+        ) : (
+          <View style={[styles.image, styles.imagePlaceholder]}>
+            <Ionicons name="calendar" size={32} color={AppColors.white} />
+          </View>
         )}
-        <View style={styles.row}>
-          <Typography variant="mediumText" style={{ color: theme.textPrimary }}>
-            {item.price}
-          </Typography>
-          <Typography
-            variant="smallText"
-            style={{ color: theme.textSecondary }}
-          >
-            {item.time}
-          </Typography>
+        <View style={styles.slotInfo}>
+          <Text style={styles.slotName} numberOfLines={2}>
+            {item.name}
+          </Text>
+          <Text style={styles.address} numberOfLines={2}>
+            {item.address}
+          </Text>
+          {item.remaining != null && (
+            <Text style={styles.remaining}>
+              Còn {item.remaining} chỗ
+            </Text>
+          )}
+          <View style={styles.row}>
+            <Text style={styles.price}>{item.price}</Text>
+            <Text style={styles.time}>{item.time}</Text>
+          </View>
         </View>
-      </View>
-    </TouchableOpacity>
-  );
-  
-  return (
-    <View style={styles.wrapper}>
-      <View style={[styles.header, { backgroundColor: theme.sectionBg }]}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons
-            name="chevron-back"
-            size={24}
-            color={darkMode ? AppColors.secondaryLight : AppColors.primary}
-          />
-        </TouchableOpacity>
-        <Typography
-          variant="heading2"
-          style={[styles.headerTitle, { color: theme.textPrimary }]}
-        >
-          Danh sách Slot
-        </Typography>
-        <View style={{ width: 24 }} />
-      </View>
-
-      {loading && slots.length === 0 ? (
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={AppColors.primary} />
-        </View>
-      ) : (
-        <FlatList
-          data={slots}
-          keyExtractor={(item) => item._id}
-          renderItem={({ item }) => <SlotItem item={item} />}
-          contentContainerStyle={
-            slots.length === 0 ? styles.emptyListContent : styles.container
-          }
-          refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={handleRefresh}
-              colors={[AppColors.primary]}
-            />
-          }
-        />
-      )}
+        <Ionicons name="chevron-forward" size={18} color={AppColors.gray500} />
+      </TouchableOpacity>
     </View>
+  );
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <ImageBackground
+        source={theme.backgroundImage1}
+        style={authStyles.background}
+        resizeMode="cover"
+      >
+        <LinearGradient
+          colors={["#C9FF94", "#7CB342", "#2D6A4F"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.header}
+        >
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={() => navigation.goBack()}
+          >
+            <Ionicons name="arrow-back" size={24} color={AppColors.white} />
+          </TouchableOpacity>
+          <Text style={styles.title}>Danh sách Slot</Text>
+          <View style={styles.backButton} />
+        </LinearGradient>
+
+        {loading && slots.length === 0 ? (
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator size="large" color={AppColors.secondary} />
+            <Text style={styles.loadingText}>{t("common.loading")}</Text>
+          </View>
+        ) : (
+          <FlatList
+            data={slots}
+            keyExtractor={(item) => item._id}
+            renderItem={({ item }) => <SlotItem item={item} />}
+            contentContainerStyle={slots.length === 0 ? styles.emptyList : styles.list}
+            ItemSeparatorComponent={() => <View style={{ height: AppSizes.md }} />}
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={handleRefresh}
+                colors={[AppColors.secondary]}
+                tintColor={AppColors.secondary}
+              />
+            }
+            ListEmptyComponent={
+              <View style={styles.emptyContainer}>
+                <Ionicons name="calendar-outline" size={64} color={AppColors.gray400} />
+                <Text style={styles.emptyText}>Chưa có slot nào</Text>
+                <Text style={styles.emptySubtext}>Hãy thử lại sau</Text>
+              </View>
+            }
+            showsVerticalScrollIndicator={false}
+          />
+        )}
+      </ImageBackground>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  wrapper: { flex: 1, backgroundColor: AppColors.backgroundWhite },
-
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    borderBottomWidth: 1,
-    borderColor: "white",
-    backgroundColor: AppColors.white,
-  },
-  headerTitle: {
+  container: {
     flex: 1,
-    textAlign: "center",
+    backgroundColor: 'transparent',
   },
-
-  container: { paddingVertical: AppSizes.md },
-
-  slotItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: AppSizes.lg,
-    paddingVertical: AppSizes.md,
-    marginHorizontal: AppSizes.lg,
-    marginVertical: AppSizes.sm,
-    borderRadius: 12,
-    backgroundColor: "#fff",
-    shadowColor: "#000",
-    shadowOpacity: 0.03,
-    shadowOffset: { width: 0, height: 1 },
+  header: {
+    height: 68,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingTop: 8,
+    shadowColor: '#0D532B',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+    elevation: 4,
+  },
+  backButton: {
+    width: 40,
+    height: 40,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  title: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#fff',
+    flex: 1,
+    textAlign: 'center',
+  },
+  list: {
+    padding: AppSizes.lg,
+    paddingBottom: AppSizes.xxl * 3,
+  },
+  emptyList: {
+    flex: 1,
+    paddingBottom: AppSizes.xxl * 3,
+  },
+  card: {
+    backgroundColor: 'rgba(204, 250, 190, 0.90)',
+    borderRadius: AppSizes.radiusLg,
+    padding: AppSizes.md,
+    shadowColor: AppColors.primary,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
     shadowRadius: 4,
-    elevation: 2,
+    elevation: 3,
+    borderWidth: 1,
+    borderColor: AppColors.secondary,
   },
-
+  cardTouchable: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   image: {
-    width: AppSizes.avatarLg,
-    height: AppSizes.avatarLg,
+    width: 80,
+    height: 80,
     borderRadius: AppSizes.radiusMd,
+    marginRight: AppSizes.md,
+    borderWidth: 2,
+    borderColor: AppColors.primary,
   },
   imagePlaceholder: {
-    backgroundColor: AppColors.primary,
-    justifyContent: "center",
-    alignItems: "center",
+    backgroundColor: AppColors.secondary,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-  slotInfo: { flex: 1, marginLeft: AppSizes.md },
+  slotInfo: {
+    flex: 1,
+  },
+  slotName: {
+    fontSize: AppFonts.lg,
+    fontWeight: AppFonts.bold,
+    color: AppColors.textPrimary,
+    marginBottom: AppSizes.xs,
+  },
+  address: {
+    fontSize: AppFonts.sm,
+    color: AppColors.textSecondary,
+    marginBottom: AppSizes.xs,
+  },
+  remaining: {
+    fontSize: AppFonts.sm,
+    color: AppColors.primary,
+    fontWeight: AppFonts.semiBold,
+    marginBottom: AppSizes.xs,
+  },
   row: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginTop: 4,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  price: {
+    fontSize: AppFonts.md,
+    color: AppColors.secondary,
+    fontWeight: AppFonts.bold,
+  },
+  time: {
+    fontSize: AppFonts.sm,
+    color: AppColors.textSecondary,
   },
   loadingContainer: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-  emptyListContent: {
-    flexGrow: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingVertical: 60,
+  loadingText: {
+    marginTop: AppSizes.md,
+    fontSize: AppFonts.md,
+    color: AppColors.textSecondary,
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 80,
+    paddingHorizontal: AppSizes.xl,
+  },
+  emptyText: {
+    fontSize: AppFonts.lg,
+    fontWeight: AppFonts.semiBold,
+    color: AppColors.textPrimary,
+    marginTop: AppSizes.lg,
+    textAlign: 'center',
+  },
+  emptySubtext: {
+    fontSize: AppFonts.sm,
+    color: AppColors.textSecondary,
+    marginTop: AppSizes.sm,
+    textAlign: 'center',
   },
 });

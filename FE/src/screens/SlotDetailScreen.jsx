@@ -12,7 +12,7 @@ import {
 import { useSelector } from "react-redux";
 import { Typography } from "../components/ui/Typography";
 import { Ionicons } from "@expo/vector-icons";
-import { Button } from "../components/ui/Button";
+import AppButton from "../components/AppButton";
 import { AppColors, getTheme } from "../constants/theme";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import ImageViewing from "react-native-image-viewing";
@@ -326,7 +326,7 @@ export default function SlotDetailScreen() {
 
       <View style={styles.bottomBar}>
         <View style={{ flex: 1, marginRight: 6 }}>
-          <Button
+          <AppButton
             title={t("slotDetail.buttons.contact")}
             onPress={() => {
               const phoneNumber = slot.organizer?.phone;
@@ -336,15 +336,17 @@ export default function SlotDetailScreen() {
                 alert(t("slotDetail.alerts.noPhone"));
               }
             }}
-            variant="outline"
+            variant="secondary"
+            fullWidth
           />
         </View>
         <View style={{ flex: 1 }}>
-          <Button
+          <AppButton
             title={t("slotDetail.buttons.register")}
             onPress={() => {
               navigation.navigate("PaymentScreen", { slotId: slot._id });
             }}
+            fullWidth
           />
         </View>
       </View>

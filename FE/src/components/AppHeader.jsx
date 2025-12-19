@@ -2,7 +2,7 @@ import React from "react";
 import { View, Text, StyleSheet, Image, TouchableOpacity } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
-import { AppColors } from "../constants/theme";
+import { AppColors, AppSizes, AppFonts } from "../constants/theme";
 
 export default function AppHeader({
   title = "BadMinConnect",
@@ -27,7 +27,7 @@ export default function AppHeader({
         onPress={onPressNotifications}
       >
         <View style={styles.notifyCircle}>
-          <Ionicons name="notifications-outline" size={20} color="#fff" />
+          <Ionicons name="notifications-outline" size={20} color={AppColors.white} />
         </View>
         {unread > 0 && (
           <View style={styles.badge}>
@@ -42,20 +42,32 @@ export default function AppHeader({
 const styles = StyleSheet.create({
   container: {
     height: 68,
-    paddingHorizontal: 16,
-    paddingTop: 8,
+    paddingHorizontal: AppSizes.lg,
+    paddingTop: AppSizes.sm,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    shadowColor: "#0D532B",
+    shadowColor: AppColors.primaryDark,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.2,
     shadowRadius: 6,
     elevation: 4,
   },
-  logo: { width: 50, height: 50, borderRadius: 8 },
-  titleWrap: { flex: 1, alignItems: "center", justifyContent: "center" },
-  title: { color: "#fff", fontSize: 20, fontWeight: "700" },
+  logo: {
+    width: 50,
+    height: 50,
+    borderRadius: AppSizes.radiusMd
+  },
+  titleWrap: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center"
+  },
+  title: {
+    color: AppColors.white,
+    fontSize: AppFonts.xl,
+    fontWeight: AppFonts.bold
+  },
   notifyWrap: {
     width: 50,
     height: 50,
@@ -65,22 +77,26 @@ const styles = StyleSheet.create({
   notifyCircle: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: AppSizes.radiusFull,
     backgroundColor: "rgba(255,255,255,0.2)",
     alignItems: "center",
     justifyContent: "center",
   },
   badge: {
     position: "absolute",
-    right: 6,
-    top: 6,
-    backgroundColor: "#FB2C36",
+    right: AppSizes.xs,
+    top: AppSizes.xs,
+    backgroundColor: AppColors.error,
     minWidth: 18,
     height: 18,
-    borderRadius: 9,
+    borderRadius: AppSizes.radiusFull,
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 4,
+    paddingHorizontal: AppSizes.xxs,
   },
-  badgeText: { color: "#fff", fontSize: 10, fontWeight: "700" },
+  badgeText: {
+    color: AppColors.white,
+    fontSize: AppFonts.xs,
+    fontWeight: AppFonts.bold
+  },
 });

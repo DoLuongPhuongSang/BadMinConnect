@@ -9,7 +9,9 @@ import { COURT_URL } from "../config/api.config";
 // Get all courts
 export const getCourts = async () => {
   try {
-    const response = await api.get("/courts");
+    console.log("Fetching courts from", COURT_URL);
+    const response = await api.get("/api/courts");
+    console.log("Courts fetched:", response.data);
     return response.data;
   } catch (error) {
     console.error("Error fetching courts:", error);
@@ -35,7 +37,7 @@ export const getCourtsOnMap = async (params = {}) => {
     if (params.rating) queryParams.append("rating", params.rating);
     if (params.amenities) queryParams.append("amenities", params.amenities);
 
-    const url = `/courts/map${queryParams.toString() ? `?${queryParams.toString()}` : ""}`;
+    const url = `/api/courts/map${queryParams.toString() ? `?${queryParams.toString()}` : ""}`;
     const response = await api.get(url);
     return response.data;
   } catch (error) {
@@ -47,7 +49,7 @@ export const getCourtsOnMap = async (params = {}) => {
 // Get court by ID
 export const getCourtById = async (courtId) => {
   try {
-    const response = await api.get(`/courts/${courtId}`);
+    const response = await api.get(`/api/courts/${courtId}`);
     return response.data;
   } catch (error) {
     console.error(`Error fetching court ${courtId}:`, error);
@@ -64,7 +66,7 @@ export const getCourtAvailability = async (courtId, params = {}) => {
     if (params.startTime) queryParams.append("startTime", params.startTime);
     if (params.endTime) queryParams.append("endTime", params.endTime);
 
-    const url = `/courts/${courtId}/availability${queryParams.toString() ? `?${queryParams.toString()}` : ""}`;
+    const url = `/api/courts/${courtId}/availability${queryParams.toString() ? `?${queryParams.toString()}` : ""}`;
     const response = await api.get(url);
     return response.data;
   } catch (error) {
@@ -76,7 +78,7 @@ export const getCourtAvailability = async (courtId, params = {}) => {
 // Create new court (for court owners)
 export const createCourt = async (courtData) => {
   try {
-    const response = await api.post("/courts", courtData);
+    const response = await api.post("/api/courts", courtData);
     return response.data;
   } catch (error) {
     console.error("Error creating court:", error);
@@ -87,7 +89,7 @@ export const createCourt = async (courtData) => {
 // Update court (for court owners)
 export const updateCourt = async (courtId, courtData) => {
   try {
-    const response = await api.put(`/courts/${courtId}`, courtData);
+    const response = await api.put(`/api/courts/${courtId}`, courtData);
     return response.data;
   } catch (error) {
     console.error(`Error updating court ${courtId}:`, error);
@@ -98,7 +100,7 @@ export const updateCourt = async (courtId, courtData) => {
 // Delete court (for court owners)
 export const deleteCourt = async (courtId) => {
   try {
-    const response = await api.delete(`/courts/${courtId}`);
+    const response = await api.delete(`/api/courts/${courtId}`);
     return response.data;
   } catch (error) {
     console.error(`Error deleting court ${courtId}:`, error);
@@ -119,7 +121,7 @@ export const uploadCourtImages = async (images) => {
       });
     });
 
-    const response = await api.post("/courts/upload", formData, {
+    const response = await api.post("/api/courts/upload", formData, {
       headers: {
         "Content-Type": "multipart/form-data",
       },
@@ -135,7 +137,7 @@ export const uploadCourtImages = async (images) => {
 // Seed courts (development only)
 export const seedCourts = async () => {
   try {
-    const response = await api.post("/courts/seed");
+    const response = await api.post("/api/courts/seed");
     return response.data;
   } catch (error) {
     console.error("Error seeding courts:", error);
