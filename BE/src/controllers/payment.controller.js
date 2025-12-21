@@ -1,15 +1,10 @@
 const paymentService = require("../services/payment.service");
 const Booking = require("../models/Booking");
 
-/**
- * Process payment for a booking
- * POST /api/payments/process
- */
 exports.processPayment = async (req, res) => {
   try {
     const { bookingId, amount, paymentMethod } = req.body;
 
-    // Validate input
     if (!bookingId || !amount || !paymentMethod) {
       return res.status(400).json({
         success: false,
@@ -24,7 +19,6 @@ exports.processPayment = async (req, res) => {
       });
     }
 
-    // Check if booking exists
     const booking = await Booking.findById(bookingId);
 
     if (!booking) {
@@ -42,7 +36,6 @@ exports.processPayment = async (req, res) => {
       });
     }
 
-    // Check if already paid
     if (booking.paymentStatus === "paid") {
       return res.status(400).json({
         success: false,
@@ -50,7 +43,6 @@ exports.processPayment = async (req, res) => {
       });
     }
 
-    // Process payment
     try {
       const paymentResult = await paymentService.processPayment(
         amount,
@@ -58,7 +50,6 @@ exports.processPayment = async (req, res) => {
         bookingId
       );
 
-      // Update booking payment status
       booking.paymentStatus = "paid";
       booking.status = "confirmed";
       await booking.save();
@@ -72,7 +63,6 @@ exports.processPayment = async (req, res) => {
         },
       });
     } catch (paymentError) {
-      // Payment failed
       res.status(400).json({
         success: false,
         message: paymentError.message || "Thanh toán thất bại",
@@ -108,7 +98,6 @@ exports.getPaymentStatus = async (req, res) => {
       });
     }
 
-    // Check if user owns the booking
     if (booking.user._id.toString() !== req.user._id.toString()) {
       return res.status(403).json({
         success: false,
@@ -137,10 +126,6 @@ exports.getPaymentStatus = async (req, res) => {
   }
 };
 
-/**
- * Refund payment for a booking
- * POST /api/payments/:bookingId/refund
- */
 exports.refundPayment = async (req, res) => {
   try {
     const { bookingId } = req.params;
@@ -162,7 +147,6 @@ exports.refundPayment = async (req, res) => {
       });
     }
 
-    // Check if already refunded
     if (booking.paymentStatus === "refunded") {
       return res.status(400).json({
         success: false,
@@ -170,7 +154,6 @@ exports.refundPayment = async (req, res) => {
       });
     }
 
-    // Check if paid
     if (booking.paymentStatus !== "paid") {
       return res.status(400).json({
         success: false,
@@ -178,15 +161,13 @@ exports.refundPayment = async (req, res) => {
       });
     }
 
-    // Process refund
     try {
-      const transactionId = `TXN${booking._id}`; // Mock transaction ID
+      const transactionId = `TXN${booking._id}`;
       const refundResult = await paymentService.refundPayment(
         transactionId,
         booking.totalPrice
       );
 
-      // Update booking payment status
       booking.paymentStatus = "refunded";
       booking.status = "cancelled";
       await booking.save();

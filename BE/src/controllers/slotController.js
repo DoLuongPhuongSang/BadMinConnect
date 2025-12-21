@@ -35,7 +35,6 @@ exports.createSlot = async (req, res) => {
       address,
     } = req.body;
 
-    // --- Parse JSON from FormData ---
     let parsedLocation = null;
 
     if (location) {
@@ -46,7 +45,6 @@ exports.createSlot = async (req, res) => {
       }
     }
 
-    // --- Validate location ---
     if (
       !parsedLocation ||
       !parsedLocation.coordinates ||
@@ -55,7 +53,6 @@ exports.createSlot = async (req, res) => {
       return res.status(400).json({ message: "Valid location coordinates are required" });
     }
 
-    // === UPLOAD IMAGE BASE64 TO CLOUDINARY === //
     let uploadedImages = [];
 
     if (images && images.length > 0) {
@@ -69,7 +66,6 @@ exports.createSlot = async (req, res) => {
       }
     }
 
-    // --- Create slot ---
     const slot = new Slot({
       court: courtId || null,
       organizer: req.user._id,

@@ -5,7 +5,6 @@ const sendEmail = require("../utils/sendEmail");
 const { generateToken } = require("../utils/jwt");
 const { generateKeyPair } = require("../utils/crypto");
 
-// [POST] /api/auth/register
 exports.register = async (req, res) => {
   try {
     const { username, email, password, phone, dateOfBirth, gender, publicKey } = req.body;
@@ -18,7 +17,6 @@ exports.register = async (req, res) => {
       });
     }
 
-    // Validate publicKey is provided
     if (!publicKey) {
       return res.status(400).json({
         success: false,
@@ -26,7 +24,6 @@ exports.register = async (req, res) => {
       });
     }
 
-    // Store ONLY publicKey (privateKey stays on user's device)
     const user = new User({
       username,
       email,
@@ -34,8 +31,7 @@ exports.register = async (req, res) => {
       phone,
       dateOfBirth,
       gender,
-      publicKey,  // Only public key stored
-      // privateKey is NOT stored - it stays on user's device
+      publicKey,
     });
 
     await user.save();
@@ -55,7 +51,7 @@ exports.register = async (req, res) => {
       area: user.area,
       rating: user.rating,
       bio: user.bio,
-      publicKey: user.publicKey, // E2EE public key for encryption
+      publicKey: user.publicKey,
     };
 
     res.status(201).json({
@@ -74,7 +70,6 @@ exports.register = async (req, res) => {
   }
 };
 
-// [POST] /api/auth/login
 exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;

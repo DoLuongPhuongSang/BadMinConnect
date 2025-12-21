@@ -1,22 +1,8 @@
-/**
- * Payment Service - Mock Payment Processing
- * Simulates payment gateway processing for Momo and ZaloPay
- */
-
-/**
- * Process payment with mock delay
- * @param {Number} amount - Payment amount
- * @param {String} paymentMethod - Payment method (momo, zalopay)
- * @param {String} bookingId - Booking ID
- * @returns {Promise<Object>} Payment result
- */
 const processPayment = async (amount, paymentMethod, bookingId) => {
   return new Promise((resolve, reject) => {
-    // Simulate payment processing delay (2-3 seconds)
-    const delay = Math.random() * 1000 + 2000; // 2000-3000ms
+    const delay = Math.random() * 1000 + 2000;
 
     setTimeout(() => {
-      // Mock payment success (95% success rate for demo)
       const isSuccess = Math.random() > 0.05;
 
       if (isSuccess) {
@@ -43,14 +29,8 @@ const processPayment = async (amount, paymentMethod, bookingId) => {
   });
 };
 
-/**
- * Verify payment status
- * @param {String} transactionId - Transaction ID
- * @returns {Promise<Object>} Payment status
- */
 const verifyPayment = async (transactionId) => {
   return new Promise((resolve) => {
-    // Simulate verification delay
     setTimeout(() => {
       resolve({
         transactionId,
@@ -61,19 +41,11 @@ const verifyPayment = async (transactionId) => {
   });
 };
 
-/**
- * Process refund
- * @param {String} transactionId - Transaction ID
- * @param {Number} amount - Refund amount
- * @returns {Promise<Object>} Refund result
- */
 const refundPayment = async (transactionId, amount) => {
   return new Promise((resolve, reject) => {
-    // Simulate refund processing delay
-    const delay = Math.random() * 1000 + 1500; // 1500-2500ms
+    const delay = Math.random() * 1000 + 1500;
 
     setTimeout(() => {
-      // Mock refund success (90% success rate)
       const isSuccess = Math.random() > 0.1;
 
       if (isSuccess) {

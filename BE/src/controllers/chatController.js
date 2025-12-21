@@ -117,7 +117,6 @@ exports.createConversation = async (req, res) => {
       });
 
       if (existingConv) {
-        // Return existing conversation with encrypted key for this user
         return res.json({
           success: true,
           conversation: {
@@ -135,7 +134,6 @@ exports.createConversation = async (req, res) => {
       }
     }
 
-    // Create conversation (no E2EE setup needed with asymmetric encryption)
     const conversation = new Conversation({
       type,
       participants: allParticipants,
@@ -191,7 +189,6 @@ exports.getConversationKey = async (req, res) => {
       });
     }
 
-    // Get public keys of other participants (excluding current user)
     const otherParticipantIds = conversation.participants.filter(
       (id) => id.toString() !== userId.toString()
     );

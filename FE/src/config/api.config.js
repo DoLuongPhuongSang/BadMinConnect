@@ -5,8 +5,18 @@ const getApiUrl = () => {
     return process.env.EXPO_PUBLIC_API_URL;
   }
 
-  // Fallback to local development
-  return "http://localhost:3000";
+  console.log("process.env.EXPO_PUBLIC_USE_PRODUCTION", process.env.EXPO_PUBLIC_USE_PRODUCTION);
+  if (process.env.EXPO_PUBLIC_USE_PRODUCTION === 'true') {
+    return "https://badminconnect-api.onrender.com";
+  }
+
+  const USE_LOCAL = true;
+
+  if (USE_LOCAL) {
+    return "http://10.9.33.25:3000"; // Your local IP
+  } else {
+    return "https://badminconnect-api.onrender.com"; // Production
+  }
 };
 
 export const API_BASE_URL = getApiUrl();

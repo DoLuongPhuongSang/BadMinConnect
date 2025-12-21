@@ -1,4 +1,3 @@
-// SQLite Key Storage Service for E2EE Private Keys
 import 'react-native-get-random-values';
 import * as SQLite from 'expo-sqlite';
 import CryptoJS from 'crypto-js';
@@ -10,9 +9,6 @@ class KeyStorageService {
     this.initialized = false;
   }
 
-  /**
-   * Initialize SQLite database
-   */
   async init() {
     try {
       if (this.initialized && this.db) {
@@ -43,12 +39,6 @@ class KeyStorageService {
     }
   }
 
-  /**
-   * Encrypt private key with user password
-   * @param {string} privateKey - RSA private key (PEM format)
-   * @param {string} password - User password
-   * @returns {Object} Encrypted data with salt
-   */
   encryptPrivateKey(privateKey, password) {
     try {
       if (!privateKey || !password) {
@@ -59,8 +49,6 @@ class KeyStorageService {
       crypto.getRandomValues(saltBytes);
       const salt = Array.from(saltBytes).map(b => b.toString(16).padStart(2, '0')).join('');
 
-      // Use 1000 iterations for mobile performance (10000 takes 10-20s on low-end devices)
-      // Still secure for mobile apps (not web browsers)
       const key = CryptoJS.PBKDF2(password, salt, {
         keySize: 256/32,
         iterations: 1000
@@ -78,13 +66,6 @@ class KeyStorageService {
     }
   }
 
-  /**
-   * Decrypt private key with user password
-   * @param {string} encryptedData - Encrypted private key
-   * @param {string} salt - Salt used for encryption
-   * @param {string} password - User password
-   * @returns {string} Decrypted private key
-   */
   decryptPrivateKey(encryptedData, salt, password) {
     const key = CryptoJS.PBKDF2(password, salt, {
       keySize: 256/32,
@@ -105,13 +86,6 @@ class KeyStorageService {
     return privateKey;
   }
 
-  /**
-   * Store user's key pair in SQLite
-   * @param {string} userId - User ID
-   * @param {string} publicKey - RSA public key (PEM)
-   * @param {string} privateKey - RSA private key (PEM)
-   * @param {string} password - User password for encryption
-   */
   async storeKeys(userId, publicKey, privateKey, password) {
     try {
       if (!this.initialized) {
@@ -135,12 +109,6 @@ class KeyStorageService {
     }
   }
 
-  /**
-   * Retrieve and decrypt private key
-   * @param {string} userId - User ID
-   * @param {string} password - User password
-   * @returns {Promise<string>} Decrypted private key
-   */
   async getPrivateKey(userId, password) {
     try {
       if (!this.initialized) {
@@ -169,11 +137,6 @@ class KeyStorageService {
     }
   }
 
-  /**
-   * Get public key (no password needed)
-   * @param {string} userId - User ID
-   * @returns {Promise<string|null>} Public key or null
-   */
   async getPublicKey(userId) {
     try {
       if (!this.initialized) {
@@ -192,11 +155,6 @@ class KeyStorageService {
     }
   }
 
-  /**
-   * Check if keys exist for user
-   * @param {string} userId - User ID
-   * @returns {Promise<boolean>} True if keys exist
-   */
   async hasKeys(userId) {
     try {
       if (!this.initialized) {
@@ -215,10 +173,6 @@ class KeyStorageService {
     }
   }
 
-  /**
-   * Delete user's keys
-   * @param {string} userId - User ID
-   */
   async deleteKeys(userId) {
     try {
       if (!this.initialized) {
@@ -237,12 +191,6 @@ class KeyStorageService {
     }
   }
 
-  /**
-   * Update private key (for key rotation)
-   * @param {string} userId - User ID
-   * @param {string} newPrivateKey - New private key
-   * @param {string} password - User password
-   */
   async updatePrivateKey(userId, newPrivateKey, password) {
     try {
       if (!this.initialized) {
@@ -266,11 +214,6 @@ class KeyStorageService {
     }
   }
 
-  /**
-   * Get key metadata
-   * @param {string} userId - User ID
-   * @returns {Promise<Object|null>} Metadata object
-   */
   async getKeyMetadata(userId) {
     try {
       if (!this.initialized) {
@@ -292,9 +235,6 @@ class KeyStorageService {
     }
   }
 
-  /**
-   * Close database connection
-   */
   async close() {
     if (this.db) {
       await this.db.closeAsync();
@@ -304,5 +244,4 @@ class KeyStorageService {
   }
 }
 
-// Export singleton instance
 export default new KeyStorageService();

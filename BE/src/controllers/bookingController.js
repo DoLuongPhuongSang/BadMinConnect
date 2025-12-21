@@ -31,7 +31,6 @@ exports.createBooking = async (req, res) => {
 
     await booking.save();
 
-    // If payment method is online (momo/zalopay), process payment immediately
     if (paymentMethod === "momo" || paymentMethod === "zalopay") {
       try {
         const paymentResult = await paymentService.processPayment(
@@ -40,7 +39,6 @@ exports.createBooking = async (req, res) => {
           booking._id.toString()
         );
 
-        // Update booking status after successful payment
         booking.paymentStatus = "paid";
         booking.status = "confirmed";
         await booking.save();
@@ -57,7 +55,6 @@ exports.createBooking = async (req, res) => {
           payment: paymentResult,
         });
       } catch (paymentError) {
-        // Payment failed, but booking is created with pending status
         const populatedBooking = await Booking.findById(booking._id)
           .populate("user", "username email phone avatar")
           .populate("slot", "title date startTime endTime")
@@ -72,7 +69,6 @@ exports.createBooking = async (req, res) => {
       }
     }
 
-    // For cash payment, just return the booking
     const populatedBooking = await Booking.findById(booking._id)
       .populate("user", "username email phone avatar")
       .populate("slot", "title date startTime endTime")

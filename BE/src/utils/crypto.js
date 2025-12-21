@@ -1,20 +1,6 @@
 const crypto = require("crypto");
 const CryptoJS = require("crypto-js");
 
-/**
- * Asymmetric E2EE Crypto Utilities
- *
- * Approach:
- * - Each user has RSA-2048 public/private key pair
- * - Messages are encrypted with recipient's public key
- * - Only recipient's private key can decrypt the message
- * - Perfect forward secrecy with per-message encryption
- */
-
-/**
- * Generate RSA key pair for user
- * @returns {Object} Object with publicKey and privateKey (PEM format)
- */
 const generateKeyPair = () => {
   try {
     const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', {
@@ -35,12 +21,6 @@ const generateKeyPair = () => {
   }
 };
 
-/**
- * Encrypt message with recipient's public key (asymmetric)
- * @param {string} message - Plain text message
- * @param {string} recipientPublicKey - Recipient's RSA public key (PEM)
- * @returns {string} Base64 encoded encrypted message
- */
 const encryptMessageAsymmetric = (message, recipientPublicKey) => {
   if (!message || !recipientPublicKey) {
     throw new Error("Message and recipient public key are required");
@@ -62,12 +42,6 @@ const encryptMessageAsymmetric = (message, recipientPublicKey) => {
   }
 };
 
-/**
- * Decrypt message with user's private key (asymmetric)
- * @param {string} encryptedMessage - Base64 encoded encrypted message
- * @param {string} privateKey - User's RSA private key (PEM)
- * @returns {string} Decrypted plain text message
- */
 const decryptMessageAsymmetric = (encryptedMessage, privateKey) => {
   if (!encryptedMessage || !privateKey) {
     throw new Error("Encrypted message and private key are required");
@@ -89,23 +63,71 @@ const decryptMessageAsymmetric = (encryptedMessage, privateKey) => {
   }
 };
 
-// LEGACY FUNCTIONS - Keep for backward compatibility during migration
-/**
- * Generate a random AES key for conversation (legacy)
- * @returns {string} Base64 encoded key
- */
-const generateConversationKey = () => {
-  // Generate 256-bit random key
+const generateAESKey = () => {
   const key = CryptoJS.lib.WordArray.random(256 / 8);
   return CryptoJS.enc.Base64.stringify(key);
 };
 
-/**
- * Encrypt message content with conversation key (legacy)
- * @param {string} content - Plain text message
- * @param {string} conversationKey - Base64 encoded AES key
- * @returns {string} Encrypted message (base64)
- */
+const encryptMessageAES = (message, aesKey) => {
+  if (!message || !aesKey) {
+    throw new Error("Message and AES key are required");
+  }
+
+  try {
+    const encrypted = CryptoJS.AES.encrypt(message, aesKey);
+    return encrypted.toString();
+  } catch (error) {
+    throw new Error(`AES encryption failed: ${error.message}`);
+  }
+};
+
+const encryptAESKeyWithRSA = (aesKey, publicKeyPem) => {
+  if (!aesKey || !publicKeyPem) {
+    throw new Error("AES key and public key are required");
+  }
+
+  try {
+    const aesKeyBuffer = Buffer.from(aesKey, 'base64');
+    const encrypted = crypto.publicEncrypt(
+      {
+        key: publicKeyPem,
+        padding: crypto.constants.RSA_PKCS1_OAEP_PADDING,
+        oaepHash: 'sha256'
+      },
+      aesKeyBuffer
+    );
+    return encrypted.toString('base64');
+  } catch (error) {
+    throw new Error(`RSA encryption of AES key failed: ${error.message}`);
+  }
+};
+
+const encryptMessageHybrid = (message, recipientPublicKey) => {
+  if (!message || !recipientPublicKey) {
+    throw new Error("Message and recipient public key are required");
+  }
+
+  try {
+    const aesKey = generateAESKey();
+    
+    const encryptedContent = encryptMessageAES(message, aesKey);
+    
+    const encryptedAESKey = encryptAESKeyWithRSA(aesKey, recipientPublicKey);
+    
+    return {
+      encryptedContent,
+      encryptedAESKey
+    };
+  } catch (error) {
+    throw new Error(`Hybrid encryption failed: ${error.message}`);
+  }
+};
+
+const generateConversationKey = () => {
+  const key = CryptoJS.lib.WordArray.random(256 / 8);
+  return CryptoJS.enc.Base64.stringify(key);
+};
+
 const encryptMessage = (content, conversationKey) => {
   if (!content || !conversationKey) {
     throw new Error("Content and conversation key are required");
@@ -115,12 +137,6 @@ const encryptMessage = (content, conversationKey) => {
   return encrypted.toString();
 };
 
-/**
- * Decrypt message content with conversation key (legacy)
- * @param {string} encryptedContent - Encrypted message
- * @param {string} conversationKey - Base64 encoded AES key
- * @returns {string} Decrypted plain text
- */
 const decryptMessage = (encryptedContent, conversationKey) => {
   if (!encryptedContent || !conversationKey) {
     throw new Error("Encrypted content and conversation key are required");
@@ -140,16 +156,7 @@ const decryptMessage = (encryptedContent, conversationKey) => {
   }
 };
 
-// LEGACY FUNCTIONS - Keep for backward compatibility during migration
-/**
- * Generate user's personal encryption key (legacy)
- * This key is used to encrypt conversation keys
- * @param {string} userId - User ID
- * @param {string} password - User password (for key derivation)
- * @returns {string} Base64 encoded personal key
- */
 const generateUserKey = (userId, password) => {
-  // Derive key from userId and password using PBKDF2
   const salt = CryptoJS.SHA256(userId).toString();
   const key = CryptoJS.PBKDF2(password, salt, {
     keySize: 256 / 32,
@@ -159,23 +166,11 @@ const generateUserKey = (userId, password) => {
   return CryptoJS.enc.Base64.stringify(key);
 };
 
-/**
- * Encrypt conversation key for a specific user (legacy)
- * @param {string} conversationKey - The conversation's AES key
- * @param {string} userKey - User's personal key
- * @returns {string} Encrypted conversation key
- */
 const encryptConversationKey = (conversationKey, userKey) => {
   const encrypted = CryptoJS.AES.encrypt(conversationKey, userKey);
   return encrypted.toString();
 };
 
-/**
- * Decrypt conversation key for a specific user (legacy)
- * @param {string} encryptedConversationKey - Encrypted conversation key
- * @param {string} userKey - User's personal key
- * @returns {string} Decrypted conversation key
- */
 const decryptConversationKey = (encryptedConversationKey, userKey) => {
   try {
     const decrypted = CryptoJS.AES.decrypt(encryptedConversationKey, userKey);
@@ -191,22 +186,18 @@ const decryptConversationKey = (encryptedConversationKey, userKey) => {
   }
 };
 
-/**
- * Generate hash for integrity check
- * @param {string} content - Content to hash
- * @returns {string} SHA256 hash
- */
 const generateHash = (content) => {
   return CryptoJS.SHA256(content).toString();
 };
 
 module.exports = {
-  // New asymmetric functions
   generateKeyPair,
   encryptMessageAsymmetric,
   decryptMessageAsymmetric,
-
-  // Legacy functions (keep during migration)
+  generateAESKey,
+  encryptMessageAES,
+  encryptAESKeyWithRSA,
+  encryptMessageHybrid,
   generateConversationKey,
   encryptMessage,
   decryptMessage,

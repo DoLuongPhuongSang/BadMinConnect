@@ -18,7 +18,6 @@ const protect = async (req, res, next) => {
       });
     }
 
-    // Verify token
     const decoded = verifyToken(token);
 
     const user = await User.findById(decoded.id);

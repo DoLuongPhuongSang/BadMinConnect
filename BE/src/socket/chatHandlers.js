@@ -2,15 +2,12 @@ const Message = require("../models/Message");
 const Conversation = require("../models/Conversation");
 const User = require("../models/User");
 const { sendNotificationToUser } = require("../services/notification.service");
-const { encryptMessageAsymmetric } = require("../utils/crypto");
+const { encryptMessageAsymmetric, encryptMessageHybrid } = require("../utils/crypto");
 
-// Track typing users with timeout
-const typingTimeouts = new Map(); // conversationId -> Map<userId, timeoutId>
+const typingTimeouts = new Map();
 
-// Track online users
-const onlineUsers = new Map(); // userId -> Set<socketId> (user can have multiple connections)
+const onlineUsers = new Map();
 
-// Sanitize HTML to prevent XSS
 const sanitizeContent = (content) => {
   if (typeof content !== "string") return "";
   return content
@@ -22,7 +19,6 @@ const sanitizeContent = (content) => {
     .replace(/\//g, "&#x2F;");
 };
 
-// Validate message data
 const validateMessageData = (data) => {
   const errors = [];
 
@@ -48,8 +44,7 @@ const validateMessageData = (data) => {
     } else if (data.content.trim().length === 0) {
       errors.push("content cannot be empty");
     } else {
-      // All messages are now encrypted asymmetrically
-      const maxLength = 5000; // Reasonable limit for plaintext before encryption
+      const maxLength = 5000;
       if (data.content.length > maxLength) {
         errors.push(`content exceeds maximum length of ${maxLength} characters`);
       }
@@ -63,7 +58,6 @@ const validateMessageData = (data) => {
   return { valid: errors.length === 0, errors };
 };
 
-// Clear typing indicator for a user in a conversation
 const clearTypingIndicator = (io, conversationId, userId) => {
   const conversationTyping = typingTimeouts.get(conversationId);
   if (conversationTyping) {
@@ -74,7 +68,6 @@ const clearTypingIndicator = (io, conversationId, userId) => {
       if (conversationTyping.size === 0) {
         typingTimeouts.delete(conversationId);
       }
-      // Emit stop typing event
       io.to(conversationId).emit("user_stopped_typing", {
         userId,
         conversationId,
@@ -84,20 +77,17 @@ const clearTypingIndicator = (io, conversationId, userId) => {
 };
 
 module.exports = (io, socket) => {
-  // Track user as online when connected
   if (!onlineUsers.has(socket.userId)) {
     onlineUsers.set(socket.userId, new Set());
   }
   onlineUsers.get(socket.userId).add(socket.id);
 
-  // Get user's conversations and notify others
   (async () => {
     try {
       const conversations = await Conversation.find({
         participants: socket.userId,
       }).select("_id participants");
 
-      // Notify all conversation participants that this user is online
       conversations.forEach((conv) => {
         conv.participants.forEach((participantId) => {
           if (participantId.toString() !== socket.userId) {
@@ -114,7 +104,6 @@ module.exports = (io, socket) => {
     }
   })();
 
-  // Join conversation
   socket.on("join_conversation", async (conversationId) => {
     try {
       if (!conversationId || typeof conversationId !== "string") {
@@ -131,7 +120,6 @@ module.exports = (io, socket) => {
     }
   });
 
-  // Leave conversation
   socket.on("leave_conversation", (conversationId) => {
     try {
       if (!conversationId || typeof conversationId !== "string") {
@@ -140,7 +128,6 @@ module.exports = (io, socket) => {
 
       socket.leave(conversationId);
 
-      // Clear typing indicator if any
       clearTypingIndicator(io, conversationId, socket.userId);
 
       console.log(`User ${socket.userId} left conversation ${conversationId}`);
@@ -149,10 +136,8 @@ module.exports = (io, socket) => {
     }
   });
 
-  // Send message
   socket.on("send_message", async (data) => {
     try {
-      // Validate input
       const validation = validateMessageData(data);
       if (!validation.valid) {
         return socket.emit("error", {
@@ -163,7 +148,6 @@ module.exports = (io, socket) => {
 
       const { conversationId, content, type, courtInfo } = data;
 
-      // Check conversation exists and user is participant
       const conversation = await Conversation.findById(conversationId);
 
       if (!conversation) {
@@ -174,18 +158,14 @@ module.exports = (io, socket) => {
         return socket.emit("error", { message: "Not authorized" });
       }
 
-      // Clear typing indicator when message is sent
       clearTypingIndicator(io, conversationId, socket.userId);
 
-      // Get public keys for ALL participants (including sender)
-      // Sender also needs encrypted version to decrypt their own message later
       const allParticipantIds = conversation.participants.map(p => p.toString());
 
       const participants = await User.find({
         _id: { $in: allParticipantIds }
       }).select('_id publicKey');
 
-      // Filter out participants without publicKey and log warning
       const validParticipants = participants.filter(p => {
         if (!p.publicKey) {
           console.warn(`User ${p._id} has no publicKey - skipping encryption`);
@@ -200,19 +180,33 @@ module.exports = (io, socket) => {
         });
       }
 
-      // Encrypt message for each participant using their public key
       const encryptedContent = validParticipants.map(participant => {
         try {
-          const encrypted = encryptMessageAsymmetric(content, participant.publicKey);
+          const { encryptedContent: aesEncryptedContent, encryptedAESKey } = encryptMessageHybrid(
+            content,
+            participant.publicKey
+          );
+          
           return {
             recipientId: participant._id,
-            content: encrypted
+            content: aesEncryptedContent,
+            aesKey: encryptedAESKey
           };
         } catch (error) {
-          console.error(`Failed to encrypt for participant ${participant._id}:`, error);
-          return null;
+          console.error(`Failed to encrypt with hybrid for participant ${participant._id}:`, error);
+          
+          try {
+            const encrypted = encryptMessageAsymmetric(content, participant.publicKey);
+            return {
+              recipientId: participant._id,
+              content: encrypted
+            };
+          } catch (rsaError) {
+            console.error(`Failed to encrypt with RSA fallback for participant ${participant._id}:`, rsaError);
+            return null;
+          }
         }
-      }).filter(Boolean); // Remove null entries
+      }).filter(Boolean);
 
       if (encryptedContent.length === 0) {
         return socket.emit("error", {
@@ -220,7 +214,6 @@ module.exports = (io, socket) => {
         });
       }
 
-      // Create message with encrypted content per recipient
       const message = new Message({
         conversationId,
         sender: socket.userId,
@@ -233,7 +226,6 @@ module.exports = (io, socket) => {
       await message.save();
       await message.populate("sender", "username email");
 
-      // Update conversation - use atomic operation to prevent race condition
       await Conversation.findByIdAndUpdate(
         conversationId,
         {
@@ -242,7 +234,6 @@ module.exports = (io, socket) => {
         }
       );
 
-      // Update unread count for other participants - atomic increment
       for (const participantId of conversation.participants) {
         if (participantId.toString() !== socket.userId.toString()) {
           await Conversation.updateOne(
@@ -256,7 +247,6 @@ module.exports = (io, socket) => {
         }
       }
 
-      // Emit new message to conversation
       io.to(conversationId).emit("new_message", {
         message: {
           _id: message._id,
@@ -271,10 +261,8 @@ module.exports = (io, socket) => {
         },
       });
 
-      // Get updated conversation for unread counts
       const updatedConversation = await Conversation.findById(conversationId);
 
-      // Emit conversation update to participants
       conversation.participants.forEach((participantId) => {
         if (participantId.toString() !== socket.userId.toString()) {
           io.to(participantId.toString()).emit("conversation_updated", {
@@ -287,12 +275,10 @@ module.exports = (io, socket) => {
         }
       });
 
-      // Send notifications to participants (except sender)
       const senderName = message.sender?.username || message.sender?.fullName || "Ai đó";
       let messagePreview = "";
 
       if (message.type === "text" || message.type === "court_share") {
-        // All messages are now encrypted with asymmetric encryption
         messagePreview = "Tin nhắn được mã hóa";
       } else if (message.type === "image") {
         messagePreview = "Đã gửi một hình ảnh";
@@ -300,7 +286,6 @@ module.exports = (io, socket) => {
         messagePreview = "Đã gửi một tệp tin";
       }
 
-      // Send notification to each participant (except sender)
       for (const participantId of conversation.participants) {
         if (participantId.toString() !== socket.userId.toString()) {
           const title = conversation.type === "personal" 
@@ -330,28 +315,23 @@ module.exports = (io, socket) => {
     }
   });
 
-  // Typing start
   socket.on("typing_start", ({ conversationId }) => {
     try {
       if (!conversationId || typeof conversationId !== "string") {
         return;
       }
 
-      // Clear existing timeout for this user/conversation
       clearTypingIndicator(io, conversationId, socket.userId);
 
-      // Set new timeout (auto-stop typing after 3 seconds)
       const timeoutId = setTimeout(() => {
         clearTypingIndicator(io, conversationId, socket.userId);
       }, 3000);
 
-      // Track timeout
       if (!typingTimeouts.has(conversationId)) {
         typingTimeouts.set(conversationId, new Map());
       }
       typingTimeouts.get(conversationId).set(socket.userId, timeoutId);
 
-      // Emit typing event
       socket.to(conversationId).emit("user_typing", {
         userId: socket.userId,
         conversationId,
@@ -361,7 +341,6 @@ module.exports = (io, socket) => {
     }
   });
 
-  // Typing stop
   socket.on("typing_stop", ({ conversationId }) => {
     try {
       if (!conversationId || typeof conversationId !== "string") {
@@ -374,7 +353,6 @@ module.exports = (io, socket) => {
     }
   });
 
-  // Mark as read
   socket.on("mark_as_read", async ({ conversationId, messageIds }) => {
     try {
       if (!conversationId || typeof conversationId !== "string") {
@@ -385,7 +363,6 @@ module.exports = (io, socket) => {
         return socket.emit("error", { message: "Invalid message IDs" });
       }
 
-      // Limit to 100 messages at a time to prevent abuse
       const limitedMessageIds = messageIds.slice(0, 100);
 
       await Message.updateMany(
@@ -404,7 +381,6 @@ module.exports = (io, socket) => {
         }
       );
 
-      // Reset unread count for this user - atomic operation
       await Conversation.updateOne(
         { _id: conversationId },
         {
@@ -425,14 +401,12 @@ module.exports = (io, socket) => {
     }
   });
 
-  // Get online status
   socket.on("get_online_status", async ({ userIds }) => {
     try {
       if (!Array.isArray(userIds)) {
         return socket.emit("error", { message: "Invalid user IDs" });
       }
 
-      // Limit to 50 users at a time
       const limitedUserIds = userIds.slice(0, 50);
 
       const onlineUsers = [];
@@ -450,9 +424,7 @@ module.exports = (io, socket) => {
     }
   });
 
-  // Cleanup on disconnect
   socket.on("disconnect", async () => {
-    // Clear all typing indicators for this user
     typingTimeouts.forEach((conversationTyping, conversationId) => {
       const timeoutId = conversationTyping.get(socket.userId);
       if (timeoutId) {
@@ -461,7 +433,6 @@ module.exports = (io, socket) => {
         if (conversationTyping.size === 0) {
           typingTimeouts.delete(conversationId);
         }
-        // Emit stop typing
         io.to(conversationId).emit("user_stopped_typing", {
           userId: socket.userId,
           conversationId,
@@ -469,16 +440,13 @@ module.exports = (io, socket) => {
       }
     });
 
-    // Remove this socket from online users
     if (onlineUsers.has(socket.userId)) {
       const userSockets = onlineUsers.get(socket.userId);
       userSockets.delete(socket.id);
 
-      // If user has no more active connections, mark as offline
       if (userSockets.size === 0) {
         onlineUsers.delete(socket.userId);
 
-        // Notify conversation participants that user is offline
         try {
           const conversations = await Conversation.find({
             participants: socket.userId,

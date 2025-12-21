@@ -2,10 +2,8 @@ const GroupMessage = require("../models/GroupMessage");
 const GroupMember = require("../models/GroupMember");
 const Group = require("../models/Group");
 
-// Track typing users in groups
-const groupTypingTimeouts = new Map(); // groupId -> Map<userId, timeoutId>
+const groupTypingTimeouts = new Map();
 
-// Sanitize HTML to prevent XSS
 const sanitizeContent = (content) => {
   if (typeof content !== "string") return "";
   return content
@@ -17,7 +15,6 @@ const sanitizeContent = (content) => {
     .replace(/\//g, "&#x2F;");
 };
 
-// Clear typing indicator for a user in a group
 const clearGroupTypingIndicator = (io, groupId, userId) => {
   const groupTyping = groupTypingTimeouts.get(groupId);
   if (groupTyping) {
@@ -37,14 +34,12 @@ const clearGroupTypingIndicator = (io, groupId, userId) => {
 };
 
 module.exports = (io, socket) => {
-  // Join group room - automatically called when user opens group chat
   socket.on("join_group_room", async (groupId) => {
     try {
       if (!groupId || typeof groupId !== "string") {
         return socket.emit("error", { message: "Invalid group ID" });
       }
 
-      // Check if user is a member of the group
       const membership = await GroupMember.findOne({
         group: groupId,
         user: socket.userId,
@@ -61,7 +56,6 @@ module.exports = (io, socket) => {
       socket.join(roomName);
       console.log(`User ${socket.userId} joined group room ${roomName}`);
 
-      // Notify other members that user joined
       socket.to(roomName).emit("user_joined_group_room", {
         userId: socket.userId,
         groupId,
@@ -72,7 +66,6 @@ module.exports = (io, socket) => {
     }
   });
 
-  // Leave group room
   socket.on("leave_group_room", (groupId) => {
     try {
       if (!groupId || typeof groupId !== "string") {
@@ -82,12 +75,10 @@ module.exports = (io, socket) => {
       const roomName = `group_${groupId}`;
       socket.leave(roomName);
 
-      // Clear typing indicator if any
       clearGroupTypingIndicator(io, groupId, socket.userId);
 
       console.log(`User ${socket.userId} left group room ${roomName}`);
 
-      // Notify other members that user left
       socket.to(roomName).emit("user_left_group_room", {
         userId: socket.userId,
         groupId,
@@ -97,7 +88,6 @@ module.exports = (io, socket) => {
     }
   });
 
-  // Send group message
   socket.on("send_group_message", async (data) => {
     try {
       const { groupId, content, type, courtInfo } = data;
@@ -108,7 +98,6 @@ module.exports = (io, socket) => {
         });
       }
 
-      // Check if user is a member of the group
       const membership = await GroupMember.findOne({
         group: groupId,
         user: socket.userId,
@@ -121,20 +110,16 @@ module.exports = (io, socket) => {
         });
       }
 
-      // Check group exists
       const group = await Group.findById(groupId);
       if (!group) {
         return socket.emit("error", { message: "Group not found" });
       }
 
-      // Clear typing indicator when message is sent
       clearGroupTypingIndicator(io, groupId, socket.userId);
 
-      // Sanitize content
       const finalContent =
         type === "text" ? sanitizeContent(content) : content;
 
-      // Create group message
       const message = new GroupMessage({
         groupId,
         sender: socket.userId,
@@ -147,7 +132,6 @@ module.exports = (io, socket) => {
       await message.save();
       await message.populate("sender", "username email");
 
-      // Emit new message to group room
       const roomName = `group_${groupId}`;
       io.to(roomName).emit("new_group_message", {
         message: {
@@ -170,28 +154,23 @@ module.exports = (io, socket) => {
     }
   });
 
-  // Typing start in group
   socket.on("typing_start_group", ({ groupId }) => {
     try {
       if (!groupId || typeof groupId !== "string") {
         return;
       }
 
-      // Clear existing timeout
       clearGroupTypingIndicator(io, groupId, socket.userId);
 
-      // Set new timeout (auto-stop after 3 seconds)
       const timeoutId = setTimeout(() => {
         clearGroupTypingIndicator(io, groupId, socket.userId);
       }, 3000);
 
-      // Track timeout
       if (!groupTypingTimeouts.has(groupId)) {
         groupTypingTimeouts.set(groupId, new Map());
       }
       groupTypingTimeouts.get(groupId).set(socket.userId, timeoutId);
 
-      // Emit typing event to group room (except sender)
       const roomName = `group_${groupId}`;
       socket.to(roomName).emit("user_typing_group", {
         userId: socket.userId,
@@ -202,7 +181,6 @@ module.exports = (io, socket) => {
     }
   });
 
-  // Typing stop in group
   socket.on("typing_stop_group", ({ groupId }) => {
     try {
       if (!groupId || typeof groupId !== "string") {
@@ -215,7 +193,6 @@ module.exports = (io, socket) => {
     }
   });
 
-  // Mark group messages as read
   socket.on("mark_group_messages_read", async ({ groupId, messageIds }) => {
     try {
       if (!groupId || typeof groupId !== "string") {
@@ -226,7 +203,6 @@ module.exports = (io, socket) => {
         return socket.emit("error", { message: "Invalid message IDs" });
       }
 
-      // Limit to 100 messages
       const limitedMessageIds = messageIds.slice(0, 100);
 
       await GroupMessage.updateMany(
@@ -257,7 +233,6 @@ module.exports = (io, socket) => {
     }
   });
 
-  // Cleanup on disconnect - clear all group typing indicators
   socket.on("disconnect", () => {
     groupTypingTimeouts.forEach((groupTyping, groupId) => {
       const timeoutId = groupTyping.get(socket.userId);

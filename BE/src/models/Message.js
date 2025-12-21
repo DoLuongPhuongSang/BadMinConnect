@@ -20,7 +20,6 @@ const messageSchema = new mongoose.Schema(
       required: true,
     },
 
-    // For asymmetric encryption: content encrypted per recipient
     encryptedContent: [{
       recipientId: {
         type: mongoose.Schema.Types.ObjectId,
@@ -30,19 +29,21 @@ const messageSchema = new mongoose.Schema(
       content: {
         type: String,
         required: true,
+      },
+      aesKey: {
+        type: String,
+        required: false,
       }
     }],
 
-    // Legacy field - remove after migration
     content: {
       type: String,
-      required: false, // Not required for new messages
+      required: false, 
     },
 
-    // Legacy field - remove after migration
     isEncrypted: {
       type: Boolean,
-      default: false, // Legacy messages are not encrypted with new system
+      default: false, 
     },
 
     type: {

@@ -1,4 +1,3 @@
-// Polyfill for crypto.getRandomValues in React Native
 import "react-native-get-random-values";
 import CryptoJS from "crypto-js";
 import jsrsasign from "jsrsasign";
@@ -6,18 +5,16 @@ import keyStorage from "./sqliteKeyStorage";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import forge from "node-forge";
 
-/**
- * Asymmetric E2EE Crypto Utilities for Frontend
- *
- * Handles client-side key generation and decryption of messages using RSA private keys
- * Messages are encrypted on backend using recipient's public keys
- * Private keys are stored securely in SQLite encrypted with user password
- */
+const privateKeyCache = new Map();
 
-/**
- * Generate RSA key pair on device
- * @returns {Object} Object with publicKey and privateKey (PEM format)
- */
+const getCachedPrivateKey = (privateKeyPem) => {
+  if (!privateKeyCache.has(privateKeyPem)) {
+    const parsed = forge.pki.privateKeyFromPem(privateKeyPem);
+    privateKeyCache.set(privateKeyPem, parsed);
+  }
+  return privateKeyCache.get(privateKeyPem);
+};
+
 export const generateKeyPairOnDevice = () => {
   try {
     const keypair = forge.pki.rsa.generateKeyPair({
@@ -35,13 +32,6 @@ export const generateKeyPairOnDevice = () => {
   }
 };
 
-/**
- * Store user's key pair securely in SQLite
- * @param {string} userId - User ID
- * @param {string} publicKey - RSA public key (PEM)
- * @param {string} privateKey - RSA private key (PEM)
- * @param {string} password - User password for encryption
- */
 export const storeUserKeys = async (userId, publicKey, privateKey, password) => {
   try {
     await keyStorage.storeKeys(userId, publicKey, privateKey, password);
@@ -51,12 +41,6 @@ export const storeUserKeys = async (userId, publicKey, privateKey, password) => 
   }
 };
 
-/**
- * Retrieve user's private key from SQLite
- * @param {string} userId - User ID
- * @param {string} password - User password
- * @returns {Promise<string|null>} Decrypted private key or null
- */
 export const getUserPrivateKey = async (userId, password) => {
   try {
     return await keyStorage.getPrivateKey(userId, password);
@@ -66,11 +50,6 @@ export const getUserPrivateKey = async (userId, password) => {
   }
 };
 
-/**
- * Get user's public key from SQLite (no password needed)
- * @param {string} userId - User ID
- * @returns {Promise<string|null>} Public key or null
- */
 export const getUserPublicKey = async (userId) => {
   try {
     return await keyStorage.getPublicKey(userId);
@@ -80,11 +59,6 @@ export const getUserPublicKey = async (userId) => {
   }
 };
 
-/**
- * Check if user has keys stored
- * @param {string} userId - User ID
- * @returns {Promise<boolean>} True if keys exist
- */
 export const hasUserKeys = async (userId) => {
   try {
     return await keyStorage.hasKeys(userId);
@@ -94,10 +68,6 @@ export const hasUserKeys = async (userId) => {
   }
 };
 
-/**
- * Clear user's private key (on logout)
- * @param {string} userId - User ID
- */
 export const clearUserPrivateKey = async (userId) => {
   try {
     await keyStorage.deleteKeys(userId);
@@ -106,26 +76,16 @@ export const clearUserPrivateKey = async (userId) => {
   }
 };
 
-/**
- * Decrypt message using user's RSA private key (asymmetric)
- * @param {string} encryptedMessage - Base64 encoded encrypted message
- * @param {string} privateKey - User's RSA private key (PEM format)
- * @returns {string} Decrypted plain text message
- */
 export const decryptMessageAsymmetric = (encryptedMessage, privateKey) => {
   if (!encryptedMessage || !privateKey) {
     throw new Error("Encrypted message and private key are required");
   }
 
   try {
-    // Parse PEM private key
-    const privateKeyObj = forge.pki.privateKeyFromPem(privateKey);
+    const privateKeyObj = getCachedPrivateKey(privateKey);
 
-    // Decode base64 encrypted message to bytes
     const encryptedBytes = forge.util.decode64(encryptedMessage);
 
-    // Decrypt using RSA-OAEP with SHA256
-    // This matches backend: RSA_PKCS1_OAEP_PADDING with oaepHash: 'sha256'
     const decryptedBytes = privateKeyObj.decrypt(encryptedBytes, 'RSA-OAEP', {
       md: forge.md.sha256.create(),
     });
@@ -134,7 +94,6 @@ export const decryptMessageAsymmetric = (encryptedMessage, privateKey) => {
       throw new Error("Decryption failed - invalid key or corrupted data");
     }
 
-    // Convert from binary string to UTF-8 (for Vietnamese and other multibyte chars)
     const decrypted = forge.util.decodeUtf8(decryptedBytes);
 
     return decrypted;
@@ -144,21 +103,76 @@ export const decryptMessageAsymmetric = (encryptedMessage, privateKey) => {
   }
 };
 
-/**
- * Decrypt message content for current user from encryptedContent array
- * @param {Array} encryptedContent - Array of encrypted content per recipient
- * @param {string} currentUserId - Current user's ID
- * @param {string} privateKey - User's private key
- * @returns {string} Decrypted message content
- */
+export const decryptMessageAES = (encryptedMessage, aesKey) => {
+  if (!encryptedMessage || !aesKey) {
+    throw new Error("Encrypted message and AES key are required");
+  }
+
+  try {
+    const decrypted = CryptoJS.AES.decrypt(encryptedMessage, aesKey);
+    const plaintext = decrypted.toString(CryptoJS.enc.Utf8);
+
+    if (!plaintext) {
+      throw new Error("Decryption failed - invalid key or corrupted data");
+    }
+
+    return plaintext;
+  } catch (error) {
+    throw new Error(`AES decryption failed: ${error.message}`);
+  }
+};
+
+export const decryptAESKeyWithRSA = (encryptedAESKey, privateKeyPem) => {
+  if (!encryptedAESKey || !privateKeyPem) {
+    throw new Error("Encrypted AES key and private key are required");
+  }
+
+  try {
+    const privateKeyObj = getCachedPrivateKey(privateKeyPem);
+    
+    const encryptedBytes = forge.util.decode64(encryptedAESKey);
+    
+    const decryptedBytes = privateKeyObj.decrypt(encryptedBytes, 'RSA-OAEP', {
+      md: forge.md.sha256.create(),
+    });
+
+    if (!decryptedBytes) {
+      throw new Error("Decryption failed - invalid key or corrupted data");
+    }
+
+    const aesKey = forge.util.encode64(decryptedBytes);
+    
+    return aesKey;
+  } catch (error) {
+    console.error("RSA decryption of AES key error:", error);
+    throw new Error(`Failed to decrypt AES key: ${error.message}`);
+  }
+};
+
+export const decryptMessageHybrid = (encryptedContent, encryptedAESKey, privateKeyPem) => {
+  if (!encryptedContent || !encryptedAESKey || !privateKeyPem) {
+    throw new Error("Encrypted content, encrypted AES key, and private key are required");
+  }
+
+  try {
+    const aesKey = decryptAESKeyWithRSA(encryptedAESKey, privateKeyPem);
+    
+    const message = decryptMessageAES(encryptedContent, aesKey);
+    
+    return message;
+  } catch (error) {
+    console.error("Hybrid decryption error:", error);
+    throw new Error(`Failed to decrypt message with hybrid method: ${error.message}`);
+  }
+};
+
 export const decryptMessageForUser = (encryptedContent, currentUserId, privateKey) => {
   if (!encryptedContent || !Array.isArray(encryptedContent) || !currentUserId || !privateKey) {
     return "[Unable to decrypt - missing data]";
   }
 
-  // Find encrypted content for current user
   const userEncryptedContent = encryptedContent.find(
-    ec => ec.recipientId === currentUserId
+    ec => ec.recipientId === currentUserId || ec.recipientId?.toString() === currentUserId?.toString()
   );
 
   if (!userEncryptedContent) {
@@ -166,7 +180,15 @@ export const decryptMessageForUser = (encryptedContent, currentUserId, privateKe
   }
 
   try {
-    return decryptMessageAsymmetric(userEncryptedContent.content, privateKey);
+    if (userEncryptedContent.aesKey) {
+      return decryptMessageHybrid(
+        userEncryptedContent.content,
+        userEncryptedContent.aesKey,
+        privateKey
+      );
+    } else {
+      return decryptMessageAsymmetric(userEncryptedContent.content, privateKey);
+    }
   } catch (error) {
     console.error("Failed to decrypt message for user:", error);
     return "[Failed to decrypt message]";

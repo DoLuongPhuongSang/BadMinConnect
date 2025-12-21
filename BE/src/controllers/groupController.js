@@ -281,19 +281,17 @@ const groupController = {
 
       await newGroup.save();
 
-      // Create Conversation for this group
       const conversation = new Conversation({
         type: "group",
         participants: [userId],
         name: newGroup.name,
         avatar: newGroup.image,
         groupId: newGroup._id,
-        e2eeEnabled: false, // Disable E2EE for group chats
+        e2eeEnabled: false,
       });
 
       await conversation.save();
 
-      // Link conversation to group
       newGroup.conversationId = conversation._id;
       await newGroup.save();
 
@@ -369,14 +367,12 @@ const groupController = {
 
       await newMembership.save();
 
-      // Add user to conversation participants
       if (group.conversationId) {
         await Conversation.findByIdAndUpdate(group.conversationId, {
           $addToSet: { participants: userId },
         });
       }
 
-      // Increment member count
       await Group.findByIdAndUpdate(id, {
         $inc: { memberCount: 1 },
       });
@@ -457,7 +453,6 @@ const groupController = {
 
       await GroupMember.findByIdAndDelete(membership._id);
 
-      // Remove user from conversation participants
       const group = await Group.findById(id);
       if (group && group.conversationId) {
         await Conversation.findByIdAndUpdate(group.conversationId, {

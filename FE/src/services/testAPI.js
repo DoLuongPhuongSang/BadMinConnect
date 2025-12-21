@@ -29,9 +29,6 @@ export const testConnection = async () => {
   }
 };
 
-/**
- * Test Login API
- */
 export const testLogin = async () => {
   try {
     console.log("Testing login API...");
@@ -53,9 +50,6 @@ export const testLogin = async () => {
   }
 };
 
-/**
- * Test Register API
- */
 export const testRegister = async () => {
   try {
     console.log("Testing register API...");
@@ -83,7 +77,6 @@ export const testRegister = async () => {
   }
 };
 
-// Export all test functions
 export default {
   testConnection,
   testLogin,
