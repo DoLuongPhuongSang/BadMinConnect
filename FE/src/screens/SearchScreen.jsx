@@ -236,7 +236,7 @@ export default function SearchScreen() {
               {filtered.length === 0 ? (
                 <View style={styles.emptyContainer}>
                   <Ionicons name="search-outline" size={64} color={AppColors.gray400} />
-                  <Text style={styles.emptyText}>Không tìm thấy slot nào</Text>
+                  <Text style={[styles.emptyText, { color: theme.textPrimary }]}>Không tìm thấy slot nào</Text>
                   <Text style={styles.emptySubtext}>Thử điều chỉnh bộ lọc</Text>
                 </View>
               ) : (
@@ -428,7 +428,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: 80,
+    paddingVertical: 10,
     paddingHorizontal: AppSizes.xl,
   },
   emptyText: {

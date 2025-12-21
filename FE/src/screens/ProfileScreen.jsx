@@ -267,20 +267,20 @@ const ProfileScreen = () => {
             ]}
           >
             <View style={styles.statItem}>
-              <Text style={styles.statValue}>0</Text>
-              <Text style={styles.statLabel}>
+              <Text style={[styles.statValue, { color: theme.primary }]}>0</Text>
+              <Text style={[styles.statLabel, { color: theme.textSecondary }]}>
                 {t("profile.stats.bookedCourts")}
               </Text>
             </View>
             <View style={styles.statDivider} />
             <View style={styles.statItem}>
-              <Text style={styles.statValue}>0</Text>
-              <Text style={styles.statLabel}>{t("profile.stats.matches")}</Text>
+              <Text style={[styles.statValue, { color: theme.primary }]}>0</Text>
+              <Text style={[styles.statLabel, { color: theme.textSecondary }]}>{t("profile.stats.matches")}</Text>
             </View>
             <View style={styles.statDivider} />
             <View style={styles.statItem}>
-              <Text style={styles.statValue}>0</Text>
-              <Text style={styles.statLabel}>{t("profile.stats.friends")}</Text>
+              <Text style={[styles.statValue, { color: theme.primary }]}>0</Text>
+              <Text style={[styles.statLabel, { color: theme.textSecondary }]}>{t("profile.stats.friends")}</Text>
             </View>
           </View>
 
@@ -623,7 +623,6 @@ const styles = StyleSheet.create({
   statValue: {
     fontSize: AppFonts.xxxl,
     fontWeight: AppFonts.bold,
-    color: AppColors.primary,
     marginBottom: AppSizes.xs,
   },
   statLabel: {

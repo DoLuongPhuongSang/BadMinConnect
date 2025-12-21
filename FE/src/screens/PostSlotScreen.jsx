@@ -663,7 +663,7 @@ const styles = StyleSheet.create({
     padding: AppSizes.md,
     paddingBottom: 120,
   },
-  card: {
+  card: { 
     backgroundColor: "rgba(204, 250, 190, 0.90)",
     borderRadius: AppSizes.radiusLg,
     padding: AppSizes.lg,

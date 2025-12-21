@@ -123,7 +123,7 @@ export function getTheme(darkMode) {
     //  MAIN COLORS
     primary: darkMode
       ? AppColors.secondary   // sáng hơn cho dark mode
-      : AppColors.primary,         // xanh chủ đạo của bạn
+      : AppColors.primary,         
 
     primaryDark: AppColors.primaryDark,
 
@@ -132,12 +132,17 @@ export function getTheme(darkMode) {
     sectionBg: darkMode ? "rgba(10,10,10,0.6)" : "rgba(204,250,190,0.85)",
     cardBg: darkMode ? "rgba(15,15,15,0.48)" : AppColors.white,
     card1Bg: darkMode ? AppColors.white : "rgba(204,250,190,0.85)",
+    card2Bg: darkMode ? "rgba(204,250,190,0.85)" : AppColors.white,
 
     // TEXT
     textPrimary: darkMode ? AppColors.textWhite : AppColors.textPrimary,
     textSecondary: darkMode ? "#99A1AF" : AppColors.textSecondary,
-    textheading: darkMode ? "#B2F781" : AppColors.textheading,
-
+    textheading: darkMode ? "#B2F781" : AppColors.primary,
+    textprimary: darkMode ? AppColors.textWhite : AppColors.primary,
+    textprimary1: darkMode ? AppColors.text : AppColors.primary,
+    textprimary2: darkMode
+      ? AppColors.gray700   
+      : AppColors.primary,   
     // NAV
     iconBg: darkMode ? AppColors.primaryDark : AppColors.secondary,
     navActive: darkMode ? AppColors.textWhite : AppColors.primary,

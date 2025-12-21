@@ -98,7 +98,7 @@ export default function SlotDetailScreen() {
   };
 
   const renderSlotItem = ({ item }) => (
-    <TouchableOpacity style={styles.cardItem} activeOpacity={0.8}>
+    <TouchableOpacity style={[styles.cardItem, { backgroundColor: theme.card2Bg }]} activeOpacity={0.8}>
       <Image
         source={{ uri: "https://placehold.co/96x96" }}
         style={styles.itemImage}
@@ -168,7 +168,7 @@ export default function SlotDetailScreen() {
         <View style={{ width: 24 }} />
       </View>
       <ScrollView contentContainerStyle={styles.scroll}>
-        <View style={styles.card}>
+        <View style={[styles.card, { backgroundColor: theme.card2Bg}]}>
           <Typography variant="heading2">{slot.title}</Typography>
 
           <View style={styles.rowBetweenTop}>
@@ -203,7 +203,7 @@ export default function SlotDetailScreen() {
               <Typography variant="smallText">
                 {t("slotDetail.labels.organizer")}
               </Typography>
-              <Typography variant="heading4">
+              <Typography variant="heading4" style={{ color: theme.textprimary }}>
                 {slot.organizer?.username || t("slotDetail.unknown")}
               </Typography>
               <Typography variant="smallText" style={styles.mutedText}>
@@ -223,7 +223,7 @@ export default function SlotDetailScreen() {
           <View style={styles.infoBlock}>
             <View style={styles.rowIconTitle}>
               <View style={styles.iconPlaceholder} />
-              <Typography variant="heading3">
+              <Typography variant="heading3" style={{ color: theme.textprimary1 }}>
                 {t("slotDetail.labels.location")}
               </Typography>
             </View>
@@ -255,7 +255,7 @@ export default function SlotDetailScreen() {
           {/* --- Time + Price --- */}
           <View style={styles.twoCols}>
             <View style={styles.col}>
-              <Typography variant="heading3">
+              <Typography variant="heading3" style={{ color: theme.textprimary1 }}>
                 {t("slotDetail.labels.time")}
               </Typography>
               <Typography variant="heading2">
@@ -267,7 +267,7 @@ export default function SlotDetailScreen() {
             </View>
 
             <View style={styles.col}>
-              <Typography variant="heading3">
+              <Typography variant="heading3" style={{ color: theme.textprimary1 }}>
                 {t("slotDetail.labels.price")}
               </Typography>
               <Typography variant="heading2">
@@ -281,7 +281,7 @@ export default function SlotDetailScreen() {
 
           {/* --- Description --- */}
           <View style={{ paddingVertical: 8 }}>
-            <Typography variant="heading3">
+            <Typography variant="heading3" style={{ color: theme.textprimary1 }}>
               {t("slotDetail.labels.description")}
             </Typography>
             <Typography variant="regularText" style={styles.mutedText}>

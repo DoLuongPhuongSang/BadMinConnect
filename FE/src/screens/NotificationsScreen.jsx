@@ -10,12 +10,16 @@ import {
   RefreshControl,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
-import { AppColors, AppSizes } from "../constants/theme";
-import { Typography } from "../components/ui/Typography";
+import { AppColors, AppSizes, getTheme } from "../constants/theme";
 import { notificationService } from "../services/notificationService";
 import { useTranslation } from "react-i18next";
+import { useSelector } from "react-redux";
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import { LinearGradient } from 'expo-linear-gradient';
 
 const NotificationsScreen = () => {
+  const darkMode = useSelector((state) => state.ui.darkMode);
+  const theme = getTheme(darkMode);
   const { t } = useTranslation();
   const navigation = useNavigation();
   const [notifications, setNotifications] = useState([]);
@@ -120,12 +124,21 @@ const NotificationsScreen = () => {
 
   return (
     <SafeAreaView style={styles.wrapper}>
-      <View style={styles.header}>
-        <Typography variant="heading2" style={styles.headerTitle}>
-          {t("notifications.title")}
-        </Typography>
-      </View>
-
+      <LinearGradient
+        colors={["#C9FF94", "#7CB342", "#2D6A4F"]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.header}
+      >
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={() => navigation.goBack()}
+        >
+          <Ionicons name="arrow-back" size={24} color={AppColors.white} />
+        </TouchableOpacity>
+        <Text style={styles.headertitle}>{t("notifications.title")}</Text>
+        <View style={styles.backButton} />
+      </LinearGradient>
       {loading && page === 1 ? (
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={AppColors.primary} />
@@ -171,14 +184,30 @@ const styles = StyleSheet.create({
     backgroundColor: "transparent",
   },
   header: {
-    paddingHorizontal: AppSizes.lg,
-    paddingVertical: AppSizes.md,
-    paddingTop: 50,
-    backgroundColor: AppColors.primary,
+    height: 68,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingTop: 8,
+    shadowColor: '#0D532B',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+    elevation: 4,
   },
-  headerTitle: {
+  backButton: {
+    width: 40,
+    height: 40,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  headertitle: {
+    fontSize: 20,
+    fontWeight: '700',
     color: AppColors.white,
-    textAlign: "center",
+    flex: 1,
+    textAlign: 'center',
   },
   loadingContainer: {
     flex: 1,

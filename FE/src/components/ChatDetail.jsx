@@ -223,7 +223,7 @@ export default function ChatDetail({
           <Text
             style={[
               styles.messageText,
-              { color: theme.textPrimary },
+              { color: AppColors.black },
             ]}
             >
               {item.content}

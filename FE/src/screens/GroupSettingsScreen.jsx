@@ -231,7 +231,7 @@ export default function GroupSettingsScreen() {
             <View style={styles.inputGroup}>
               <View style={styles.labelWithIcon}>
                 <Ionicons name="people-outline" size={16} color="#5F8F3C" />
-                <Text style={styles.labelText}>{t("groupSettings.labels.groupName")}</Text>
+                <Text style={[styles.labelText, { color: theme.textPrimary }]}>{t("groupSettings.labels.groupName")}</Text>
               </View>
               <TextInput
                 style={styles.input}
@@ -242,14 +242,14 @@ export default function GroupSettingsScreen() {
                 maxLength={100}
               />
               {errors.name && (
-                <Text style={styles.errorText}>{errors.name}</Text>
+                <Text style={[styles.errorText, { color: theme.textPrimary }]}>{errors.name}</Text>
               )}
             </View>
 
             <View style={styles.inputGroup}>
               <View style={styles.labelWithIcon}>
                 <Ionicons name="location-outline" size={16} color="#5F8F3C" />
-                <Text style={styles.labelText}>{t("groupSettings.labels.location")}</Text>
+                <Text style={[styles.labelText, { color: theme.textPrimary }]}>{t("groupSettings.labels.location")}</Text>
               </View>
               <TextInput
                 style={styles.input}
@@ -266,7 +266,7 @@ export default function GroupSettingsScreen() {
             <View style={styles.inputGroup}>
               <View style={styles.labelWithIcon}>
                 <Ionicons name="trophy-outline" size={16} color="#5F8F3C" />
-                <Text style={styles.labelText}>{t("groupSettings.labels.level")}</Text>
+                <Text style={[styles.labelText, { color: theme.textPrimary }]}>{t("groupSettings.labels.level")}</Text>
               </View>
               <View style={styles.levelContainer}>
                 {levels.map((lv) => (
@@ -294,7 +294,7 @@ export default function GroupSettingsScreen() {
             <View style={styles.inputGroup}>
               <View style={styles.labelWithIcon}>
                 <Ionicons name="document-text-outline" size={16} color="#5F8F3C" />
-                <Text style={styles.labelText}>{t("groupSettings.labels.description")}</Text>
+                <Text style={[styles.labelText, { color: theme.textPrimary }]}>{t("groupSettings.labels.description")}</Text>
               </View>
               <TextInput
                 style={[styles.input, styles.textArea]}

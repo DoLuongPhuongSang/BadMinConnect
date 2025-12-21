@@ -150,7 +150,7 @@ const HomeScreen = ({ navigation }) => {
 
         {/* Nearby Slots */}
         <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>
+          <Text style={styles.sectionTitle}>
             {t("home.sections.nearbySlots")}
           </Text>
           <View style={styles.locationList}>
@@ -165,7 +165,7 @@ const HomeScreen = ({ navigation }) => {
                     style={styles.locationIcon}
                   />
                   <Text
-                    style={[styles.locationText, { color: theme.textPrimary }]}
+                    style={styles.locationText}
                   >
                     {loc}
                   </Text>
@@ -180,7 +180,7 @@ const HomeScreen = ({ navigation }) => {
 
         {/* VIP Slots */}
         <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: theme.textPrimary }]}>
+          <Text style={styles.sectionTitle}>
             {t("home.sections.vipSlots")}
           </Text>
           <View style={styles.locationList}>
@@ -195,7 +195,7 @@ const HomeScreen = ({ navigation }) => {
                     style={styles.locationIcon}
                   />
                   <Text
-                    style={[styles.locationText, { color: theme.textPrimary }]}
+                    style={styles.locationText}
                   >
                     {loc}
                   </Text>
