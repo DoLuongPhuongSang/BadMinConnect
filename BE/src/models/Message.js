@@ -20,21 +20,10 @@ const messageSchema = new mongoose.Schema(
       required: true,
     },
 
-    encryptedContent: [{
-      recipientId: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "User",
-        required: true,
-      },
-      content: {
-        type: String,
-        required: true,
-      },
-      aesKey: {
-        type: String,
-        required: false,
-      }
-    }],
+    encryptedContent: {
+      type: mongoose.Schema.Types.Mixed,
+      required: true,
+    },
 
     content: {
       type: String,
@@ -44,6 +33,12 @@ const messageSchema = new mongoose.Schema(
     isEncrypted: {
       type: Boolean,
       default: false, 
+    },
+
+    encryptionFormat: {
+      type: String,
+      enum: ["legacy", "conversation_key"],
+      default: "legacy",
     },
 
     type: {

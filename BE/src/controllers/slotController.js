@@ -1,7 +1,7 @@
 const Slot = require("../models/Slot");
 const Booking = require("../models/Booking");
 const Court = require("../models/Court");
-const { uploadImage } = require("../config/cloudinary");
+const { uploadImageBuffer } = require("../config/cloudinary");
 
 const calculateDistance = (lat1, lon1, lat2, lon2) => {
   const R = 6371;
@@ -55,14 +55,10 @@ exports.createSlot = async (req, res) => {
 
     let uploadedImages = [];
 
-    if (images && images.length > 0) {
-      for (const img of images) {
-        try {
-          const url = await uploadImage(img);
-          uploadedImages.push(url);
-        } catch (err) {
-          console.error("Upload failed:", err);
-        }
+    if (req.files && req.files.length > 0) {
+      for (const file of req.files) {
+        const imageUrl = await uploadImageBuffer(file.buffer);
+        uploadedImages.push(imageUrl);
       }
     }
 

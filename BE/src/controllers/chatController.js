@@ -1,6 +1,7 @@
 const Conversation = require("../models/Conversation");
 const Message = require("../models/Message");
 const User = require("../models/User");
+const { generateConversationKey, encryptAESKeyWithRSA, encryptWithServerKey } = require("../utils/crypto");
 
 exports.getConversations = async (req, res) => {
   try {
@@ -142,6 +143,32 @@ exports.createConversation = async (req, res) => {
       courtId,
     });
 
+    // Generate conversation key and encrypt for each participant
+    try {
+      const conversationKey = generateConversationKey();
+      const participants = await User.find({
+        _id: { $in: allParticipants }
+      }).select('_id publicKey');
+
+      // Encrypt conversation key for each participant (for frontend decryption)
+      for (const participant of participants) {
+        if (participant.publicKey) {
+          try {
+            const encryptedKey = encryptAESKeyWithRSA(conversationKey, participant.publicKey);
+            conversation.encryptedConversationKeys.set(participant._id.toString(), encryptedKey);
+          } catch (error) {
+            console.error(`Failed to encrypt conversation key for user ${participant._id}:`, error);
+          }
+        }
+      }
+
+      // Encrypt conversation key with server key (for backend encryption operations)
+      conversation.serverEncryptedConversationKey = encryptWithServerKey(conversationKey);
+      conversation.conversationKeyVersion = 1;
+    } catch (error) {
+      console.error("Failed to generate conversation keys:", error);
+    }
+
     await conversation.save();
     await conversation.populate("participants", "username email");
 
@@ -189,6 +216,19 @@ exports.getConversationKey = async (req, res) => {
       });
     }
 
+    // Return encrypted conversation key for current user (if exists)
+    const userEncryptedKey = conversation.encryptedConversationKeys?.get(userId.toString());
+    
+    if (userEncryptedKey) {
+      return res.json({
+        success: true,
+        encryptedConversationKey: userEncryptedKey,
+        encryptionFormat: "conversation_key",
+        version: conversation.conversationKeyVersion || 1,
+      });
+    }
+
+    // Fallback: return other participants' public keys (legacy)
     const otherParticipantIds = conversation.participants.filter(
       (id) => id.toString() !== userId.toString()
     );
@@ -207,6 +247,7 @@ exports.getConversationKey = async (req, res) => {
     res.json({
       success: true,
       participantKeys,
+      encryptionFormat: "legacy",
     });
   } catch (error) {
     console.error("Get conversation key error:", error);

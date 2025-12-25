@@ -8,6 +8,9 @@ import {
   decryptMessageForUser,
   getUserPrivateKey,
 } from "../utils/crypto";
+import { decryptMessageAsync, decryptMessagesBatch } from "../utils/cryptoAsync";
+import messageCache from "../utils/messageCache";
+import conversationKeyCache from "../utils/conversationKeyCache";
 
 export const useConversations = () => {
   const [conversations, setConversations] = useState([]);
@@ -64,12 +67,12 @@ export const useMessages = (conversationId) => {
   const [hasMore, setHasMore] = useState(true);
   const [currentUserId, setCurrentUserId] = useState(null);
   const [userPrivateKey, setUserPrivateKey] = useState(null);
+  const [conversationKey, setConversationKey] = useState(null);
+  const decryptingRef = useRef(new Set());
 
-  // Load user's private key and ID on mount
   useEffect(() => {
     const loadUserData = async () => {
       try {
-        // Get current user ID from storage
         const storedUser = await AsyncStorage.getItem('user');
         if (!storedUser) {
           console.warn("No user data found");
@@ -94,11 +97,25 @@ export const useMessages = (conversationId) => {
             if (retryKey) {
               setUserPrivateKey(retryKey);
               console.log(`Private key loaded after ${delay}ms retry`);
-              return;
+              break;
             }
           }
+        }
 
-          console.error("Private key not available after retries, messages may not decrypt");
+        if (conversationId && cachedKey) {
+          try {
+            const keyData = await chatService.getConversationKey(conversationId);
+            if (keyData.success && keyData.encryptedConversationKey) {
+              const decryptedKey = await conversationKeyCache.decryptAndCache(
+                conversationId,
+                keyData.encryptedConversationKey,
+                cachedKey
+              );
+              setConversationKey(decryptedKey);
+            }
+          } catch (err) {
+            console.error("Failed to load conversation key:", err);
+          }
         }
       } catch (err) {
         console.error("Failed to load user data:", err);
@@ -106,38 +123,77 @@ export const useMessages = (conversationId) => {
     };
 
     loadUserData();
-  }, []);
+  }, [conversationId]);
 
-  // Decrypt a single message for current user
-  const decryptMessageContent = useCallback((message) => {
-    if (!message.encryptedContent || !currentUserId || !userPrivateKey) {
-      return {
-        ...message,
-        content: "[Unable to decrypt - missing keys]",
-      };
+  const decryptMessageContent = useCallback(async (message) => {
+    if (messageCache.has(message._id)) {
+      return messageCache.get(message._id);
     }
 
+    if (decryptingRef.current.has(message._id)) {
+      return message;
+    }
+
+    decryptingRef.current.add(message._id);
+
     try {
-      const decryptedContent = decryptMessageForUser(
-        message.encryptedContent,
-        currentUserId,
-        userPrivateKey
+      const decryptedMessage = await decryptMessageAsync(
+        message,
+        conversationKey,
+        userPrivateKey,
+        currentUserId
       );
 
-      return {
-        ...message,
-        content: decryptedContent,
-      };
+      messageCache.set(message._id, decryptedMessage);
+
+      return decryptedMessage;
     } catch (err) {
       console.error("Failed to decrypt message:", err);
       return {
         ...message,
         content: "[Failed to decrypt message]",
       };
+    } finally {
+      decryptingRef.current.delete(message._id);
     }
-  }, [currentUserId, userPrivateKey]);
+  }, [currentUserId, userPrivateKey, conversationKey]);
 
-  // Fetch and decrypt messages
+  const decryptMessages = useCallback(async (messagesToDecrypt) => {
+    const uncachedMessages = messagesToDecrypt.filter(msg => !messageCache.has(msg._id));
+    const cachedMessages = messagesToDecrypt.filter(msg => messageCache.has(msg._id));
+
+    const cachedDecrypted = cachedMessages.map(msg => messageCache.get(msg._id));
+
+    if (uncachedMessages.length > 0) {
+      const decrypted = await decryptMessagesBatch(
+        uncachedMessages,
+        conversationKey,
+        userPrivateKey,
+        currentUserId,
+        10
+      );
+
+      decrypted.forEach(msg => {
+        if (msg.content && !msg.content.startsWith('[')) {
+          messageCache.set(msg._id, msg);
+        }
+      });
+
+      const allDecrypted = [...messagesToDecrypt.map(msg => {
+        const cached = cachedDecrypted.find(c => c._id === msg._id);
+        const decrypted = decrypted.find(d => d._id === msg._id);
+        return cached || decrypted || msg;
+      })];
+
+      return allDecrypted;
+    }
+
+    return messagesToDecrypt.map(msg => {
+      const cached = cachedDecrypted.find(c => c._id === msg._id);
+      return cached || msg;
+    });
+  }, [conversationKey, userPrivateKey, currentUserId]);
+
   const fetchMessages = useCallback(
     async (before = null) => {
       if (!conversationId) return;
@@ -146,13 +202,27 @@ export const useMessages = (conversationId) => {
         setLoading(true);
         const data = await chatService.getMessages(conversationId, before);
 
-        // Decrypt messages for current user
-        const decryptedMessages = data.messages.map(decryptMessageContent);
+        const messagesWithPlaceholder = data.messages.map(msg => ({
+          ...msg,
+          content: msg.content || "[Decrypting...]",
+        }));
 
         if (before) {
-          setMessages((prev) => [...decryptedMessages, ...prev]);
+          setMessages((prev) => [...messagesWithPlaceholder, ...prev]);
         } else {
-          setMessages(decryptedMessages);
+          setMessages(messagesWithPlaceholder);
+        }
+
+        if (currentUserId && (userPrivateKey || conversationKey)) {
+          decryptMessages(data.messages).then(decryptedMessages => {
+            setMessages(prev => {
+              const updated = prev.map(msg => {
+                const decrypted = decryptedMessages.find(d => d._id === msg._id);
+                return decrypted || msg;
+              });
+              return updated;
+            });
+          });
         }
 
         setHasMore(data.messages.length >= 50);
@@ -164,29 +234,58 @@ export const useMessages = (conversationId) => {
         setLoading(false);
       }
     },
-    [conversationId, decryptMessageContent]
+    [conversationId, currentUserId, userPrivateKey, conversationKey, decryptMessages]
   );
 
   useEffect(() => {
-    if (conversationId && currentUserId && userPrivateKey) {
+    if (conversationId && currentUserId && (userPrivateKey || conversationKey)) {
       fetchMessages();
       socketService.joinConversation(conversationId);
+
+      if (!conversationKey && userPrivateKey) {
+        chatService.getConversationKey(conversationId)
+          .then(keyData => {
+            if (keyData.success && keyData.encryptedConversationKey) {
+              return conversationKeyCache.decryptAndCache(
+                conversationId,
+                keyData.encryptedConversationKey,
+                userPrivateKey
+              );
+            }
+            return null;
+          })
+          .then(decryptedKey => {
+            if (decryptedKey) {
+              setConversationKey(decryptedKey);
+            }
+          })
+          .catch(err => console.error("Failed to load conversation key:", err));
+      }
 
       return () => {
         socketService.leaveConversation(conversationId);
       };
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [conversationId, currentUserId, userPrivateKey]);
+  }, [conversationId, currentUserId, userPrivateKey, conversationKey]);
 
-  // Listen for new messages and decrypt
   useSocketEvent(
     "new_message",
     useCallback(
       (data) => {
         if (data.message.conversationId === conversationId) {
-          const decryptedMessage = decryptMessageContent(data.message);
-          setMessages((prev) => [...prev, decryptedMessage]);
+          const messageWithPlaceholder = {
+            ...data.message,
+            content: "[Decrypting...]",
+          };
+          setMessages((prev) => [...prev, messageWithPlaceholder]);
+
+          decryptMessageContent(data.message).then(decryptedMessage => {
+            setMessages((prev) =>
+              prev.map(msg =>
+                msg._id === decryptedMessage._id ? decryptedMessage : msg
+              )
+            );
+          });
         }
       },
       [conversationId, decryptMessageContent]
@@ -218,15 +317,13 @@ export const useMessages = (conversationId) => {
     )
   );
 
-  // Send message (encryption happens on backend)
   const sendMessage = useCallback(
     async (content, type = "text", courtInfo = null) => {
       if (!conversationId) return;
 
-      // Send plaintext - backend will encrypt for each recipient
       socketService.sendMessage({
         conversationId,
-        content, // Plaintext
+        content,
         type,
         courtInfo,
       });

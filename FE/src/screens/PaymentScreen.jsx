@@ -15,7 +15,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { RadioButton } from "react-native-paper";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRoute } from "@react-navigation/native";
-import BookingTimePicker from "../components/BookingTimePicker";
 import bookingService from "../services/bookingService";
 import {
   AppColors,
@@ -33,38 +32,74 @@ const PaymentScreen = ({ navigation }) => {
   const darkMode = useSelector((state) => state.ui.darkMode);
   const theme = getTheme(darkMode);
   const [paymentMethod, setPaymentMethod] = useState("momo");
-  const [pickerVisible, setPickerVisible] = useState(false);
   const [bookingTime, setBookingTime] = useState(null);
   const [loading, setLoading] = useState(false);
   const [courtInfo, setCourtInfo] = useState(null);
+  const [slotData, setSlotData] = useState(null);
+  const [quantity, setQuantity] = useState(1);
 
   // Get params from navigation
   useEffect(() => {
     if (route.params) {
-      const { courtId, slotId, court } = route.params;
+      const { courtId, slotId, court, slot } = route.params;
       if (court) {
         setCourtInfo(court);
+      } else if (slot) {
+        // If slot is passed, extract court info or use slot info directly
+        setCourtInfo(slot.court || {
+          name: slot.title,
+          images: slot.images,
+          address: slot.address,
+          _id: slot._id
+        });
+        setSlotData(slot);
+        
+        // Auto-populate booking time from slot data
+        if (slot.startTime && slot.endTime && slot.date) {
+          const slotDate = new Date(slot.date);
+          
+          // Parse start time (format: "HH:mm")
+          const [startHour, startMin] = slot.startTime.split(':').map(Number);
+          const startTimeObj = new Date(slotDate);
+          startTimeObj.setHours(startHour, startMin, 0, 0);
+          
+          // Parse end time (format: "HH:mm")
+          const [endHour, endMin] = slot.endTime.split(':').map(Number);
+          const endTimeObj = new Date(slotDate);
+          endTimeObj.setHours(endHour, endMin, 0, 0);
+          
+          setBookingTime({
+            date: slotDate,
+            startTime: startTimeObj,
+            endTime: endTimeObj,
+          });
+        }
       }
     }
   }, [route.params]);
 
-  // Tính toán tự động số giờ và tổng tiền
+  // Tính toán tự động tổng tiền
   const bookingDetails = useMemo(() => {
-    if (!bookingTime) return null;
+    if (!bookingTime || !slotData || quantity < 1) return null;
 
     const { startTime, endTime } = bookingTime;
     const durationMs = endTime - startTime;
     const durationHours = durationMs / (1000 * 60 * 60);
-    const totalAmount = Math.ceil(durationHours) * COURT_PRICING.hourlyRate;
+    
+    // Use pricePerPerson from slot data
+    const pricePerPerson = slotData.pricePerPerson || COURT_PRICING.hourlyRate;
+    const totalAmount = pricePerPerson * quantity;
 
     return {
       duration: durationHours,
       totalAmount,
+      pricePerPerson,
+      quantity,
       formattedDuration: `${Math.floor(durationHours)} ${t(
         "payment.time.hours"
       )} ${((durationHours % 1) * 60).toFixed(0)} ${t("payment.time.minutes")}`,
     };
-  }, [bookingTime]);
+  }, [bookingTime, slotData, quantity]);
 
   const formatCurrency = (amount) => {
     return (
@@ -167,7 +202,8 @@ const PaymentScreen = ({ navigation }) => {
             {
               text: t("payment.alerts.success.viewDetails"),
               onPress: () => {
-                navigation.navigate("HomeScreen");
+                // Navigate back to SlotListScreen to refresh slot data
+                navigation.navigate("SlotListScreen");
               },
             },
             {
@@ -258,59 +294,42 @@ const PaymentScreen = ({ navigation }) => {
                 </View>
               </View>
 
-              {/* Time Selection */}
-              <View style={[styles.infoRow, { marginTop: AppSizes.lg }]}>
-                <Ionicons
-                  name="time-outline"
-                  size={20}
-                  color={AppColors.primary}
-                />
-                <View style={styles.infoContent}>
-                  <Text style={styles.label}>{t("payment.labels.time")}</Text>
-                  <TouchableOpacity
-                    style={styles.timeButton}
-                    onPress={() => setPickerVisible(true)}
-                    activeOpacity={0.7}
-                  >
-                    {bookingTime ? (
-                      <View style={styles.selectedTimeContainer}>
-                        <Text style={styles.selectedTimeText}>
-                          {bookingTime.date.toLocaleDateString("vi-VN")}
+              {/* Time Display */}
+              {bookingTime && (
+                <View style={[styles.infoRow, { marginTop: AppSizes.lg }]}>
+                  <Ionicons
+                    name="time-outline"
+                    size={20}
+                    color={AppColors.primary}
+                  />
+                  <View style={styles.infoContent}>
+                    <Text style={styles.label}>{t("payment.labels.time")}</Text>
+                    <View style={styles.timeDisplay}>
+                      <Text style={styles.selectedTimeText}>
+                        {bookingTime.date.toLocaleDateString("vi-VN")}
+                      </Text>
+                      <Text style={styles.selectedTimeText}>
+                        ⏰{" "}
+                        {bookingTime.startTime.toLocaleTimeString("vi-VN", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}{" "}
+                        -{" "}
+                        {bookingTime.endTime.toLocaleTimeString("vi-VN", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </Text>
+                      {bookingDetails && (
+                        <Text style={styles.durationText}>
+                          {t("payment.labels.duration")}{" "}
+                          {bookingDetails.formattedDuration}
                         </Text>
-                        <Text style={styles.selectedTimeText}>
-                          ⏰{" "}
-                          {bookingTime.startTime.toLocaleTimeString("vi-VN", {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}{" "}
-                          -{" "}
-                          {bookingTime.endTime.toLocaleTimeString("vi-VN", {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
-                        </Text>
-                        {bookingDetails && (
-                          <Text style={styles.durationText}>
-                            {t("payment.labels.duration")}{" "}
-                            {bookingDetails.formattedDuration}
-                          </Text>
-                        )}
-                      </View>
-                    ) : (
-                      <View style={styles.placeholderContainer}>
-                        <Ionicons
-                          name="add-circle-outline"
-                          size={20}
-                          color={AppColors.primary}
-                        />
-                        <Text style={styles.timePlaceholder}>
-                          {t("payment.time.placeholder")}
-                        </Text>
-                      </View>
-                    )}
-                  </TouchableOpacity>
+                      )}
+                    </View>
+                  </View>
                 </View>
-              </View>
+              )}
 
               {/* Pricing */}
               <View style={styles.pricingSection}>
@@ -319,8 +338,10 @@ const PaymentScreen = ({ navigation }) => {
                     {t("payment.labels.unitPrice")}
                   </Text>
                   <Text style={styles.priceValue}>
-                    {formatCurrency(COURT_PRICING.hourlyRate)}{" "}
-                    {t("payment.time.perHour")}
+                    {bookingDetails
+                      ? formatCurrency(bookingDetails.pricePerPerson)
+                      : formatCurrency(slotData?.pricePerPerson || 0)}{" "}
+                    {t("payment.labels.perPerson")}
                   </Text>
                 </View>
 
@@ -328,11 +349,21 @@ const PaymentScreen = ({ navigation }) => {
                   <>
                     <View style={styles.priceRow}>
                       <Text style={styles.priceLabel}>
-                        {t("payment.labels.duration")}
+                        {t("payment.labels.quantity") || "Số lượng"}
                       </Text>
-                      <Text style={styles.priceValue}>
-                        {bookingDetails.formattedDuration}
-                      </Text>
+                      <View style={styles.quantityContainer}>
+                        <TouchableOpacity
+                          onPress={() => setQuantity(Math.max(1, quantity - 1))}
+                        >
+                          <Text style={styles.quantityButtonText}>−</Text>
+                        </TouchableOpacity>
+                        <Text style={styles.quantityValue}>{quantity}</Text>
+                        <TouchableOpacity
+                          onPress={() => setQuantity(quantity + 1)}
+                        >
+                          <Text style={styles.quantityButtonText}>+</Text>
+                        </TouchableOpacity>
+                      </View>
                     </View>
                     <View style={styles.divider} />
                     <View style={styles.priceRow}>
@@ -435,15 +466,6 @@ const PaymentScreen = ({ navigation }) => {
             </TouchableOpacity>
           </View>
         </ScrollView>
-
-        {/* Time Picker Modal */}
-        <BookingTimePicker
-          visible={pickerVisible}
-          onClose={() => setPickerVisible(false)}
-          onConfirm={(data) => {
-            setBookingTime(data);
-          }}
-        />
       </SafeAreaView>
     </ImageBackground>
   );
@@ -521,8 +543,8 @@ const styles = StyleSheet.create({
     color: AppColors.textPrimary,
   },
 
-  // Time Selection
-  timeButton: {
+  // Time Display
+  timeDisplay: {
     borderWidth: 1.5,
     borderColor: AppColors.primary,
     borderRadius: AppSizes.radiusMd,
@@ -544,16 +566,30 @@ const styles = StyleSheet.create({
     fontWeight: AppFonts.semiBold,
     marginTop: 4,
   },
-  placeholderContainer: {
+
+  // Quantity Selector
+  quantityContainer: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    gap: AppSizes.sm,
+    gap: AppSizes.md,
   },
-  timePlaceholder: {
+  quantityButton: {
+    width: 28,
+    height: 28,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  quantityButtonText: {
+    fontSize: 18,
     color: AppColors.primary,
+    fontWeight: AppFonts.bold,
+  },
+  quantityValue: {
     fontSize: AppFonts.md,
-    fontWeight: AppFonts.medium,
+    fontWeight: AppFonts.bold,
+    color: AppColors.textPrimary,
+    minWidth: 25,
+    textAlign: "center",
   },
 
   // Pricing

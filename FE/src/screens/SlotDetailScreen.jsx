@@ -14,9 +14,10 @@ import { Typography } from "../components/ui/Typography";
 import { Ionicons } from "@expo/vector-icons";
 import AppButton from "../components/AppButton";
 import { AppColors, getTheme } from "../constants/theme";
-import { useNavigation, useRoute } from "@react-navigation/native";
+import { useNavigation, useRoute, useFocusEffect } from "@react-navigation/native";
 import ImageViewing from "react-native-image-viewing";
 import { useTranslation } from "react-i18next";
+import { useCallback } from "react";
 
 const nearbySlots = [
   {
@@ -79,6 +80,13 @@ export default function SlotDetailScreen() {
   useEffect(() => {
     fetchSlotDetail();
   }, []);
+
+  // Refetch slot data whenever screen comes into focus
+  useFocusEffect(
+    useCallback(() => {
+      fetchSlotDetail();
+    }, [slotId])
+  );
 
   const fetchSlotDetail = async () => {
     try {
@@ -344,7 +352,11 @@ export default function SlotDetailScreen() {
           <AppButton
             title={t("slotDetail.buttons.register")}
             onPress={() => {
-              navigation.navigate("PaymentScreen", { slotId: slot._id });
+              navigation.navigate("PaymentScreen", { 
+                slotId: slot._id,
+                slot: slot,
+                courtId: slot.court?._id
+              });
             }}
             fullWidth
           />

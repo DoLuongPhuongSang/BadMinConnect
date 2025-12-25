@@ -397,8 +397,10 @@
       "courtName": "Tên sân:",
       "time": "Thời gian:",
       "duration": "Thời lượng:",
+      "quantity": "Số lượng:",
       "unitPrice": "Đơn giá:",
-      "total": "Tổng cộng:"
+      "total": "Tổng cộng:",
+      "perPerson": "/ người"
     },
     "time": {
       "placeholder": "Nhấn để chọn ngày & giờ",
