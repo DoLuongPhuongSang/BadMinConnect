@@ -397,8 +397,10 @@
       "courtName": "Court Name:",
       "time": "Time:",
       "duration": "Duration:",
+      "quantity": "Quantity:",
       "unitPrice": "Unit Price:",
-      "total": "Total:"
+      "total": "Total:",
+      "perPerson": "/ person"
     },
     "time": {
       "placeholder": "Tap to select date & time",
