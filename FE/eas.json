@@ -1,43 +1,32 @@
 {
   "cli": {
-    "version": ">= 5.2.0"
+    "version": ">= 16.28.0",
+    "appVersionSource": "remote"
   },
   "build": {
     "development": {
       "developmentClient": true,
       "distribution": "internal",
-      "android": {
-        "gradleCommand": ":app:assembleDebug",
-        "buildType": "apk"
-      },
       "env": {
-        "EXPO_PUBLIC_API_URL": "http://10.0.121.115:3000"
+        "EXPO_PUBLIC_API_URL": "https://badminconnect-api.onrender.com",
+        "EXPO_PUBLIC_USE_PRODUCTION": "true"
       }
     },
     "preview": {
       "distribution": "internal",
-      "android": {
-        "buildType": "apk"
-      },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://badminconnect-api.onrender.com"
+        "EXPO_PUBLIC_API_URL": "https://badminconnect-api.onrender.com",
+        "EXPO_PUBLIC_USE_PRODUCTION": "true"
       }
     },
     "production": {
-      "android": {
-        "buildType": "app-bundle"
-      },
+      "autoIncrement": true,
       "env": {
         "EXPO_PUBLIC_API_URL": "https://badminconnect-api.onrender.com"
       }
     }
   },
   "submit": {
-    "production": {
-      "android": {
-        "serviceAccountKeyPath": "./google-service-account.json",
-        "track": "internal"
-      }
-    }
+    "production": {}
   }
 }

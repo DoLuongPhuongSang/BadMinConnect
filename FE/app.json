@@ -66,8 +66,12 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "fd15666a-a519-4e9a-b68f-3f9bf8ce456e"
+        "projectId": "8d8fb642-9c09-48e8-ace5-7dc01d19726b"
       }
-    }
+    },
+    "owner": "22521004",
+    "assetBundlePatterns": [
+      "**/*"
+    ]
   }
 }

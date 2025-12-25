@@ -1,21 +1,14 @@
-import React, { useEffect } from "react";
 import {
   ActivityIndicator,
-  ImageBackground,
   StyleSheet,
   View,
 } from "react-native";
-import { Provider } from "react-redux";
+import { Provider } from "react-redux"; 
 import { useFonts } from "expo-font";
-import { AppStackNavigator } from "./src/navigations/AppNavigator";
 import { rootStoreReduxToolkit } from "./store/store";
 import { SocketProvider } from "./src/contexts/SocketContext";
-import { StatusBar } from "expo-status-bar";
-import { SafeAreaView } from "react-native-safe-area-context";
-import Toast from "react-native-toast-message";
 import { NotificationProvider } from "./src/contexts/NotificationContext";
-import { useSelector } from "react-redux";
-import { getTheme } from "./src/constants/theme";
+import AppContent from "./AppContent";
 
 export default function App() {
   const [fontsLoaded] = useFonts({
@@ -29,36 +22,22 @@ export default function App() {
     "Montserrat-ExtraBold": require("./src/assets/fonts/static/Montserrat-ExtraBold.ttf"),
   });
 
-  if (!fontsLoaded) return <ActivityIndicator size="large" />;
+  if (!fontsLoaded) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <ActivityIndicator size="large" />
+      </View>
+    );
+  }
 
   return (
     <Provider store={rootStoreReduxToolkit}>
       <SocketProvider>
         <NotificationProvider>
-          <AppContent />
+          <AppContent /> 
         </NotificationProvider>
       </SocketProvider>
     </Provider>
-  );
-}
-function AppContent() {
-  const darkMode = useSelector((state) => state.ui.darkMode);
-  const theme = getTheme(darkMode);
-
-  return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar style={darkMode ? "light" : "dark"} />
-
-      <ImageBackground
-        source={theme.backgroundImage1}
-        style={styles.background}
-        resizeMode="cover"
-      >
-        <AppStackNavigator />
-      </ImageBackground>
-
-      <Toast />
-    </SafeAreaView>
   );
 }
 
