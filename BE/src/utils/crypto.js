@@ -190,6 +190,32 @@ const generateHash = (content) => {
   return CryptoJS.SHA256(content).toString();
 };
 
+const getServerKey = () => {
+  // Use environment variable or generate a consistent server key
+  // In production, this should be a secure key stored in environment
+  const serverKey = process.env.SERVER_ENCRYPTION_KEY || "default-server-key-change-in-production";
+  return CryptoJS.SHA256(serverKey).toString();
+};
+
+const encryptWithServerKey = (data) => {
+  const serverKey = getServerKey();
+  return CryptoJS.AES.encrypt(data, serverKey).toString();
+};
+
+const decryptWithServerKey = (encryptedData) => {
+  try {
+    const serverKey = getServerKey();
+    const decrypted = CryptoJS.AES.decrypt(encryptedData, serverKey);
+    const plaintext = decrypted.toString(CryptoJS.enc.Utf8);
+    if (!plaintext) {
+      throw new Error("Decryption failed");
+    }
+    return plaintext;
+  } catch (error) {
+    throw new Error(`Server key decryption error: ${error.message}`);
+  }
+};
+
 module.exports = {
   generateKeyPair,
   encryptMessageAsymmetric,
@@ -205,4 +231,6 @@ module.exports = {
   encryptConversationKey,
   decryptConversationKey,
   generateHash,
+  encryptWithServerKey,
+  decryptWithServerKey,
 };

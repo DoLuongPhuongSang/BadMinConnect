@@ -44,6 +44,11 @@ const chatService = {
 
     return response.data;
   },
+
+  async getConversationKey(conversationId) {
+    const response = await api.get(`/api/chat/conversations/${conversationId}/key`);
+    return response.data;
+  },
 };
 
 export default chatService;

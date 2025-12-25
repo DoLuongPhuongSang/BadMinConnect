@@ -46,6 +46,22 @@ const conversationSchema = new mongoose.Schema(
       default: {},
     },
 
+    encryptedConversationKeys: {
+      type: Map,
+      of: String,
+      default: {},
+    },
+
+    serverEncryptedConversationKey: {
+      type: String,
+      required: false,
+    },
+
+    conversationKeyVersion: {
+      type: Number,
+      default: 1,
+    },
+
     courtId: {
       type: String,
     },

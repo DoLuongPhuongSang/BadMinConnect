@@ -2,7 +2,15 @@ const Message = require("../models/Message");
 const Conversation = require("../models/Conversation");
 const User = require("../models/User");
 const { sendNotificationToUser } = require("../services/notification.service");
-const { encryptMessageAsymmetric, encryptMessageHybrid } = require("../utils/crypto");
+const { 
+  encryptMessageAsymmetric, 
+  encryptMessageHybrid,
+  generateConversationKey,
+  encryptMessage,
+  encryptAESKeyWithRSA,
+  encryptWithServerKey,
+  decryptWithServerKey
+} = require("../utils/crypto");
 
 const typingTimeouts = new Map();
 
@@ -73,6 +81,52 @@ const clearTypingIndicator = (io, conversationId, userId) => {
         conversationId,
       });
     }
+  }
+};
+
+const ensureConversationKey = async (conversation) => {
+  if (conversation.serverEncryptedConversationKey) {
+    return null;
+  }
+
+  const conversationKey = generateConversationKey();
+  const participants = await User.find({
+    _id: { $in: conversation.participants }
+  }).select('_id publicKey');
+
+  const encryptedKeys = new Map();
+
+  for (const participant of participants) {
+    if (participant.publicKey) {
+      try {
+        const encryptedKey = encryptAESKeyWithRSA(conversationKey, participant.publicKey);
+        encryptedKeys.set(participant._id.toString(), encryptedKey);
+      } catch (error) {
+        console.error(`Failed to encrypt conversation key for user ${participant._id}:`, error);
+      }
+    }
+  }
+
+  const serverEncryptedKey = encryptWithServerKey(conversationKey);
+
+  conversation.encryptedConversationKeys = encryptedKeys;
+  conversation.serverEncryptedConversationKey = serverEncryptedKey;
+  conversation.conversationKeyVersion = 1;
+  await conversation.save();
+
+  return conversationKey; 
+};
+
+const getConversationKey = async (conversation) => {
+  if (!conversation.serverEncryptedConversationKey) {
+    return null;
+  }
+  
+  try {
+    return decryptWithServerKey(conversation.serverEncryptedConversationKey);
+  } catch (error) {
+    console.error("Failed to decrypt conversation key:", error);
+    return null;
   }
 };
 
@@ -160,64 +214,87 @@ module.exports = (io, socket) => {
 
       clearTypingIndicator(io, conversationId, socket.userId);
 
-      const allParticipantIds = conversation.participants.map(p => p.toString());
+      // Ensure conversation has a key (migration for old conversations)
+      await ensureConversationKey(conversation);
+      
+      // Reload conversation to get updated keys if needed
+      conversation = await Conversation.findById(conversationId);
 
-      const participants = await User.find({
-        _id: { $in: allParticipantIds }
-      }).select('_id publicKey');
+      // Try to use conversation key encryption (new format)
+      let encryptedContent = null;
+      let encryptionFormat = "legacy";
 
-      const validParticipants = participants.filter(p => {
-        if (!p.publicKey) {
-          console.warn(`User ${p._id} has no publicKey - skipping encryption`);
-          return false;
-        }
-        return true;
-      });
-
-      if (validParticipants.length === 0) {
-        return socket.emit("error", {
-          message: "No participants have encryption keys. Please update all participants to support E2EE."
-        });
+      // Get conversation key for encryption
+      const conversationKey = await getConversationKey(conversation);
+      
+      if (conversationKey) {
+        // Use conversation key to encrypt message (much faster than per-participant RSA)
+        encryptedContent = encryptMessage(content, conversationKey);
+        encryptionFormat = "conversation_key";
       }
 
-      const encryptedContent = validParticipants.map(participant => {
-        try {
-          const { encryptedContent: aesEncryptedContent, encryptedAESKey } = encryptMessageHybrid(
-            content,
-            participant.publicKey
-          );
-          
-          return {
-            recipientId: participant._id,
-            content: aesEncryptedContent,
-            aesKey: encryptedAESKey
-          };
-        } catch (error) {
-          console.error(`Failed to encrypt with hybrid for participant ${participant._id}:`, error);
-          
+      // Fallback to legacy per-participant encryption if conversation key not available
+      if (!encryptedContent) {
+        const allParticipantIds = conversation.participants.map(p => p.toString());
+        const participants = await User.find({
+          _id: { $in: allParticipantIds }
+        }).select('_id publicKey');
+
+        const validParticipants = participants.filter(p => {
+          if (!p.publicKey) {
+            console.warn(`User ${p._id} has no publicKey - skipping encryption`);
+            return false;
+          }
+          return true;
+        });
+
+        if (validParticipants.length === 0) {
+          return socket.emit("error", {
+            message: "No participants have encryption keys. Please update all participants to support E2EE."
+          });
+        }
+
+        encryptedContent = validParticipants.map(participant => {
           try {
-            const encrypted = encryptMessageAsymmetric(content, participant.publicKey);
+            const { encryptedContent: aesEncryptedContent, encryptedAESKey } = encryptMessageHybrid(
+              content,
+              participant.publicKey
+            );
+            
             return {
               recipientId: participant._id,
-              content: encrypted
+              content: aesEncryptedContent,
+              aesKey: encryptedAESKey
             };
-          } catch (rsaError) {
-            console.error(`Failed to encrypt with RSA fallback for participant ${participant._id}:`, rsaError);
-            return null;
+          } catch (error) {
+            console.error(`Failed to encrypt with hybrid for participant ${participant._id}:`, error);
+            
+            try {
+              const encrypted = encryptMessageAsymmetric(content, participant.publicKey);
+              return {
+                recipientId: participant._id,
+                content: encrypted
+              };
+            } catch (rsaError) {
+              console.error(`Failed to encrypt with RSA fallback for participant ${participant._id}:`, rsaError);
+              return null;
+            }
           }
-        }
-      }).filter(Boolean);
+        }).filter(Boolean);
 
-      if (encryptedContent.length === 0) {
-        return socket.emit("error", {
-          message: "Failed to encrypt message for any participants"
-        });
+        if (encryptedContent.length === 0) {
+          return socket.emit("error", {
+            message: "Failed to encrypt message for any participants"
+          });
+        }
+        encryptionFormat = "legacy";
       }
 
       const message = new Message({
         conversationId,
         sender: socket.userId,
         encryptedContent,
+        encryptionFormat,
         type: type || "text",
         courtInfo,
         readBy: [{ user: socket.userId }],
