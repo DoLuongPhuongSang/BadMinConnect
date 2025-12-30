@@ -202,7 +202,7 @@ module.exports = (io, socket) => {
 
       const { conversationId, content, type, courtInfo } = data;
 
-      const conversation = await Conversation.findById(conversationId);
+      let conversation = await Conversation.findById(conversationId);
 
       if (!conversation) {
         return socket.emit("error", { message: "Conversation not found" });
@@ -214,26 +214,19 @@ module.exports = (io, socket) => {
 
       clearTypingIndicator(io, conversationId, socket.userId);
 
-      // Ensure conversation has a key (migration for old conversations)
       await ensureConversationKey(conversation);
-      
-      // Reload conversation to get updated keys if needed
       conversation = await Conversation.findById(conversationId);
 
-      // Try to use conversation key encryption (new format)
       let encryptedContent = null;
       let encryptionFormat = "legacy";
 
-      // Get conversation key for encryption
       const conversationKey = await getConversationKey(conversation);
-      
+
       if (conversationKey) {
-        // Use conversation key to encrypt message (much faster than per-participant RSA)
         encryptedContent = encryptMessage(content, conversationKey);
         encryptionFormat = "conversation_key";
       }
 
-      // Fallback to legacy per-participant encryption if conversation key not available
       if (!encryptedContent) {
         const allParticipantIds = conversation.participants.map(p => p.toString());
         const participants = await User.find({
@@ -330,6 +323,7 @@ module.exports = (io, socket) => {
           conversationId: message.conversationId,
           sender: message.sender,
           encryptedContent: message.encryptedContent,
+          encryptionFormat: message.encryptionFormat,
           type: message.type,
           courtInfo: message.courtInfo,
           readBy: message.readBy,

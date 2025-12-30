@@ -15,5 +15,6 @@ router.get(
 );
 router.post("/conversations", chatController.createConversation);
 router.get("/users/search", chatController.searchUsers);
+router.post("/reset-conversation-keys", chatController.resetConversationKeys);
 
 module.exports = router;

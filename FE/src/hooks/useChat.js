@@ -68,6 +68,7 @@ export const useMessages = (conversationId) => {
   const [currentUserId, setCurrentUserId] = useState(null);
   const [userPrivateKey, setUserPrivateKey] = useState(null);
   const [conversationKey, setConversationKey] = useState(null);
+  const [keyLoading, setKeyLoading] = useState(true);
   const decryptingRef = useRef(new Set());
 
   useEffect(() => {
@@ -88,17 +89,14 @@ export const useMessages = (conversationId) => {
           setUserPrivateKey(cachedKey);
           console.log("Using cached private key");
         } else {
-          console.warn("Private key not cached yet, will retry...");
-          const retryDelays = [500, 1000, 2000];
-
-          for (const delay of retryDelays) {
-            await new Promise(resolve => setTimeout(resolve, delay));
-            const retryKey = await AsyncStorage.getItem('@cachedPrivateKey');
-            if (retryKey) {
-              setUserPrivateKey(retryKey);
-              console.log(`Private key loaded after ${delay}ms retry`);
-              break;
-            }
+          console.warn("Private key not cached yet, will retry once...");
+          await new Promise(resolve => setTimeout(resolve, 500));
+          const retryKey = await AsyncStorage.getItem('@cachedPrivateKey');
+          if (retryKey) {
+            setUserPrivateKey(retryKey);
+            console.log("Private key loaded after retry");
+          } else {
+            console.error("Private key still not available after retry");
           }
         }
 
@@ -112,6 +110,7 @@ export const useMessages = (conversationId) => {
                 cachedKey
               );
               setConversationKey(decryptedKey);
+              console.log("Conversation key loaded successfully");
             }
           } catch (err) {
             console.error("Failed to load conversation key:", err);
@@ -119,6 +118,8 @@ export const useMessages = (conversationId) => {
         }
       } catch (err) {
         console.error("Failed to load user data:", err);
+      } finally {
+        setKeyLoading(false);
       }
     };
 
@@ -137,6 +138,35 @@ export const useMessages = (conversationId) => {
     decryptingRef.current.add(message._id);
 
     try {
+      // Check if message uses conversation key but we don't have it yet
+      if (message.encryptionFormat === 'conversation_key' && !conversationKey && userPrivateKey) {
+        console.log("Message uses conversation key but we don't have it - fetching...");
+        try {
+          const keyData = await chatService.getConversationKey(conversationId);
+          if (keyData.success && keyData.encryptedConversationKey) {
+            const decryptedKey = await conversationKeyCache.decryptAndCache(
+              conversationId,
+              keyData.encryptedConversationKey,
+              userPrivateKey
+            );
+            setConversationKey(decryptedKey);
+            console.log("Conversation key fetched successfully, retrying decrypt...");
+
+            const decryptedMessage = await decryptMessageAsync(
+              message,
+              decryptedKey,
+              userPrivateKey,
+              currentUserId
+            );
+
+            messageCache.set(message._id, decryptedMessage);
+            return decryptedMessage;
+          }
+        } catch (keyErr) {
+          console.error("Failed to fetch conversation key:", keyErr);
+        }
+      }
+
       const decryptedMessage = await decryptMessageAsync(
         message,
         conversationKey,
@@ -156,7 +186,7 @@ export const useMessages = (conversationId) => {
     } finally {
       decryptingRef.current.delete(message._id);
     }
-  }, [currentUserId, userPrivateKey, conversationKey]);
+  }, [currentUserId, userPrivateKey, conversationKey, conversationId]);
 
   const decryptMessages = useCallback(async (messagesToDecrypt) => {
     const uncachedMessages = messagesToDecrypt.filter(msg => !messageCache.has(msg._id));
@@ -170,7 +200,7 @@ export const useMessages = (conversationId) => {
         conversationKey,
         userPrivateKey,
         currentUserId,
-        10
+        20
       );
 
       decrypted.forEach(msg => {
@@ -238,35 +268,15 @@ export const useMessages = (conversationId) => {
   );
 
   useEffect(() => {
-    if (conversationId && currentUserId && (userPrivateKey || conversationKey)) {
+    if (conversationId && currentUserId && !keyLoading && (userPrivateKey || conversationKey)) {
       fetchMessages();
       socketService.joinConversation(conversationId);
-
-      if (!conversationKey && userPrivateKey) {
-        chatService.getConversationKey(conversationId)
-          .then(keyData => {
-            if (keyData.success && keyData.encryptedConversationKey) {
-              return conversationKeyCache.decryptAndCache(
-                conversationId,
-                keyData.encryptedConversationKey,
-                userPrivateKey
-              );
-            }
-            return null;
-          })
-          .then(decryptedKey => {
-            if (decryptedKey) {
-              setConversationKey(decryptedKey);
-            }
-          })
-          .catch(err => console.error("Failed to load conversation key:", err));
-      }
 
       return () => {
         socketService.leaveConversation(conversationId);
       };
     }
-  }, [conversationId, currentUserId, userPrivateKey, conversationKey]);
+  }, [conversationId, currentUserId, userPrivateKey, conversationKey, keyLoading]);
 
   useSocketEvent(
     "new_message",

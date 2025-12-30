@@ -11,6 +11,7 @@ router.get("/my-groups", groupController.getMyGroups);
 router.get("/pending", groupController.getPendingGroups);
 router.get("/:id", groupController.getGroupById);
 router.get("/:id/members", groupController.getGroupMembers);
+router.post("/:id/ensure-conversation", groupController.ensureGroupConversation);
 
 router.post("/", groupController.createGroup);
 router.post("/upload-image", upload.single("image"), groupController.uploadGroupImage);

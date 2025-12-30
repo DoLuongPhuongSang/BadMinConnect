@@ -43,6 +43,23 @@ exports.createBooking = async (req, res) => {
         booking.status = "confirmed";
         await booking.save();
 
+        if (slotId) {
+          const slot = await Slot.findById(slotId);
+          if (slot) {
+            const existingParticipant = slot.participants.find(
+              p => p.user.toString() === req.user._id.toString()
+            );
+            if (!existingParticipant) {
+              slot.participants.push({
+                user: req.user._id,
+                status: "confirmed",
+                joinedAt: new Date()
+              });
+              await slot.save();
+            }
+          }
+        }
+
         const populatedBooking = await Booking.findById(booking._id)
           .populate("user", "username email phone avatar")
           .populate("slot", "title date startTime endTime")
@@ -213,6 +230,23 @@ exports.updatePaymentStatus = async (req, res) => {
     }
 
     await booking.save();
+
+    if (paymentStatus === "paid" && booking.slot) {
+      const slot = await Slot.findById(booking.slot);
+      if (slot) {
+        const existingParticipant = slot.participants.find(
+          p => p.user.toString() === booking.user.toString()
+        );
+        if (!existingParticipant) {
+          slot.participants.push({
+            user: booking.user,
+            status: "confirmed",
+            joinedAt: new Date()
+          });
+          await slot.save();
+        }
+      }
+    }
 
     res.json(booking);
   } catch (error) {

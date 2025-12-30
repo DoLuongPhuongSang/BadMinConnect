@@ -85,24 +85,20 @@ export const decryptMessagesBatch = async (
   conversationKey,
   privateKey,
   currentUserId,
-  batchSize = 10
+  batchSize = 20
 ) => {
   const decryptedMessages = [];
-  
+
   for (let i = 0; i < messages.length; i += batchSize) {
     const batch = messages.slice(i, i + batchSize);
-    const batchPromises = batch.map(msg => 
+    const batchPromises = batch.map(msg =>
       decryptMessageAsync(msg, conversationKey, privateKey, currentUserId)
     );
-    
+
     const batchResults = await Promise.all(batchPromises);
     decryptedMessages.push(...batchResults);
-    
-    if (i + batchSize < messages.length) {
-      await new Promise(resolve => setTimeout(resolve, 10));
-    }
   }
-  
+
   return decryptedMessages;
 };
 

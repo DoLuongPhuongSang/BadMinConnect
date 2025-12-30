@@ -54,6 +54,24 @@ exports.processPayment = async (req, res) => {
       booking.status = "confirmed";
       await booking.save();
 
+      if (booking.slot) {
+        const Slot = require("../models/Slot");
+        const slot = await Slot.findById(booking.slot);
+        if (slot) {
+          const existingParticipant = slot.participants.find(
+            p => p.user.toString() === req.user._id.toString()
+          );
+          if (!existingParticipant) {
+            slot.participants.push({
+              user: req.user._id,
+              status: "confirmed",
+              joinedAt: new Date()
+            });
+            await slot.save();
+          }
+        }
+      }
+
       res.json({
         success: true,
         message: paymentResult.message,
@@ -171,6 +189,20 @@ exports.refundPayment = async (req, res) => {
       booking.paymentStatus = "refunded";
       booking.status = "cancelled";
       await booking.save();
+
+      if (booking.slot) {
+        const Slot = require("../models/Slot");
+        const slot = await Slot.findById(booking.slot);
+        if (slot) {
+          const participantIndex = slot.participants.findIndex(
+            p => p.user.toString() === booking.user.toString()
+          );
+          if (participantIndex !== -1) {
+            slot.participants[participantIndex].status = "cancelled";
+            await slot.save();
+          }
+        }
+      }
 
       res.json({
         success: true,

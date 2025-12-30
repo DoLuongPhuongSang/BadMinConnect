@@ -299,7 +299,6 @@ exports.getCurrentUser = async (req, res) => {
   }
 };
 
-// [PATCH] /api/auth/update-public-key
 exports.updatePublicKey = async (req, res) => {
   try {
     const userId = req.user.id;
@@ -320,7 +319,6 @@ exports.updatePublicKey = async (req, res) => {
       });
     }
 
-    // Update ONLY public key (private key stays on device)
     user.publicKey = publicKey;
     await user.save();
 

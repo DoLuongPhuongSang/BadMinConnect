@@ -22,7 +22,6 @@ import CourtDetailScreen from "../screens/CourtDetailScreen";
 import GroupListScreen from "../screens/GroupListScreen";
 import SlotListScreen from "../screens/SlotListScreen";
 import { AppColors, AppSizes } from "../constants/theme";
-import GroupChatScreen from "../screens/GroupChatScreen";
 import CreateGroupScreen from "../screens/CreateGroupScreen";
 import GroupMembersScreen from "../screens/GroupMembersScreen";
 import GroupSettingsScreen from "../screens/GroupSettingsScreen";
@@ -90,7 +89,6 @@ export const AppStackNavigator = () => {
               name="GroupSettingsScreen"
               component={GroupSettingsScreen}
             />
-            <Stack.Screen name="GroupChatScreen" component={GroupChatScreen} />
 
             {/* Màn hình có header riêng */}
             <Stack.Screen

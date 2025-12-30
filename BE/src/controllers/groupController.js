@@ -852,6 +852,77 @@ const groupController = {
       });
     }
   },
+
+  async ensureGroupConversation(req, res) {
+    try {
+      const { id } = req.params;
+      const userId = req.user.id;
+
+      const group = await Group.findById(id);
+      if (!group) {
+        return res.status(404).json({
+          success: false,
+          message: "Group not found",
+        });
+      }
+
+      const membership = await GroupMember.findOne({
+        group: id,
+        user: userId,
+        status: "joined",
+      });
+
+      if (!membership) {
+        return res.status(403).json({
+          success: false,
+          message: "You are not a member of this group",
+        });
+      }
+
+      if (group.conversationId) {
+        const existingConversation = await Conversation.findById(group.conversationId);
+        if (existingConversation) {
+          return res.json({
+            success: true,
+            conversationId: group.conversationId,
+            message: "Conversation already exists",
+          });
+        }
+      }
+
+      const members = await GroupMember.find({
+        group: id,
+        status: "joined",
+      }).select("user");
+
+      const participantIds = members.map((m) => m.user);
+
+      const conversation = new Conversation({
+        type: "group",
+        participants: participantIds,
+        name: group.name,
+        avatar: group.image,
+      });
+
+      await conversation.save();
+
+      group.conversationId = conversation._id;
+      await group.save();
+
+      res.json({
+        success: true,
+        conversationId: conversation._id,
+        message: "Conversation created successfully",
+      });
+    } catch (error) {
+      console.error("Ensure group conversation error:", error);
+      res.status(500).json({
+        success: false,
+        message: "Failed to ensure conversation",
+        error: error.message,
+      });
+    }
+  },
 };
 
 module.exports = groupController;

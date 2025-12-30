@@ -143,14 +143,12 @@ exports.createConversation = async (req, res) => {
       courtId,
     });
 
-    // Generate conversation key and encrypt for each participant
     try {
       const conversationKey = generateConversationKey();
       const participants = await User.find({
         _id: { $in: allParticipants }
       }).select('_id publicKey');
 
-      // Encrypt conversation key for each participant (for frontend decryption)
       for (const participant of participants) {
         if (participant.publicKey) {
           try {
@@ -162,7 +160,6 @@ exports.createConversation = async (req, res) => {
         }
       }
 
-      // Encrypt conversation key with server key (for backend encryption operations)
       conversation.serverEncryptedConversationKey = encryptWithServerKey(conversationKey);
       conversation.conversationKeyVersion = 1;
     } catch (error) {
@@ -216,7 +213,6 @@ exports.getConversationKey = async (req, res) => {
       });
     }
 
-    // Return encrypted conversation key for current user (if exists)
     const userEncryptedKey = conversation.encryptedConversationKeys?.get(userId.toString());
     
     if (userEncryptedKey) {
@@ -289,6 +285,33 @@ exports.searchUsers = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Failed to search users",
+    });
+  }
+};
+
+exports.resetConversationKeys = async (req, res) => {
+  try {
+    const result = await Conversation.updateMany(
+      {},
+      {
+        $unset: {
+          encryptedConversationKeys: "",
+          serverEncryptedConversationKey: "",
+          conversationKeyVersion: ""
+        }
+      }
+    );
+
+    res.json({
+      success: true,
+      modifiedCount: result.modifiedCount,
+      message: "Conversation keys reset successfully. Keys will be regenerated when you send your next message.",
+    });
+  } catch (error) {
+    console.error("Reset conversation keys error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to reset conversation keys",
     });
   }
 };
