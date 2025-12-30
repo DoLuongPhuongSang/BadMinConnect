@@ -195,7 +195,7 @@ export const useMessages = (conversationId) => {
     const cachedDecrypted = cachedMessages.map(msg => messageCache.get(msg._id));
 
     if (uncachedMessages.length > 0) {
-      const decrypted = await decryptMessagesBatch(
+      const decryptedBatch = await decryptMessagesBatch(
         uncachedMessages,
         conversationKey,
         userPrivateKey,
@@ -203,17 +203,17 @@ export const useMessages = (conversationId) => {
         20
       );
 
-      decrypted.forEach(msg => {
+      decryptedBatch.forEach(msg => {
         if (msg.content && !msg.content.startsWith('[')) {
           messageCache.set(msg._id, msg);
         }
       });
 
-      const allDecrypted = [...messagesToDecrypt.map(msg => {
+      const allDecrypted = messagesToDecrypt.map(msg => {
         const cached = cachedDecrypted.find(c => c._id === msg._id);
-        const decrypted = decrypted.find(d => d._id === msg._id);
+        const decrypted = decryptedBatch.find(d => d._id === msg._id);
         return cached || decrypted || msg;
-      })];
+      });
 
       return allDecrypted;
     }

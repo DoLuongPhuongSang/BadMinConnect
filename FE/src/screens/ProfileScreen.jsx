@@ -104,10 +104,6 @@ const ProfileScreen = () => {
     await AsyncStorage.setItem("LANGUAGE", lang);
     setSelectedLanguage(lang);
     setLanguageModalVisible(false);
-    Alert.alert(
-      "Thông báo",
-      "Ngôn ngữ sẽ được áp dụng sau khi khởi động lại app"
-    );
   };
 
   // Theme values derived from darkMode (used for dynamic styling)
