@@ -107,10 +107,6 @@ export default function SlotDetailScreen() {
 
   const renderSlotItem = ({ item }) => (
     <TouchableOpacity style={[styles.cardItem, { backgroundColor: theme.card2Bg }]} activeOpacity={0.8}>
-      <Image
-        source={{ uri: "https://placehold.co/96x96" }}
-        style={styles.itemImage}
-      />
       <View style={styles.itemContent}>
         <Typography variant="heading3">{item.title}</Typography>
         <Typography variant="smallText" style={styles.mutedText}>
@@ -230,7 +226,6 @@ export default function SlotDetailScreen() {
           {/* --- Court Info + Images --- */}
           <View style={styles.infoBlock}>
             <View style={styles.rowIconTitle}>
-              <View style={styles.iconPlaceholder} />
               <Typography variant="heading3" style={{ color: theme.textprimary1 }}>
                 {t("slotDetail.labels.location")}
               </Typography>
@@ -442,14 +437,6 @@ const styles = StyleSheet.create({
   },
   infoBlock: { marginTop: 8 },
   rowIconTitle: { flexDirection: "row", alignItems: "center", gap: 8 },
-  iconPlaceholder: {
-    width: 20,
-    height: 20,
-    borderRadius: 4,
-    backgroundColor: "transparent",
-    borderWidth: 1,
-    borderColor: AppColors.primary,
-  },
   imagePreviewWrap: { marginTop: 12, borderRadius: 10, overflow: "hidden" },
   previewImage: { height: 180, width: 345, borderRadius: 10, marginRight: 8 },
   twoCols: {
@@ -471,7 +458,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 1 },
     elevation: 1,
   },
-  itemImage: { width: 96, height: 96, borderRadius: 10 },
   itemContent: { flex: 1, marginLeft: 12 },
   rowBetween: {
     flexDirection: "row",

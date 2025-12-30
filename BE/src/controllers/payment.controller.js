@@ -1,5 +1,32 @@
 const paymentService = require("../services/payment.service");
 const Booking = require("../models/Booking");
+const Slot = require("../models/Slot");
+
+const addOrConfirmParticipant = async (slotId, userId) => {
+  const slot = await Slot.findById(slotId);
+  if (!slot) {
+    return;
+  }
+
+  const participantIndex = slot.participants.findIndex(
+    p => p.user.toString() === userId.toString()
+  );
+
+  if (participantIndex === -1) {
+    slot.participants.push({
+      user: userId,
+      joinedAt: new Date(),
+      status: "confirmed",
+    });
+  } else {
+    if (slot.participants[participantIndex].status !== "confirmed") {
+      slot.participants[participantIndex].status = "confirmed";
+      slot.participants[participantIndex].joinedAt = new Date();
+    }
+  }
+
+  await slot.save();
+};
 
 exports.processPayment = async (req, res) => {
   try {
@@ -28,7 +55,6 @@ exports.processPayment = async (req, res) => {
       });
     }
 
-    // Check if user owns the booking
     if (booking.user.toString() !== req.user._id.toString()) {
       return res.status(403).json({
         success: false,
@@ -96,10 +122,6 @@ exports.processPayment = async (req, res) => {
   }
 };
 
-/**
- * Get payment status for a booking
- * GET /api/payments/:bookingId/status
- */
 exports.getPaymentStatus = async (req, res) => {
   try {
     const { bookingId } = req.params;
@@ -157,7 +179,6 @@ exports.refundPayment = async (req, res) => {
       });
     }
 
-    // Check if user owns the booking
     if (booking.user.toString() !== req.user._id.toString()) {
       return res.status(403).json({
         success: false,

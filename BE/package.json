@@ -8,6 +8,7 @@
     "dev": "nodemon server.js",
     "migrate:e2ee": "node src/scripts/migrateToAsymmetricE2EE.js",
     "test:e2ee": "node src/scripts/testAsymmetricE2EE.js",
+    "seed:users": "node src/scripts/seedUsers.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [
