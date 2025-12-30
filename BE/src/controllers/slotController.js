@@ -170,7 +170,7 @@ exports.getSlots = async (req, res) => {
 
     const slots = await Slot.find(query)
       .populate("organizer", "username avatar rating")
-      .populate("court", "name address")
+      .populate("court", "name address images")
       .skip(skip)
       .limit(parseInt(limit))
       .sort({ date: 1, startTime: 1 });
@@ -238,9 +238,67 @@ exports.updateSlot = async (req, res) => {
       return res.status(403).json({ message: "Not authorized to update this slot" });
     }
 
-    const updatedSlot = await Slot.findByIdAndUpdate(id, req.body, { new: true })
+    const {
+      courtId,
+      title,
+      description,
+      date,
+      startTime,
+      endTime,
+      level,
+      playType,
+      shuttleType,
+      maxPlayers,
+      missingPlayers,
+      pricePerPerson,
+      location,
+      address,
+      images,
+      ...otherFields
+    } = req.body;
+
+    const updateData = { ...otherFields };
+
+    if (courtId !== undefined) updateData.court = courtId || null;
+    if (title !== undefined) updateData.title = title;
+    if (description !== undefined) updateData.description = description;
+    if (date !== undefined) updateData.date = new Date(date);
+    if (startTime !== undefined) updateData.startTime = startTime;
+    if (endTime !== undefined) updateData.endTime = endTime;
+    if (level !== undefined) updateData.level = level;
+    if (playType !== undefined) updateData.playType = playType;
+    if (shuttleType !== undefined) updateData.shuttleType = shuttleType;
+    if (maxPlayers !== undefined) updateData.maxPlayers = maxPlayers;
+    if (missingPlayers !== undefined) updateData.missingPlayers = missingPlayers;
+    if (pricePerPerson !== undefined) updateData.pricePerPerson = pricePerPerson;
+    if (address !== undefined) updateData.address = address;
+
+    if (location) {
+      try {
+        const parsedLocation = typeof location === 'string' ? JSON.parse(location) : location;
+        if (parsedLocation && parsedLocation.coordinates && parsedLocation.coordinates.length === 2) {
+          updateData.location = {
+            type: "Point",
+            coordinates: parsedLocation.coordinates,
+          };
+        }
+      } catch (err) {
+        return res.status(400).json({ message: "Invalid JSON for location" });
+      }
+    }
+
+    if (req.files && req.files.length > 0) {
+      const uploadedImages = [];
+      for (const file of req.files) {
+        const imageUrl = await uploadImageBuffer(file.buffer);
+        uploadedImages.push(imageUrl);
+      }
+      updateData.images = uploadedImages;
+    }
+
+    const updatedSlot = await Slot.findByIdAndUpdate(id, updateData, { new: true })
       .populate("organizer", "username avatar rating")
-      .populate("court", "name address");
+      .populate("court", "name address images");
 
     res.json(updatedSlot);
   } catch (error) {

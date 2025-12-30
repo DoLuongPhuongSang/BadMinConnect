@@ -64,7 +64,7 @@ export default function SlotListScreen() {
             ? s.maxPlayers - s.currentPlayers
             : null,
         time: `${s.startTime} - ${s.endTime}`,
-        image: s.images?.[0] || null,
+        image: s.images?.[0] || s.court?.images?.[0] || null,
         raw: s,
       }));
       setSlots(formatted);

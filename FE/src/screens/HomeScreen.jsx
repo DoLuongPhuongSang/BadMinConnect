@@ -9,13 +9,13 @@ import {
   TextInput,
   SafeAreaView,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { AppColors, AppSizes, AppFonts, getTheme } from "../constants/theme";
 import { useSelector } from "react-redux";
 import AppHeader from "../components/AppHeader";
 import Toast from "react-native-toast-message";
-import { io } from "socket.io-client";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useTranslation } from "react-i18next";
+import socketService from "../services/socketService";
 
 const HomeScreen = ({ navigation }) => {
   const [notifications, setNotifications] = useState([]);
@@ -26,37 +26,40 @@ const HomeScreen = ({ navigation }) => {
 
   useEffect(() => {
     const initSocket = async () => {
-      const token = await AsyncStorage.getItem("token");
-      if (!token) return;
+      try {
+        // Sử dụng socketService đã được cấu hình với production URL
+        await socketService.connect();
 
-      const socket = io("http://10.121.237.85:3000", {
-        auth: { token },
-        transports: ["websocket"],
-      });
+        // Lắng nghe notification events
+        const handleNotification = (data) => {
+          // Hiển thị Toast
+          Toast.show({
+            type:
+              data.type === "chat"
+                ? "info"
+                : data.type === "booking"
+                ? "success"
+                : "info",
+            text1: data.title,
+            text2: data.body,
+            position: "top",
+            visibilityTime: 4000,
+          });
 
-      socket.on("connect", () => console.log("Socket connected:", socket.id));
+          // Lưu vào danh sách notifications và tăng badge
+          setNotifications((prev) => [data, ...prev]);
+          setUnreadCount((prev) => prev + 1);
+        };
 
-      socket.on("notification", (data) => {
-        // Hiển thị Toast
-        Toast.show({
-          type:
-            data.type === "chat"
-              ? "info"
-              : data.type === "booking"
-              ? "success"
-              : "info",
-          text1: data.title,
-          text2: data.body,
-          position: "top",
-          visibilityTime: 4000,
-        });
+        socketService.onNotification(handleNotification);
 
-        // Lưu vào danh sách notifications và tăng badge
-        setNotifications((prev) => [data, ...prev]);
-        setUnreadCount((prev) => prev + 1);
-      });
-
-      socket.on("disconnect", () => console.log("Socket disconnected"));
+        // Cleanup khi component unmount
+        return () => {
+          socketService.offNotification(handleNotification);
+        };
+      } catch (error) {
+        console.error("Failed to initialize socket:", error);
+      }
     };
 
     initSocket();
@@ -71,14 +74,16 @@ const HomeScreen = ({ navigation }) => {
       title: t("home.categories.walkinSlots"),
       color: "#E8FF38",
       borderColor: "#DEDE32",
-      route: "SlotListScreen"
+      route: "SlotListScreen",
+      icon: "time-outline"
     },
     {
       id: 2,
       title: t("home.categories.courts"),
       color: "#7EFF4F",
       borderColor: "#00A71F",
-      route: "CourtList" 
+      route: "CourtList",
+      icon: "home-outline"
     },
     {
       id: 3,
@@ -86,6 +91,7 @@ const HomeScreen = ({ navigation }) => {
       color: "#5990FF",
       borderColor: "#002687",
       route: "GroupListScreen",
+      icon: "people-outline"
     },
   ];
 
@@ -136,9 +142,10 @@ const HomeScreen = ({ navigation }) => {
                   },
                 ]}
               >
-                <Image
-                  source={{ uri: "https://placehold.co/50x50" }}
-                  style={styles.categoryIcon}
+                <Ionicons
+                  name={category.icon}
+                  size={50}
+                  color={AppColors.white}
                 />
               </View>
               <Text style={[styles.categoryText, { color: theme.textPrimary }]}>
@@ -160,8 +167,10 @@ const HomeScreen = ({ navigation }) => {
                   style={styles.locationItem}
                   onPress={() => navigation.navigate("SlotDetailScreen")}
                 >
-                  <Image
-                    source={{ uri: "https://placehold.co/20x20" }}
+                  <Ionicons
+                    name="location"
+                    size={20}
+                    color={AppColors.secondary}
                     style={styles.locationIcon}
                   />
                   <Text
@@ -190,8 +199,10 @@ const HomeScreen = ({ navigation }) => {
                   style={styles.locationItem}
                   onPress={() => navigation.navigate("SlotDetailScreen")}
                 >
-                  <Image
-                    source={{ uri: "https://placehold.co/20x20" }}
+                  <Ionicons
+                    name="location"
+                    size={20}
+                    color={AppColors.secondary}
                     style={styles.locationIcon}
                   />
                   <Text
@@ -243,10 +254,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     opacity: 0.85,
   },
-  categoryIcon: {
-    width: 50,
-    height: 50
-  },
   categoryText: {
     marginTop: AppSizes.md,
     fontSize: AppFonts.sm,
@@ -284,8 +291,6 @@ const styles = StyleSheet.create({
     paddingVertical: AppSizes.md,
   },
   locationIcon: {
-    width: 20,
-    height: 20,
     marginRight: AppSizes.md
   },
   locationText: {

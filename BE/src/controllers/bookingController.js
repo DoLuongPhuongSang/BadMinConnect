@@ -2,6 +2,32 @@ const Booking = require("../models/Booking");
 const Slot = require("../models/Slot");
 const paymentService = require("../services/payment.service");
 
+const addOrConfirmParticipant = async (slotId, userId) => {
+  const slot = await Slot.findById(slotId);
+  if (!slot) {
+    return;
+  }
+
+  const participantIndex = slot.participants.findIndex(
+    p => p.user.toString() === userId.toString()
+  );
+
+  if (participantIndex === -1) {
+    slot.participants.push({
+      user: userId,
+      joinedAt: new Date(),
+      status: "confirmed",
+    });
+  } else {
+    if (slot.participants[participantIndex].status !== "confirmed") {
+      slot.participants[participantIndex].status = "confirmed";
+      slot.participants[participantIndex].joinedAt = new Date();
+    }
+  }
+
+  await slot.save();
+};
+
 exports.createBooking = async (req, res) => {
   try {
     const {
@@ -42,6 +68,10 @@ exports.createBooking = async (req, res) => {
         booking.paymentStatus = "paid";
         booking.status = "confirmed";
         await booking.save();
+
+        if (slotId) {
+          await addOrConfirmParticipant(slotId, req.user._id);
+        }
 
         const populatedBooking = await Booking.findById(booking._id)
           .populate("user", "username email phone avatar")
@@ -210,6 +240,9 @@ exports.updatePaymentStatus = async (req, res) => {
 
     if (paymentStatus === "paid") {
       booking.status = "confirmed";
+      if (booking.slot) {
+        await addOrConfirmParticipant(booking.slot, booking.user);
+      }
     }
 
     await booking.save();
