@@ -301,6 +301,9 @@
       "title": "Không có sân cầu lông nào",
       "subtitle": "Vui lòng thử lại sau"
     },
+    "featured": {
+      "title": "Sân nổi bật"
+    },
     "noResults": {
       "title": "Không tìm thấy sân phù hợp",
       "subtitle": "Thử điều chỉnh bộ lọc"

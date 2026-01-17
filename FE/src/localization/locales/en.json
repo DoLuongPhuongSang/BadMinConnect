@@ -301,6 +301,9 @@
       "title": "No badminton courts available",
       "subtitle": "Please try again later"
     },
+    "featured": {
+      "title": "Featured Courts"
+    },
     "noResults": {
       "title": "No matching courts found",
       "subtitle": "Try adjusting filters"
