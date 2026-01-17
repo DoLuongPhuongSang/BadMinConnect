@@ -1,5 +1,5 @@
 // API Configuration - Production
-export const API_BASE_URL = "https://badminconnect-api.onrender.com";
+export const API_BASE_URL = "http://192.168.1.31:3000";
 export const SOCKET_URL = API_BASE_URL;
 export const COURT_URL = `${API_BASE_URL}/api/courts`;
 

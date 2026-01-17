@@ -259,6 +259,9 @@
   "courtList": {
     "title": "Danh sách sân cầu lông",
     "loading": "Đang tải danh sách sân...",
+    "search": {
+      "placeholder": "Tìm tên sân, địa chỉ..."
+    },
     "contact": "Liên hệ",
     "perHour": "/giờ",
     "courts": "sân",

@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
+import { Platform } from "react-native";
 import * as Google from "expo-auth-session/providers/google";
 import * as WebBrowser from "expo-web-browser";
+import { makeRedirectUri } from "expo-auth-session";
 import { authService } from "../services/authService";
 import firebaseConfig from "../config/firebase";
 
@@ -10,15 +12,20 @@ const useGoogleAuth = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  //  const redirectUri = makeRedirectUri({
-  //   scheme: "badminconnect",
-  //   path: "redirect",
-  // });
+  // Web: dùng origin của trang; Native (Android/iOS): dùng scheme badminconnect://
+  const redirectUri =
+    Platform.OS === "web"
+      ? makeRedirectUri()
+      : makeRedirectUri({ scheme: "badminconnect" });
+
+  if (__DEV__) {
+    console.log("[useGoogleAuth] redirectUri (thêm URI này vào Google Cloud Console):", redirectUri);
+  }
 
   const [request, response, promptAsync] = Google.useAuthRequest({
     androidClientId: firebaseConfig.androidClientId,
     webClientId: firebaseConfig.webClientId,
-    redirectUri: "https://auth.expo.io/@22521004/badminconnect",
+    redirectUri: redirectUri,
   });
 
   useEffect(() => {

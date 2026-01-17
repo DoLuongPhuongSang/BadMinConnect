@@ -12,6 +12,7 @@ import {
   Modal,
   SafeAreaView,
   ImageBackground,
+  TextInput,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
@@ -91,6 +92,7 @@ export default function CourtListScreen() {
   const [typeFilter, setTypeFilter] = useState("all");
   const [sortOption, setSortOption] = useState("rating");
   const [userLocation, setUserLocation] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     (async () => {
@@ -142,6 +144,15 @@ export default function CourtListScreen() {
   useEffect(() => {
     let result = [...courts];
 
+    if (searchQuery.trim()) {
+      const q = searchQuery.trim().toLowerCase();
+      result = result.filter(
+        (court) =>
+          (court.name && court.name.toLowerCase().includes(q)) ||
+          (court.address && court.address.toLowerCase().includes(q))
+      );
+    }
+
     const [minPrice, maxPrice] = priceRange.split('-').map(Number);
     result = result.filter(court => {
       const courtPrice = court.priceRange?.max || court.priceRange?.min || 0;
@@ -177,7 +188,7 @@ export default function CourtListScreen() {
     });
 
     setFilteredCourts(result);
-  }, [courts, priceRange, typeFilter, sortOption, userLocation]);
+  }, [courts, priceRange, typeFilter, sortOption, userLocation, searchQuery]);
 
   const getDistance = (userLoc, courtLoc) => {
     if (!userLoc || !courtLoc.lat || !courtLoc.lng) return Infinity;
@@ -186,10 +197,10 @@ export default function CourtListScreen() {
     const dLat = (courtLoc.lat - userLoc.latitude) * Math.PI / 180;
     const dLon = (courtLoc.lng - userLoc.longitude) * Math.PI / 180;
     const a =
-      Math.sin(dLat/2) * Math.sin(dLat/2) +
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
       Math.cos(userLoc.latitude * Math.PI / 180) * Math.cos(courtLoc.lat * Math.PI / 180) *
-      Math.sin(dLon/2) * Math.sin(dLon/2);
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     return R * c;
   };
 
@@ -278,6 +289,22 @@ export default function CourtListScreen() {
             )}
           </TouchableOpacity>
         </LinearGradient>
+
+        <View style={styles.searchContainer}>
+          <Ionicons name="search" size={20} color={AppColors.textSecondary} style={styles.searchIcon} />
+          <TextInput
+            style={styles.searchInput}
+            placeholder={t("courtList.search.placeholder")}
+            placeholderTextColor={AppColors.textSecondary}
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+          />
+          {searchQuery.length > 0 && (
+            <TouchableOpacity onPress={() => setSearchQuery('')} style={styles.clearButton}>
+              <Ionicons name="close-circle" size={20} color={AppColors.textSecondary} />
+            </TouchableOpacity>
+          )}
+        </View>
 
         <FlatList
           data={filteredCourts}
@@ -432,6 +459,35 @@ const styles = StyleSheet.create({
     borderRadius: AppSizes.radiusFull,
     width: 8,
     height: 8,
+  },
+  searchContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+    marginHorizontal: AppSizes.lg,
+    marginTop: AppSizes.md,
+    marginBottom: AppSizes.sm,
+    borderRadius: AppSizes.radiusMd,
+    paddingHorizontal: AppSizes.md,
+    paddingVertical: AppSizes.sm,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.08,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  searchIcon: {
+    marginRight: AppSizes.sm,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: AppFonts.md,
+    color: AppColors.textPrimary,
+    padding: 0,
+  },
+  clearButton: {
+    padding: 4,
+    marginLeft: AppSizes.xs,
   },
   list: {
     padding: AppSizes.lg,

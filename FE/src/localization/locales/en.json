@@ -259,6 +259,9 @@
   "courtList": {
     "title": "Badminton Courts List",
     "loading": "Loading courts list...",
+    "search": {
+      "placeholder": "Search by court name or address..."
+    },
     "contact": "Contact",
     "perHour": "/hour",
     "courts": "courts",
