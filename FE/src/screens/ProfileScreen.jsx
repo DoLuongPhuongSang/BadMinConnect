@@ -45,7 +45,7 @@ const ProfileScreen = () => {
   useFocusEffect(
     useCallback(() => {
       loadUserData();
-    }, [])
+    }, []),
   );
 
   const loadUserData = async () => {
@@ -171,6 +171,11 @@ const ProfileScreen = () => {
 
   const otherItems = [
     {
+      icon: "trophy-outline",
+      label: t("profile.other.achievements") || "Thành tích",
+      onPress: () => navigation.navigate("AchievementsScreen"),
+    },
+    {
       icon: "shield-checkmark-outline",
       label: t("profile.other.security"),
       onPress: () =>
@@ -263,20 +268,30 @@ const ProfileScreen = () => {
             ]}
           >
             <View style={styles.statItem}>
-              <Text style={[styles.statValue, { color: theme.primary }]}>0</Text>
+              <Text style={[styles.statValue, { color: theme.primary }]}>
+                0
+              </Text>
               <Text style={[styles.statLabel, { color: theme.textSecondary }]}>
                 {t("profile.stats.bookedCourts")}
               </Text>
             </View>
             <View style={styles.statDivider} />
             <View style={styles.statItem}>
-              <Text style={[styles.statValue, { color: theme.primary }]}>0</Text>
-              <Text style={[styles.statLabel, { color: theme.textSecondary }]}>{t("profile.stats.matches")}</Text>
+              <Text style={[styles.statValue, { color: theme.primary }]}>
+                0
+              </Text>
+              <Text style={[styles.statLabel, { color: theme.textSecondary }]}>
+                {t("profile.stats.matches")}
+              </Text>
             </View>
             <View style={styles.statDivider} />
             <View style={styles.statItem}>
-              <Text style={[styles.statValue, { color: theme.primary }]}>0</Text>
-              <Text style={[styles.statLabel, { color: theme.textSecondary }]}>{t("profile.stats.friends")}</Text>
+              <Text style={[styles.statValue, { color: theme.primary }]}>
+                0
+              </Text>
+              <Text style={[styles.statLabel, { color: theme.textSecondary }]}>
+                {t("profile.stats.friends")}
+              </Text>
             </View>
           </View>
 
@@ -719,7 +734,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: AppSizes.radiusXl,
     borderTopRightRadius: AppSizes.radiusXl,
     paddingBottom: AppSizes.xxl,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: { width: 0, height: -2 },
     shadowOpacity: 0.25,
     shadowRadius: 8,

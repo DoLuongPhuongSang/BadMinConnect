@@ -25,6 +25,10 @@ import { AppColors, AppSizes } from "../constants/theme";
 import CreateGroupScreen from "../screens/CreateGroupScreen";
 import GroupMembersScreen from "../screens/GroupMembersScreen";
 import GroupSettingsScreen from "../screens/GroupSettingsScreen";
+import AchievementsScreen from "../screens/AchievementsScreen";
+import ScoreTrackingScreen from "../screens/ScoreTrackingScreen";
+import TournamentListScreen from "../screens/TournamentListScreen";
+import ActivityFeedScreen from "../screens/ActivityFeedScreen";
 
 const Stack = createNativeStackNavigator();
 
@@ -88,6 +92,22 @@ export const AppStackNavigator = () => {
             <Stack.Screen
               name="GroupSettingsScreen"
               component={GroupSettingsScreen}
+            />
+            <Stack.Screen
+              name="AchievementsScreen"
+              component={AchievementsScreen}
+            />
+            <Stack.Screen
+              name="ScoreTrackingScreen"
+              component={ScoreTrackingScreen}
+            />
+            <Stack.Screen
+              name="TournamentListScreen"
+              component={TournamentListScreen}
+            />
+            <Stack.Screen
+              name="ActivityFeedScreen"
+              component={ActivityFeedScreen}
             />
 
             {/* Màn hình có header riêng */}

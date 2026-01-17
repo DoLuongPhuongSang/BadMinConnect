@@ -76,6 +76,7 @@
   "private": true,
   "devDependencies": {
     "@react-native-community/cli": "latest",
+    "@react-native/metro-config": "^0.83.1",
     "@types/react": "~19.1.10",
     "typescript": "~5.9.2"
   }

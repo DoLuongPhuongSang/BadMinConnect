@@ -163,7 +163,8 @@
       "security": "Bảo mật & Quyền riêng tư",
       "help": "Trợ giúp & Hỗ trợ",
       "about": "Về BadminConnect",
-      "aboutContent": "Version 1.0.0\nE2EE Chat Application"
+      "aboutContent": "Version 1.0.0\nE2EE Chat Application",
+      "achievements": "Thành tích"
     },
 
     "logout": {
@@ -187,7 +188,11 @@
     "categories": {
       "walkinSlots": "Slot vãng lai",
       "courts": "Sân cầu lông",
-      "groups": "Nhóm cầu lông"
+      "groups": "Nhóm cầu lông",
+      "scoreTracking": "Theo dõi điểm",
+      "tournaments": "Giải đấu",
+      "activity": "Hoạt động",
+      "achievements": "Thành tích"
     },
     "sections": {
       "nearbySlots": "Slot vãng lai sân ở gần",
@@ -694,6 +699,140 @@
       "searchSubtext": "Thử tìm kiếm với từ khóa khác",
       "noPlayers": "Chưa có người chơi",
       "noPlayersSubtext": "Hãy mời bạn bè tham gia"
+    }
+  },
+
+  "scoreTracking": {
+    "title": "Theo dõi điểm",
+    "set": "Set",
+    "points": "Điểm",
+    "setScores": "Tỷ số các set",
+    "wins": "thắng",
+    "reset": {
+      "title": "Đặt lại trận đấu",
+      "message": "Bạn có chắc muốn đặt lại toàn bộ trận đấu?"
+    },
+    "finish": {
+      "title": "Kết thúc trận đấu",
+      "message": "Bạn có chắc muốn kết thúc trận đấu sớm?"
+    },
+    "resetButton": "Đặt lại",
+    "finishButton": "Kết thúc",
+    "switchServer": "Đổi người phát",
+    "done": "Hoàn thành",
+    "justNow": "Vừa xong",
+    "time": {
+      "minutes": "phút",
+      "hours": "giờ",
+      "days": "ngày"
+    },
+    "activity": {
+      "justNow": "Vừa xong"
+    }
+  },
+
+  "tournament": {
+    "title": "Giải đấu",
+    "organizer": "Tổ chức bởi",
+    "players": "người chơi",
+    "status": {
+      "upcoming": "Sắp diễn ra",
+      "ongoing": "Đang diễn ra",
+      "completed": "Đã kết thúc",
+      "unknown": "Không xác định"
+    },
+    "type": {
+      "singleElimination": "Loại trực tiếp",
+      "roundRobin": "Vòng tròn",
+      "league": "Giải đấu"
+    },
+    "join": "Tham gia",
+    "view": "Xem",
+    "results": "Kết quả",
+    "loading": "Đang tải giải đấu...",
+    "empty": {
+      "title": "Chưa có giải đấu nào",
+      "subtitle": "Hãy tạo giải đấu đầu tiên"
+    },
+    "error": "Không thể tải giải đấu",
+    "create": "Tạo giải đấu",
+    "filter": {
+      "all": "Tất cả",
+      "upcoming": "Sắp diễn ra",
+      "ongoing": "Đang diễn ra",
+      "completed": "Đã kết thúc"
+    },
+    "prize": "Giải thưởng",
+    "noPrize": "Chưa công bố",
+    "developingTitle": "Đang phát triển",
+    "developingMessage": "Tính năng tạo giải đấu đang được phát triển."
+  },
+
+  "activity": {
+    "title": "Hoạt động",
+    "loading": "Đang tải hoạt động...",
+    "empty": {
+      "title": "Chưa có hoạt động nào",
+      "subtitle": "Hoạt động của bạn và bạn bè sẽ xuất hiện ở đây"
+    },
+    "filter": {
+      "all": "Tất cả",
+      "matches": "Trận đấu",
+      "tournaments": "Giải đấu",
+      "achievements": "Thành tích",
+      "social": "Xã hội"
+    },
+    "justNow": "Vừa xong",
+    "like": "Thích",
+    "comment": "Bình luận",
+    "share": "Chia sẻ",
+    "social": {
+      "like": "Thích",
+      "comment": "Bình luận",
+      "share": "Chia sẻ",
+      "reply": "Trả lời",
+      "replies": "phản hồi",
+      "share": {
+        "title": "Chia sẻ",
+        "message": "Chọn cách chia sẻ",
+        "copyLink": "Sao chép liên kết",
+        "shareApp": "Chia sẻ qua app"
+      },
+      "comment": {
+        "placeholder": "Viết bình luận...",
+        "post": "Đăng"
+      },
+      "comments": "Bình luận"
+    }
+  },
+
+  "achievements": {
+    "title": "Thành tích",
+    "loading": "Đang tải thành tích...",
+    "progress": "hoàn thành",
+    "unlocked": "Đã mở khóa",
+    "empty": "Chưa có thành tích nào",
+    "rarity": {
+      "common": "Thường",
+      "uncommon": "Không phổ biến",
+      "rare": "Hiếm",
+      "epic": "Huyền thoại",
+      "legendary": "Truyền thuyết"
+    },
+    "categories": {
+      "all": "Tất cả",
+      "matches": "Trận đấu",
+      "wins": "Chiến thắng",
+      "streak": "Chuỗi thắng",
+      "social": "Xã hội",
+      "skill": "Kỹ năng",
+      "loyalty": "Trung thành"
+    },
+    "stats": {
+      "matches": "Tổng trận",
+      "wins": "Thắng",
+      "streak": "Chuỗi thắng",
+      "groups": "Nhóm"
     }
   }
 }

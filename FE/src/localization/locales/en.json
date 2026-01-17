@@ -163,7 +163,8 @@
       "security": "Security & Privacy",
       "help": "Help & Support",
       "about": "About BadminConnect",
-      "aboutContent": "Version 1.0.0\nE2EE Chat Application"
+      "aboutContent": "Version 1.0.0\nE2EE Chat Application",
+      "achievements": "Achievements"
     },
 
     "logout": {
@@ -187,7 +188,11 @@
     "categories": {
       "walkinSlots": "Walk-in Slots",
       "courts": "Badminton Courts",
-      "groups": "Badminton Groups"
+      "groups": "Badminton Groups",
+      "scoreTracking": "Score Tracking",
+      "tournaments": "Tournaments",
+      "activity": "Activity",
+      "achievements": "Achievements"
     },
     "sections": {
       "nearbySlots": "Nearby Walk-in Slots",
@@ -361,13 +366,23 @@
 
   "slotList": {
     "title": "Slot List",
+    "loading": "Loading slots...",
     "noName": "Unnamed Slot",
     "noAddress": "Unknown",
-    "perPerson": "/person"
+    "perPerson": "/person",
+    "empty": {
+      "title": "No slots available",
+      "subtitle": "Please try again later"
+    },
+    "error": {
+      "load": "Cannot load slots list. Please try again.",
+      "retry": "Retry"
+    }
   },
 
   "slotDetail": {
     "title": "Slot Details",
+    "loading": "Loading slot information...",
     "unknown": "Unknown",
     "noPhone": "No phone number",
     "noLocation": "No location",
@@ -392,6 +407,11 @@
     },
     "alerts": {
       "noPhone": "Organizer has not provided phone number"
+    },
+    "error": {
+      "load": "Cannot load slot information",
+      "retry": "Retry",
+      "back": "Go Back"
     }
   },
 
@@ -694,6 +714,140 @@
       "searchSubtext": "Try searching with different keywords",
       "noPlayers": "No players yet",
       "noPlayersSubtext": "Invite your friends to join"
+    }
+  },
+
+  "scoreTracking": {
+    "title": "Score Tracking",
+    "set": "Set",
+    "points": "Points",
+    "setScores": "Set Scores",
+    "wins": "wins",
+    "reset": {
+      "title": "Reset Match",
+      "message": "Are you sure you want to reset the entire match?"
+    },
+    "finish": {
+      "title": "Finish Match",
+      "message": "Are you sure you want to end the match early?"
+    },
+    "resetButton": "Reset",
+    "finishButton": "Finish",
+    "switchServer": "Switch Server",
+    "done": "Done",
+    "justNow": "Just now",
+    "time": {
+      "minutes": "m",
+      "hours": "h",
+      "days": "d"
+    },
+    "activity": {
+      "justNow": "Just now"
+    }
+  },
+
+  "tournament": {
+    "title": "Tournaments",
+    "organizer": "Organized by",
+    "players": "players",
+    "status": {
+      "upcoming": "Upcoming",
+      "ongoing": "Ongoing",
+      "completed": "Completed",
+      "unknown": "Unknown"
+    },
+    "type": {
+      "singleElimination": "Single Elimination",
+      "roundRobin": "Round Robin",
+      "league": "League"
+    },
+    "join": "Join",
+    "view": "View",
+    "results": "Results",
+    "loading": "Loading tournaments...",
+    "empty": {
+      "title": "No tournaments yet",
+      "subtitle": "Create the first tournament"
+    },
+    "error": "Cannot load tournaments",
+    "create": "Create Tournament",
+    "filter": {
+      "all": "All",
+      "upcoming": "Upcoming",
+      "ongoing": "Ongoing",
+      "completed": "Completed"
+    },
+    "prize": "Prize",
+    "noPrize": "Not announced",
+    "developingTitle": "Feature in Development",
+    "developingMessage": "This feature is currently under development. Stay tuned for updates!"
+  },
+
+  "activity": {
+    "title": "Activity",
+    "loading": "Loading activities...",
+    "empty": {
+      "title": "No activities yet",
+      "subtitle": "Your activities and friends' activities will appear here"
+    },
+    "filter": {
+      "all": "All",
+      "matches": "Matches",
+      "tournaments": "Tournaments",
+      "achievements": "Achievements",
+      "social": "Social"
+    },
+    "justNow": "Just now",
+    "like": "Like",
+    "comment": "Comment",
+    "share": "Share",
+    "social": {
+      "like": "Like",
+      "comment": "Comment",
+      "share": "Share",
+      "reply": "Reply",
+      "replies": "replies",
+      "share": {
+        "title": "Share",
+        "message": "Choose how to share",
+        "copyLink": "Copy link",
+        "shareApp": "Share via app"
+      },
+      "comment": {
+        "placeholder": "Write a comment...",
+        "post": "Post"
+      },
+      "comments": "Comments"
+    }
+  },
+
+  "achievements": {
+    "title": "Achievements",
+    "loading": "Loading achievements...",
+    "progress": "completed",
+    "unlocked": "Unlocked",
+    "empty": "No achievements yet",
+    "rarity": {
+      "common": "Common",
+      "uncommon": "Uncommon",
+      "rare": "Rare",
+      "epic": "Epic",
+      "legendary": "Legendary"
+    },
+    "categories": {
+      "all": "All",
+      "matches": "Matches",
+      "wins": "Wins",
+      "streak": "Streak",
+      "social": "Social",
+      "skill": "Skill",
+      "loyalty": "Loyalty"
+    },
+    "stats": {
+      "matches": "Total Matches",
+      "wins": "Wins",
+      "streak": "Win Streak",
+      "groups": "Groups"
     }
   }
 }

@@ -38,8 +38,8 @@ const HomeScreen = ({ navigation }) => {
               data.type === "chat"
                 ? "info"
                 : data.type === "booking"
-                ? "success"
-                : "info",
+                  ? "success"
+                  : "info",
             text1: data.title,
             text2: data.body,
             position: "top",
@@ -75,7 +75,7 @@ const HomeScreen = ({ navigation }) => {
       color: "#E8FF38",
       borderColor: "#DEDE32",
       route: "SlotListScreen",
-      icon: "time-outline"
+      icon: "time-outline",
     },
     {
       id: 2,
@@ -83,7 +83,7 @@ const HomeScreen = ({ navigation }) => {
       color: "#7EFF4F",
       borderColor: "#00A71F",
       route: "CourtList",
-      icon: "home-outline"
+      icon: "home-outline",
     },
     {
       id: 3,
@@ -91,7 +91,39 @@ const HomeScreen = ({ navigation }) => {
       color: "#5990FF",
       borderColor: "#002687",
       route: "GroupListScreen",
-      icon: "people-outline"
+      icon: "people-outline",
+    },
+    {
+      id: 4,
+      title: t("home.categories.scoreTracking") || "Theo dõi điểm",
+      color: "#FF6B6B",
+      borderColor: "#D32F2F",
+      route: "ScoreTrackingScreen",
+      icon: "tennisball-outline",
+    },
+    {
+      id: 5,
+      title: t("home.categories.tournaments") || "Giải đấu",
+      color: "#AB47BC",
+      borderColor: "#7B1FA2",
+      route: "TournamentListScreen",
+      icon: "trophy-outline",
+    },
+    {
+      id: 6,
+      title: t("home.categories.activity") || "Hoạt động",
+      color: "#FF9800",
+      borderColor: "#E65100",
+      route: "ActivityFeedScreen",
+      icon: "list-outline",
+    },
+    {
+      id: 7,
+      title: t("home.categories.achievements") || "Thành tích",
+      color: "#4CAF50",
+      borderColor: "#2E7D32",
+      route: "AchievementsScreen",
+      icon: "medal-outline",
     },
   ];
 
@@ -124,35 +156,43 @@ const HomeScreen = ({ navigation }) => {
         showsVerticalScrollIndicator={false}
       >
         {/* Categories */}
-        <View style={styles.categoriesContainer}>
-          {categories.map((category) => (
-            <TouchableOpacity
-              key={category.id}
-              style={styles.categoryButton}
-              onPress={() =>
-                category.route ? navigation.navigate(category.route) : null
-              }
-            >
-              <View
-                style={[
-                  styles.categoryCircle,
-                  {
-                    backgroundColor: category.color,
-                    borderColor: category.borderColor,
-                  },
-                ]}
+        <View style={styles.categoriesSection}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.categoriesContainer}
+          >
+            {categories.map((category) => (
+              <TouchableOpacity
+                key={category.id}
+                style={styles.categoryButton}
+                onPress={() =>
+                  category.route ? navigation.navigate(category.route) : null
+                }
               >
-                <Ionicons
-                  name={category.icon}
-                  size={50}
-                  color={AppColors.white}
-                />
-              </View>
-              <Text style={[styles.categoryText, { color: theme.textPrimary }]}>
-                {category.title}
-              </Text>
-            </TouchableOpacity>
-          ))}
+                <View
+                  style={[
+                    styles.categoryCircle,
+                    {
+                      backgroundColor: category.color,
+                      borderColor: category.borderColor,
+                    },
+                  ]}
+                >
+                  <Ionicons
+                    name={category.icon}
+                    size={50}
+                    color={AppColors.white}
+                  />
+                </View>
+                <Text
+                  style={[styles.categoryText, { color: theme.textPrimary }]}
+                >
+                  {category.title}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
         </View>
 
         {/* Nearby Slots */}
@@ -173,11 +213,7 @@ const HomeScreen = ({ navigation }) => {
                     color={AppColors.secondary}
                     style={styles.locationIcon}
                   />
-                  <Text
-                    style={styles.locationText}
-                  >
-                    {loc}
-                  </Text>
+                  <Text style={styles.locationText}>{loc}</Text>
                 </TouchableOpacity>
                 {index < nearbySlots.length - 1 && (
                   <View style={styles.separator} />
@@ -189,9 +225,7 @@ const HomeScreen = ({ navigation }) => {
 
         {/* VIP Slots */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>
-            {t("home.sections.vipSlots")}
-          </Text>
+          <Text style={styles.sectionTitle}>{t("home.sections.vipSlots")}</Text>
           <View style={styles.locationList}>
             {vipSlots.map((loc, index) => (
               <View key={index}>
@@ -205,11 +239,7 @@ const HomeScreen = ({ navigation }) => {
                     color={AppColors.secondary}
                     style={styles.locationIcon}
                   />
-                  <Text
-                    style={styles.locationText}
-                  >
-                    {loc}
-                  </Text>
+                  <Text style={styles.locationText}>{loc}</Text>
                 </TouchableOpacity>
                 {index < vipSlots.length - 1 && (
                   <View style={styles.separator} />
@@ -231,19 +261,21 @@ export default HomeScreen;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: AppColors.white
+    backgroundColor: AppColors.white,
   },
   scrollView: {
-    flex: 1
+    flex: 1,
+  },
+  categoriesSection: {
+    marginBottom: AppSizes.lg,
   },
   categoriesContainer: {
-    flexDirection: "row",
-    justifyContent: "space-around",
     paddingVertical: AppSizes.xl,
     paddingHorizontal: AppSizes.md,
   },
   categoryButton: {
-    alignItems: "center"
+    alignItems: "center",
+    marginRight: AppSizes.lg,
   },
   categoryCircle: {
     width: 85,
@@ -264,7 +296,7 @@ const styles = StyleSheet.create({
   section: {
     marginHorizontal: AppSizes.lg,
     marginBottom: AppSizes.xl,
-    backgroundColor: 'rgba(204, 250, 190, 0.90)',
+    backgroundColor: "rgba(204, 250, 190, 0.90)",
     borderRadius: AppSizes.radiusLg,
     borderWidth: 1,
     borderColor: AppColors.secondary,
@@ -283,7 +315,7 @@ const styles = StyleSheet.create({
     marginBottom: AppSizes.md,
   },
   locationList: {
-    paddingHorizontal: AppSizes.sm
+    paddingHorizontal: AppSizes.sm,
   },
   locationItem: {
     flexDirection: "row",
@@ -291,7 +323,7 @@ const styles = StyleSheet.create({
     paddingVertical: AppSizes.md,
   },
   locationIcon: {
-    marginRight: AppSizes.md
+    marginRight: AppSizes.md,
   },
   locationText: {
     flex: 1,
@@ -303,6 +335,6 @@ const styles = StyleSheet.create({
   separator: {
     height: 1,
     backgroundColor: AppColors.gray300,
-    marginLeft: AppSizes.xxxl + 4
+    marginLeft: AppSizes.xxxl + 4,
   },
 });
