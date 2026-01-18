@@ -18,7 +18,7 @@ export const authService = {
       // Send registration with ONLY publicKey (privateKey stays on device)
       const response = await api.post("/api/auth/register", {
         ...data,
-        publicKey  // Only public key sent to server
+        publicKey, // Only public key sent to server
       });
 
       if (response.data.token) {
@@ -29,11 +29,12 @@ export const authService = {
         const userId = response.data.user.id;
         await AsyncStorage.setItem("user", JSON.stringify(response.data.user));
         await AsyncStorage.setItem("userId", userId);
+        await AsyncStorage.setItem("userPassword", data.password); // Store password for legacy decryption
 
         try {
           await storeUserKeys(userId, publicKey, privateKey, data.password);
-          await AsyncStorage.setItem('@cachedPrivateKey', privateKey);
-          await AsyncStorage.setItem(`@keysInitialized_${userId}`, 'true');
+          await AsyncStorage.setItem("@cachedPrivateKey", privateKey);
+          await AsyncStorage.setItem(`@keysInitialized_${userId}`, "true");
         } catch (cryptoError) {
           console.error("Failed to store keys:", cryptoError);
         }
@@ -52,9 +53,8 @@ export const authService = {
     }
   },
 
-login: async (data) => {
+  login: async (data) => {
     try {
-      // Send login request
       const response = await api.post("/api/auth/login", data);
 
       if (response.data.token) {
@@ -67,6 +67,7 @@ login: async (data) => {
 
         await AsyncStorage.setItem("user", JSON.stringify(response.data.user));
         await AsyncStorage.setItem("userId", userId);
+        await AsyncStorage.setItem("userPassword", data.password); // Store password for legacy decryption
 
         try {
           const oldPrivateKey = await AsyncStorage.getItem("@userPrivateKey");
@@ -74,37 +75,61 @@ login: async (data) => {
 
           if (oldPrivateKey && !hasKeys) {
             if (!publicKey) {
-              const { publicKey: newPublicKey, privateKey: newPrivateKey } = generateKeyPairOnDevice();
-              await storeUserKeys(userId, newPublicKey, newPrivateKey, data.password);
-              await AsyncStorage.setItem('@cachedPrivateKey', newPrivateKey);
-              await AsyncStorage.setItem(`@keysInitialized_${userId}`, 'true');
-              await api.patch("/api/auth/update-public-key", { publicKey: newPublicKey });
+              const { publicKey: newPublicKey, privateKey: newPrivateKey } =
+                generateKeyPairOnDevice();
+              await storeUserKeys(
+                userId,
+                newPublicKey,
+                newPrivateKey,
+                data.password,
+              );
+              await AsyncStorage.setItem("@cachedPrivateKey", newPrivateKey);
+              await AsyncStorage.setItem(`@keysInitialized_${userId}`, "true");
+              await api.patch("/api/auth/update-public-key", {
+                publicKey: newPublicKey,
+              });
             } else {
-              await storeUserKeys(userId, publicKey, oldPrivateKey, data.password);
-              await AsyncStorage.setItem('@cachedPrivateKey', oldPrivateKey);
-              await AsyncStorage.setItem(`@keysInitialized_${userId}`, 'true');
+              await storeUserKeys(
+                userId,
+                publicKey,
+                oldPrivateKey,
+                data.password,
+              );
+              await AsyncStorage.setItem("@cachedPrivateKey", oldPrivateKey);
+              await AsyncStorage.setItem(`@keysInitialized_${userId}`, "true");
             }
             await AsyncStorage.removeItem("@userPrivateKey");
           } else if (oldPrivateKey && hasKeys) {
             await AsyncStorage.removeItem("@userPrivateKey");
             const privateKey = await getUserPrivateKey(userId, data.password);
             if (privateKey) {
-              await AsyncStorage.setItem('@cachedPrivateKey', privateKey);
+              await AsyncStorage.setItem("@cachedPrivateKey", privateKey);
             }
           } else if (!hasKeys) {
-            const { publicKey: newPublicKey, privateKey: newPrivateKey } = generateKeyPairOnDevice();
-            await storeUserKeys(userId, newPublicKey, newPrivateKey, data.password);
-            await AsyncStorage.setItem('@cachedPrivateKey', newPrivateKey);
-            await AsyncStorage.setItem(`@keysInitialized_${userId}`, 'true');
-            await api.patch("/api/auth/update-public-key", { publicKey: newPublicKey });
+            const { publicKey: newPublicKey, privateKey: newPrivateKey } =
+              generateKeyPairOnDevice();
+            await storeUserKeys(
+              userId,
+              newPublicKey,
+              newPrivateKey,
+              data.password,
+            );
+            await AsyncStorage.setItem("@cachedPrivateKey", newPrivateKey);
+            await AsyncStorage.setItem(`@keysInitialized_${userId}`, "true");
+            await api.patch("/api/auth/update-public-key", {
+              publicKey: newPublicKey,
+            });
           } else {
             const privateKey = await getUserPrivateKey(userId, data.password);
             if (privateKey) {
-              await AsyncStorage.setItem('@cachedPrivateKey', privateKey);
+              await AsyncStorage.setItem("@cachedPrivateKey", privateKey);
             }
           }
         } catch (cryptoError) {
-          console.error("Failed to setup/retrieve encryption keys:", cryptoError);
+          console.error(
+            "Failed to setup/retrieve encryption keys:",
+            cryptoError,
+          );
         }
 
         try {
@@ -123,17 +148,20 @@ login: async (data) => {
 
   requestOTP: async (data) => {
     try {
-      const response = await api.post("/api/auth/request-otp", data);  
+      const response = await api.post("/api/auth/request-otp", data);
       return response.data;
     } catch (error) {
-      console.error("Request OTP error:", error.response?.data || error.message);
+      console.error(
+        "Request OTP error:",
+        error.response?.data || error.message,
+      );
       throw error;
     }
   },
 
   verifyOTP: async (data) => {
     try {
-      const response = await api.post("/api/auth/verify-otp", data);  
+      const response = await api.post("/api/auth/verify-otp", data);
       return response.data;
     } catch (error) {
       console.error("Verify OTP error:", error.response?.data || error.message);
@@ -143,10 +171,13 @@ login: async (data) => {
 
   resetPassword: async (data) => {
     try {
-      const response = await api.post("/api/auth/reset-password", data);  
+      const response = await api.post("/api/auth/reset-password", data);
       return response.data;
     } catch (error) {
-      console.error("Reset password error:", error.response?.data || error.message);
+      console.error(
+        "Reset password error:",
+        error.response?.data || error.message,
+      );
       throw error;
     }
   },
@@ -155,33 +186,33 @@ login: async (data) => {
     try {
       // Get userId before clearing storage
       const userId = await AsyncStorage.getItem("userId");
-      
+
       await api.post("/api/auth/logout");
       socketService.disconnect();
       await clearAuthToken();
-      
-      await AsyncStorage.removeItem('@cachedPrivateKey');
-      
+
+      await AsyncStorage.removeItem("@cachedPrivateKey");
+
       return { success: true };
     } catch (error) {
       console.error("Logout error:", error.response?.data || error.message);
       socketService.disconnect();
       await clearAuthToken();
-      
+
       // Clear cached key even on error
       try {
-        await AsyncStorage.removeItem('@cachedPrivateKey');
+        await AsyncStorage.removeItem("@cachedPrivateKey");
       } catch (clearError) {
         console.error("Failed to clear cached key:", clearError);
       }
-      
+
       throw error;
     }
   },
 
   getCurrentUser: async () => {
     try {
-      const response = await api.get("/api/auth/me");  
+      const response = await api.get("/api/auth/me");
 
       if (response.data.user) {
         await AsyncStorage.setItem("user", JSON.stringify(response.data.user));
@@ -189,14 +220,17 @@ login: async (data) => {
 
       return response.data;
     } catch (error) {
-      console.error("Get current user error:", error.response?.data || error.message);
+      console.error(
+        "Get current user error:",
+        error.response?.data || error.message,
+      );
       throw error;
     }
   },
 
   refreshToken: async () => {
     try {
-      const response = await api.post("/api/auth/refresh-token"); 
+      const response = await api.post("/api/auth/refresh-token");
 
       if (response.data.token) {
         await setAuthToken(response.data.token);
@@ -204,7 +238,10 @@ login: async (data) => {
 
       return response.data;
     } catch (error) {
-      console.error("Refresh token error:", error.response?.data || error.message);
+      console.error(
+        "Refresh token error:",
+        error.response?.data || error.message,
+      );
       await clearAuthToken();
       throw error;
     }
@@ -212,7 +249,7 @@ login: async (data) => {
 
   firebaseLogin: async (idToken) => {
     try {
-      const response = await api.post("/api/auth/firebase/login", { idToken });  
+      const response = await api.post("/api/auth/firebase/login", { idToken });
 
       if (response.data.token) {
         await setAuthToken(response.data.token);
@@ -225,14 +262,17 @@ login: async (data) => {
 
       return response.data;
     } catch (error) {
-      console.error("Firebase login error:", error.response?.data || error.message);
+      console.error(
+        "Firebase login error:",
+        error.response?.data || error.message,
+      );
       throw error;
     }
   },
 
   linkFirebaseAccount: async (idToken) => {
     try {
-      const response = await api.post("/api/auth/firebase/link", { idToken }); 
+      const response = await api.post("/api/auth/firebase/link", { idToken });
 
       if (response.data.user) {
         await AsyncStorage.setItem("user", JSON.stringify(response.data.user));
@@ -240,7 +280,10 @@ login: async (data) => {
 
       return response.data;
     } catch (error) {
-      console.error("Link Firebase account error:", error.response?.data || error.message);
+      console.error(
+        "Link Firebase account error:",
+        error.response?.data || error.message,
+      );
       throw error;
     }
   },
