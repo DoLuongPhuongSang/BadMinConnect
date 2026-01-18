@@ -56,3 +56,6 @@ logs/
 *.log
 /android
 /ios
+
+# firebase
+google-services.json
