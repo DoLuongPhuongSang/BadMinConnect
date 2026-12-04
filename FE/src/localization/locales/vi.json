@@ -1,0 +1,838 @@
+{
+  "common": {
+    "loading": "Đang tải...",
+    "notification": "Thông báo",
+    "cancel": "Hủy",
+    "confirm": "Xác nhận",
+    "close": "Đóng",
+    "save": "Lưu",
+    "success": "Thành công",
+    "error": "Lỗi",
+    "ok": "OK"
+  },
+
+  "auth": {
+    "login": {
+      "title": "ĐĂNG NHẬP",
+      "emailLabel": "Địa chỉ email",
+      "emailPlaceholder": "Nhập email...",
+      "passwordLabel": "Mật khẩu",
+      "passwordPlaceholder": "Nhập mật khẩu",
+      "rememberMe": "Ghi nhớ",
+      "forgotPassword": "Quên mật khẩu?",
+      "loginButton": "Đăng nhập",
+      "loginButtonLoading": "Đang đăng nhập...",
+      "orLoginWith": "Hoặc đăng nhập bằng",
+      "google": "Google",
+      "noAccount": "Bạn chưa có tài khoản?",
+      "register": "Đăng ký",
+      "testAPI": "Test API Connection",
+      "loginSuccess": "Đăng nhập thành công!",
+      "loginFailed": "Đăng nhập thất bại. Vui lòng thử lại.",
+      "invalidCredentials": "Email hoặc mật khẩu không chính xác",
+      "apiConnectionError": "Không thể kết nối API"
+    },
+    "register": {
+      "title": "ĐĂNG KÝ",
+      "usernameLabel": "Tên người dùng",
+      "usernamePlaceholder": "Nhập tên người dùng của bạn",
+      "emailLabel": "Địa chỉ email",
+      "emailPlaceholder": "Nhập email ...",
+      "passwordLabel": "Mật khẩu",
+      "passwordPlaceholder": "Nhập mật khẩu",
+      "phoneLabel": "Số điện thoại",
+      "phonePlaceholder": "+84",
+      "dateOfBirthLabel": "Ngày sinh",
+      "genderLabel": "Giới tính",
+      "genderMale": "Nam",
+      "genderFemale": "Nữ",
+      "genderOther": "Khác",
+      "registerButton": "Đăng ký",
+      "registerButtonLoading": "Đang đăng ký...",
+      "hasAccount": "Đã có tài khoản rồi?",
+      "login": "Đăng nhập",
+      "registerSuccess": "Đăng ký tài khoản thành công!",
+      "registerFailed": "Đăng ký thất bại"
+    },
+    "forgotPassword": {
+      "title": "QUÊN MẬT KHẨU",
+      "description": "Để tiếp tục quá trình thiết lập lại mật khẩu, vui lòng nhập email của bạn",
+      "emailPlaceholder": "Nhập email ...",
+      "continueButton": "Tiếp tục",
+      "continueButtonLoading": "Đang gửi...",
+      "backToLogin": "Quay trở lại?",
+      "login": "Đăng nhập",
+      "requestFailed": "Gửi yêu cầu thất bại. Vui lòng thử lại.",
+      "emailNotFound": "Email không tồn tại trong hệ thống"
+    },
+    "otpVerification": {
+      "title": "XÁC THỰC OTP",
+      "description": "Chúng tôi đã gửi mã OTP gồm 6 chữ số đến email:",
+      "otpPlaceholder": "Nhập mã OTP (6 chữ số)",
+      "timerText": "Mã OTP sẽ hết hạn sau:",
+      "verifyButton": "Xác thực",
+      "verifyButtonLoading": "Đang xác thực...",
+      "didNotReceive": "Không nhận được mã?",
+      "resend": "Gửi lại",
+      "waitToResend": "Vui lòng chờ {{time}} để gửi lại",
+      "backToLogin": "Quay trở lại?",
+      "login": "Đăng nhập",
+      "verifySuccess": "Xác thực OTP thành công!",
+      "verifyFailed": "Xác thực OTP thất bại. Vui lòng thử lại.",
+      "invalidOTP": "Mã OTP không đúng hoặc đã hết hạn",
+      "resendSuccess": "Mã OTP mới đã được gửi đến email của bạn",
+      "resendFailed": "Không thể gửi lại OTP. Vui lòng thử lại sau."
+    },
+    "resetPassword": {
+      "title": "ĐẶT LẠI MẬT KHẨU",
+      "description": "Vui lòng nhập mật khẩu mới cho tài khoản của bạn",
+      "emailLabel": "Email:",
+      "newPasswordLabel": "Mật khẩu mới",
+      "newPasswordPlaceholder": "Nhập mật khẩu mới",
+      "confirmPasswordLabel": "Xác nhận mật khẩu",
+      "confirmPasswordPlaceholder": "Nhập lại mật khẩu mới",
+      "requirementsTitle": "Mật khẩu phải có:",
+      "requirement1": "Ít nhất 6 ký tự",
+      "requirement2": "Chứa chữ hoa (A-Z)",
+      "requirement3": "Chứa chữ thường (a-z)",
+      "requirement4": "Chứa số (0-9)",
+      "resetButton": "Đặt lại mật khẩu",
+      "resetButtonLoading": "Đang xử lý...",
+      "backToLogin": "Quay trở lại?",
+      "login": "Đăng nhập",
+      "resetSuccess": "Mật khẩu đã được đặt lại thành công! Vui lòng đăng nhập lại.",
+      "resetFailed": "Đặt lại mật khẩu thất bại. Vui lòng thử lại.",
+      "invalidToken": "Token không hợp lệ hoặc đã hết hạn"
+    },
+    "validation": {
+      "emailRequired": "Email là bắt buộc",
+      "emailInvalid": "Email không hợp lệ",
+      "passwordRequired": "Mật khẩu là bắt buộc",
+      "passwordMinLength": "Mật khẩu phải có ít nhất 6 ký tự",
+      "passwordMaxLength": "Mật khẩu không được quá 100 ký tự",
+      "passwordComplexity": "Mật khẩu phải có chữ hoa, chữ thường và số",
+      "usernameRequired": "Tên người dùng là bắt buộc",
+      "usernameMinLength": "Tên người dùng phải có ít nhất 3 ký tự",
+      "usernameMaxLength": "Tên người dùng không được quá 50 ký tự",
+      "phoneRequired": "Số điện thoại là bắt buộc",
+      "phoneInvalid": "Số điện thoại không hợp lệ",
+      "genderRequired": "Vui lòng chọn giới tính",
+      "newPasswordRequired": "Mật khẩu mới là bắt buộc",
+      "confirmPasswordRequired": "Vui lòng xác nhận mật khẩu",
+      "confirmPasswordMismatch": "Mật khẩu xác nhận không khớp",
+      "otpRequired": "Vui lòng nhập mã OTP",
+      "otpInvalid": "Mã OTP phải là 6 chữ số"
+    }
+  },
+
+  "profile": {
+    "defaultUser": "Người dùng",
+
+    "stats": {
+      "bookedCourts": "Sân đã đặt",
+      "matches": "Trận đấu",
+      "friends": "Bạn bè"
+    },
+
+    "sections": {
+      "account": "Tài khoản",
+      "settings": "Cài đặt",
+      "other": "Khác"
+    },
+
+    "account": {
+      "editProfile": "Chỉnh sửa thông tin",
+      "changePassword": "Đổi mật khẩu"
+    },
+
+    "settings": {
+      "darkMode": "Chế độ tối",
+      "notifications": "Thông báo",
+      "language": "Ngôn ngữ",
+
+      "darkModeNotice": "Chế độ {{mode}} sẽ được áp dụng sau khi khởi động lại app",
+      "languageNotice": "Ngôn ngữ sẽ được áp dụng sau khi khởi động lại app"
+    },
+
+    "languages": {
+      "vi": "Tiếng Việt",
+      "en": "English"
+    },
+
+    "other": {
+      "security": "Bảo mật & Quyền riêng tư",
+      "help": "Trợ giúp & Hỗ trợ",
+      "about": "Về BadminConnect",
+      "aboutContent": "Version 1.0.0\nE2EE Chat Application",
+      "achievements": "Thành tích"
+    },
+
+    "logout": {
+      "title": "Đăng xuất",
+      "message": "Bạn có chắc chắn muốn đăng xuất?",
+      "button": "Đăng xuất"
+    },
+
+    "footer": {
+      "version": "BadminConnect v1.0.0",
+      "copyright": "© 2024 All rights reserved"
+    },
+
+    "languageModal": {
+      "title": "Chọn ngôn ngữ"
+    }
+  },
+
+  "home": {
+    "title": "BadMinConnect",
+    "categories": {
+      "walkinSlots": "Slot vãng lai",
+      "courts": "Sân cầu lông",
+      "groups": "Nhóm cầu lông",
+      "scoreTracking": "Theo dõi điểm",
+      "tournaments": "Giải đấu",
+      "activity": "Hoạt động",
+      "achievements": "Thành tích"
+    },
+    "sections": {
+      "nearbySlots": "Slot vãng lai sân ở gần",
+      "vipSlots": "Slot đăng tin VIP"
+    },
+    "buttons": {
+      "courtsList": "Danh sách sân",
+      "groupsList": "Danh sách nhóm"
+    }
+  },
+
+  "notifications": {
+    "title": "Thông báo",
+    "empty": "Chưa có thông báo nào"
+  },
+
+  "editProfile": {
+    "title": "Chỉnh sửa thông tin",
+    "avatar": {
+      "tapToChange": "Nhấn để thay đổi ảnh đại diện",
+      "uploadError": "Không thể tải ảnh lên. Vui lòng thử lại.",
+      "permissionDenied": "Bạn cần cấp quyền truy cập thư viện ảnh!"
+    },
+    "labels": {
+      "fullName": "Họ và tên",
+      "username": "Tên người dùng",
+      "phone": "Số điện thoại",
+      "email": "Email",
+      "badmintonLevel": "Trình độ cầu lông"
+    },
+    "placeholders": {
+      "fullName": "Nhập họ và tên của bạn",
+      "username": "Nhập tên người dùng của bạn",
+      "phone": "+84",
+      "email": "email@example.com",
+      "selectLevel": "Chọn trình độ cầu lông"
+    },
+    "badmintonLevels": {
+      "beginner": "Mới bắt đầu",
+      "intermediate": "Trung bình",
+      "good": "Khá",
+      "excellent": "Giỏi",
+      "professional": "Chuyên nghiệp"
+    },
+    "levelModal": {
+      "title": "Chọn trình độ"
+    },
+    "buttons": {
+      "save": "Lưu thay đổi",
+      "saving": "Đang lưu..."
+    },
+    "validation": {
+      "fullNameRequired": "Họ và tên là bắt buộc",
+      "fullNameMinLength": "Họ và tên phải có ít nhất 3 ký tự",
+      "fullNameMaxLength": "Họ và tên không được quá 100 ký tự",
+      "usernameRequired": "Tên người dùng là bắt buộc",
+      "usernameMinLength": "Tên người dùng phải có ít nhất 3 ký tự",
+      "usernameMaxLength": "Tên người dùng không được quá 50 ký tự",
+      "phoneInvalid": "Số điện thoại không hợp lệ",
+      "levelRequired": "Vui lòng chọn trình độ cầu lông"
+    },
+    "messages": {
+      "updateSuccess": "Cập nhật thông tin thành công!",
+      "updateFailed": "Không thể cập nhật thông tin. Vui lòng thử lại.",
+      "loadFailed": "Không thể tải thông tin người dùng"
+    }
+  },
+
+  "courtList": {
+    "title": "Danh sách sân cầu lông",
+    "loading": "Đang tải danh sách sân...",
+    "search": {
+      "placeholder": "Tìm tên sân, địa chỉ..."
+    },
+    "contact": "Liên hệ",
+    "perHour": "/giờ",
+    "courts": "sân",
+    "rating": "N/A",
+    "courtType": {
+      "indoor": "Trong nhà",
+      "outdoor": "Ngoài trời"
+    },
+    "filter": {
+      "button": "Bộ lọc",
+      "title": "Bộ lọc tìm kiếm",
+      "priceRange": "Khoảng giá",
+      "courtType": "Loại sân",
+      "sortBy": "Sắp xếp",
+      "all": "Tất cả",
+      "priceOptions": {
+        "all": "Tất cả",
+        "under100k": "Dưới 100.000đ",
+        "100kTo200k": "100.000đ - 200.000đ",
+        "over200k": "Trên 200.000đ"
+      },
+      "typeOptions": {
+        "all": "Tất cả",
+        "indoor": "Trong nhà",
+        "outdoor": "Ngoài trời"
+      },
+      "sortOptions": {
+        "rating": "Đánh giá cao nhất",
+        "priceLow": "Giá thấp nhất",
+        "priceHigh": "Giá cao nhất",
+        "nearest": "Gần nhất"
+      },
+      "reset": "Đặt lại",
+      "apply": "Áp dụng"
+    },
+    "empty": {
+      "title": "Không có sân cầu lông nào",
+      "subtitle": "Vui lòng thử lại sau"
+    },
+    "featured": {
+      "title": "Sân nổi bật"
+    },
+    "noResults": {
+      "title": "Không tìm thấy sân phù hợp",
+      "subtitle": "Thử điều chỉnh bộ lọc"
+    },
+    "error": {
+      "load": "Không thể tải danh sách sân. Vui lòng thử lại.",
+      "loadWithNetwork": "Không thể tải danh sách sân. Vui lòng kiểm tra kết nối mạng và thử lại.",
+      "retry": "Thử lại"
+    }
+  },
+
+  "courtDetail": {
+    "loading": "Đang tải thông tin sân...",
+    "contact": "Liên hệ",
+    "perHour": "/giờ",
+    "noInfo": "Không có thông tin",
+    "closed": "Đóng cửa",
+    "rating": "N/A",
+    "reviews": "đánh giá",
+    "courts": "sân",
+    "weekDays": {
+      "sunday": "CN",
+      "monday": "T2",
+      "tuesday": "T3",
+      "wednesday": "T4",
+      "thursday": "T5",
+      "friday": "T6",
+      "saturday": "T7"
+    },
+    "courtType": {
+      "indoor": "Trong nhà",
+      "outdoor": "Ngoài trời"
+    },
+    "labels": {
+      "price": "Giá:",
+      "type": "Loại:",
+      "courts": "Sân:",
+      "hours": "Giờ mở cửa:",
+      "phone": "Điện thoại:"
+    },
+    "sections": {
+      "amenities": "Tiện ích",
+      "description": "Mô tả",
+      "owner": "Người quản lý"
+    },
+    "bookButton": "Đặt sân",
+    "error": {
+      "load": "Không thể tải thông tin sân",
+      "loadAlert": "Không thể tải thông tin sân. Vui lòng thử lại.",
+      "notFound": "Không tìm thấy thông tin sân",
+      "retry": "Thử lại",
+      "back": "Quay lại"
+    }
+  },
+
+  "slotList": {
+    "title": "Danh sách Slot",
+    "noName": "Slot không tên",
+    "noAddress": "Không xác định",
+    "perPerson": "/người"
+  },
+
+  "slotDetail": {
+    "title": "Chi tiết Slot",
+    "unknown": "Không rõ",
+    "noPhone": "Không có số điện thoại",
+    "noLocation": "Không có địa điểm",
+    "noDescription": "Không có mô tả.",
+    "notFound": "Không tìm thấy slot",
+    "perPerson": "/người",
+    "labels": {
+      "organizer": "Người tổ chức",
+      "location": "Địa điểm",
+      "time": "Thời gian",
+      "price": "Giá",
+      "description": "Mô tả"
+    },
+    "sections": {
+      "nearbySlots": "Slot ở gần bạn",
+      "vipSlots": "Slot VIP nổi bật"
+    },
+    "buttons": {
+      "message": "Nhắn tin",
+      "contact": "Liên hệ",
+      "register": "Đăng ký tham gia"
+    },
+    "alerts": {
+      "noPhone": "Người tổ chức chưa cung cấp số điện thoại"
+    }
+  },
+
+  "payment": {
+    "title": "Xác nhận đặt sân",
+    "subtitle": "Vui lòng kiểm tra thông tin trước khi thanh toán",
+    "defaultCourtName": "Sân cầu lông",
+    "labels": {
+      "courtName": "Tên sân:",
+      "time": "Thời gian:",
+      "duration": "Thời lượng:",
+      "quantity": "Số lượng:",
+      "unitPrice": "Đơn giá:",
+      "total": "Tổng cộng:",
+      "perPerson": "/ người"
+    },
+    "time": {
+      "placeholder": "Nhấn để chọn ngày & giờ",
+      "hours": "giờ",
+      "minutes": "phút",
+      "perHour": "/ giờ"
+    },
+    "paymentMethods": {
+      "title": "Phương thức thanh toán",
+      "momo": "Ví Momo",
+      "zalopay": "ZaloPay",
+      "cash": "Thanh toán tại sân"
+    },
+    "buttons": {
+      "processing": "Đang xử lý...",
+      "confirm": "Xác nhận thanh toán",
+      "pay": "Thanh toán"
+    },
+    "alerts": {
+      "missingInfo": {
+        "title": "Thiếu thông tin",
+        "message": "Vui lòng chọn ngày và giờ đặt sân trước khi thanh toán!",
+        "button": "OK"
+      },
+      "missingCourtSlot": {
+        "title": "Lỗi",
+        "message": "Thiếu thông tin sân hoặc slot. Vui lòng thử lại.",
+        "button": "OK"
+      },
+      "success": {
+        "title": "Đặt sân thành công!",
+        "pending": "Đặt sân đang chờ thanh toán",
+        "courtLabel": "Sân:",
+        "dateLabel": "Ngày:",
+        "timeLabel": "Thời gian:",
+        "durationLabel": "Thời lượng:",
+        "totalLabel": "Tổng tiền:",
+        "methodLabel": "Phương thức:",
+        "statusLabel": "Trạng thái:",
+        "paid": "Đã thanh toán",
+        "pendingStatus": "Chờ thanh toán",
+        "confirmed": "Đã xác nhận",
+        "viewDetails": "Xem chi tiết",
+        "close": "Đóng"
+      },
+      "error": {
+        "title": "Lỗi",
+        "message": "Có lỗi xảy ra khi tạo booking. Vui lòng thử lại.",
+        "genericMessage": "Có lỗi xảy ra. Vui lòng thử lại.",
+        "retry": "Thử lại",
+        "close": "Đóng"
+      }
+    }
+  },
+  "groupList": {
+    "title": "Nhóm cầu lông",
+    "tabs": {
+      "all": "Tất cả",
+      "my": "Của tôi",
+      "pending": "Chờ duyệt"
+    },
+    "card": {
+      "members": "thành viên",
+      "join": "Tham gia",
+      "joined": "Đã tham gia",
+      "pending": "Chờ duyệt"
+    },
+    "modal": {
+      "location": "Địa điểm:",
+      "level": "Trình độ:",
+      "members": "Thành viên:",
+      "people": "người",
+      "description": "Mô tả",
+      "admins": "Quản trị viên",
+      "joinRequest": "Gửi yêu cầu tham gia",
+      "pendingMessage": "Đang chờ admin duyệt yêu cầu...",
+      "cancelRequest": "Hủy yêu cầu",
+      "chatGroup": "Chat nhóm",
+      "viewMembers": "Xem thành viên",
+      "groupSettings": "Cài đặt nhóm",
+      "leaveGroup": "Rời nhóm"
+    },
+    "search": {
+      "placeholder": "Tìm kiếm nhóm hoặc địa điểm..."
+    },
+    "levels": {
+      "all": "Tất cả",
+      "beginner": "Mới bắt đầu",
+      "intermediate": "Trung bình",
+      "good": "Khá",
+      "excellent": "Giỏi",
+      "professional": "Chuyên nghiệp"
+    },
+    "sort": {
+      "members": "Nhiều thành viên nhất",
+      "newest": "Mới nhất"
+    },
+    "loading": "Đang tải danh sách nhóm...",
+    "error": {
+      "load": "Không thể tải danh sách nhóm",
+      "join": "Không thể tham gia nhóm",
+      "leave": "Không thể rời nhóm",
+      "cancel": "Không thể hủy yêu cầu",
+      "create": "Không thể tạo nhóm",
+      "retry": "Thử lại"
+    },
+    "alerts": {
+      "joinSuccess": "Bạn đã tham gia nhóm!",
+      "leaveTitle": "Rời khỏi nhóm",
+      "leaveMessage": "Bạn có chắc chắn muốn rời khỏi nhóm \"{groupName}\"?",
+      "leaveConfirm": "Rời nhóm",
+      "cancelRequestTitle": "Hủy yêu cầu tham gia",
+      "cancelRequestMessage": "Bạn có chắc chắn muốn hủy yêu cầu tham gia nhóm \"{groupName}\"?",
+      "cancelRequestConfirm": "Hủy yêu cầu",
+      "cancel": "Hủy",
+      "no": "Không",
+      "createSuccess": "Tạo nhóm mới thành công!"
+    },
+    "empty": {
+      "my": "Bạn chưa tham gia nhóm nào",
+      "mySubtext": "Khám phá các nhóm ở tab \"Tất cả\"",
+      "pending": "Không có yêu cầu nào đang chờ duyệt",
+      "pendingSubtext": "Gửi yêu cầu tham gia nhóm để hiển thị ở đây",
+      "all": "Chưa có nhóm nào",
+      "allSubtext": "Hãy tạo nhóm mới để bắt đầu"
+    }
+  },
+  "createGroup": {
+    "title": "Tạo nhóm mới",
+    "labels": {
+      "groupName": "Tên nhóm",
+      "location": "Địa điểm",
+      "level": "Trình độ",
+      "description": "Mô tả"
+    },
+    "placeholders": {
+      "groupName": "Nhập tên nhóm",
+      "location": "Nhập địa điểm",
+      "description": "Nhập mô tả về nhóm (tùy chọn)",
+      "addImage": "Thêm ảnh nhóm"
+    },
+    "buttons": {
+      "creating": "Đang tạo...",
+      "create": "Tạo nhóm"
+    },
+    "charCount": "ký tự",
+    "validation": {
+      "nameRequired": "Vui lòng nhập tên nhóm",
+      "nameMinLength": "Tên nhóm phải có ít nhất 3 ký tự",
+      "nameMaxLength": "Tên nhóm không được quá 100 ký tự",
+      "locationRequired": "Vui lòng nhập địa điểm",
+      "descriptionMaxLength": "Mô tả không được quá 500 ký tự"
+    },
+    "alerts": {
+      "permissionDenied": "Bạn cần cấp quyền truy cập thư viện ảnh!",
+      "uploadError": "Không thể tải ảnh lên. Vui lòng thử lại.",
+      "success": "Tạo nhóm mới thành công!",
+      "error": "Không thể tạo nhóm. Vui lòng thử lại."
+    }
+  },
+  "groupChat": {
+    "memberCount": "thành viên",
+    "loading": "Đang tải tin nhắn...",
+    "empty": {
+      "title": "Chưa có tin nhắn nào",
+      "subtitle": "Hãy gửi tin nhắn đầu tiên!"
+    },
+    "typing": "Có người đang nhập...",
+    "input": {
+      "placeholder": "Nhập tin nhắn..."
+    },
+    "bookCourt": "Đặt sân ngay",
+    "error": {
+      "noConversation": "Không tìm thấy conversation cho nhóm này",
+      "noConversationSubtext": "Vui lòng thử tạo lại nhóm hoặc liên hệ quản trị viên",
+      "back": "Quay lại"
+    }
+  },
+  "groupMembers": {
+    "title": "Thành viên",
+    "stats": {
+      "total": "Thành viên",
+      "admins": "Admin",
+      "members": "Member"
+    },
+    "search": {
+      "placeholder": "Tìm kiếm thành viên..."
+    },
+    "filters": {
+      "all": "Tất cả",
+      "admin": "Admin",
+      "member": "Member"
+    },
+    "badges": {
+      "owner": "Nhóm trưởng",
+      "admin": "Admin",
+      "you": "(Bạn)"
+    },
+    "actions": {
+      "promote": "Admin",
+      "demote": "Hạ cấp",
+      "kick": "Kick"
+    },
+    "alerts": {
+      "kickTitle": "Kick thành viên",
+      "kickMessage": "Bạn có chắc chắn muốn kick {userName} khỏi nhóm?\n\nThành viên sẽ bị xóa khỏi nhóm và không thể truy cập chat nhóm.",
+      "kickConfirm": "Kick",
+      "kickSuccess": "Đã kick {userName} khỏi nhóm",
+      "kickError": "Không thể kick thành viên",
+      "promoteTitle": "Thăng cấp admin",
+      "promoteMessage": "Bạn có chắc chắn muốn thăng {userName} lên admin?\n\nAdmin có quyền:\n• Chỉnh sửa thông tin nhóm\n• Kick thành viên\n• Quản lý nhóm",
+      "promoteConfirm": "Thăng cấp",
+      "promoteSuccess": "{userName} đã được thăng cấp lên admin",
+      "promoteError": "Không thể thăng cấp",
+      "demoteTitle": "Hạ cấp admin",
+      "demoteMessage": "Bạn có chắc chắn muốn hạ {userName} xuống thành viên?\n\nAdmin sẽ mất tất cả quyền quản lý nhóm.",
+      "demoteConfirm": "Hạ cấp",
+      "demoteSuccess": "{userName} đã được hạ cấp xuống thành viên",
+      "demoteError": "Không thể hạ cấp",
+      "chatError": "Không thể tạo cuộc trò chuyện",
+      "cancel": "Hủy"
+    },
+    "loading": "Đang tải danh sách...",
+    "loadError": "Không thể tải danh sách thành viên",
+    "creating": "Đang tạo cuộc trò chuyện...",
+    "empty": {
+      "search": "Không tìm thấy thành viên",
+      "searchSubtext": "Thử tìm kiếm với từ khóa khác",
+      "noMembers": "Chưa có thành viên nào"
+    }
+  },
+  "groupSettings": {
+    "title": "Cài đặt nhóm",
+    "labels": {
+      "groupName": "Tên nhóm",
+      "location": "Địa điểm",
+      "level": "Trình độ",
+      "description": "Mô tả"
+    },
+    "placeholders": {
+      "groupName": "Nhập tên nhóm",
+      "location": "Nhập địa điểm",
+      "description": "Nhập mô tả về nhóm",
+      "addImage": "Thêm ảnh nhóm"
+    },
+    "buttons": {
+      "saving": "Đang lưu...",
+      "save": "Lưu thay đổi",
+      "delete": "Xóa nhóm"
+    },
+    "charCount": "ký tự",
+    "validation": {
+      "nameRequired": "Vui lòng nhập tên nhóm",
+      "nameMinLength": "Tên nhóm phải có ít nhất 3 ký tự",
+      "nameMaxLength": "Tên nhóm không được quá 100 ký tự",
+      "locationRequired": "Vui lòng nhập địa điểm",
+      "descriptionMaxLength": "Mô tả không được quá 500 ký tự"
+    },
+    "alerts": {
+      "permissionDenied": "Bạn cần cấp quyền truy cập thư viện ảnh!",
+      "uploadError": "Không thể tải ảnh lên. Vui lòng thử lại.",
+      "updateSuccess": "Cập nhật thông tin nhóm thành công!",
+      "updateError": "Không thể cập nhật nhóm. Vui lòng thử lại.",
+      "deleteTitle": "Xóa nhóm",
+      "deleteMessage": "Bạn có chắc chắn muốn xóa nhóm này? Hành động này không thể hoàn tác!",
+      "deleteConfirm": "Xóa",
+      "deleteSuccess": "Đã xóa nhóm",
+      "deleteError": "Không thể xóa nhóm",
+      "cancel": "Hủy"
+    }
+  },
+  "playerList": {
+    "title": "Danh sách người chơi",
+    "search": {
+      "placeholder": "Tìm kiếm theo tên hoặc email..."
+    },
+    "level": {
+      "unknown": "Không xác định",
+      "unranked": "Chưa xếp loại"
+    },
+    "loading": "Đang tải...",
+    "creating": "Đang tạo cuộc trò chuyện...",
+    "empty": {
+      "search": "Không tìm thấy người chơi",
+      "searchSubtext": "Thử tìm kiếm với từ khóa khác",
+      "noPlayers": "Chưa có người chơi",
+      "noPlayersSubtext": "Hãy mời bạn bè tham gia"
+    }
+  },
+
+  "scoreTracking": {
+    "title": "Theo dõi điểm",
+    "set": "Set",
+    "points": "Điểm",
+    "setScores": "Tỷ số các set",
+    "wins": "thắng",
+    "reset": {
+      "title": "Đặt lại trận đấu",
+      "message": "Bạn có chắc muốn đặt lại toàn bộ trận đấu?"
+    },
+    "finish": {
+      "title": "Kết thúc trận đấu",
+      "message": "Bạn có chắc muốn kết thúc trận đấu sớm?"
+    },
+    "resetButton": "Đặt lại",
+    "finishButton": "Kết thúc",
+    "switchServer": "Đổi người phát",
+    "done": "Hoàn thành",
+    "justNow": "Vừa xong",
+    "time": {
+      "minutes": "phút",
+      "hours": "giờ",
+      "days": "ngày"
+    },
+    "activity": {
+      "justNow": "Vừa xong"
+    }
+  },
+
+  "tournament": {
+    "title": "Giải đấu",
+    "organizer": "Tổ chức bởi",
+    "players": "người chơi",
+    "status": {
+      "upcoming": "Sắp diễn ra",
+      "ongoing": "Đang diễn ra",
+      "completed": "Đã kết thúc",
+      "unknown": "Không xác định"
+    },
+    "type": {
+      "singleElimination": "Loại trực tiếp",
+      "roundRobin": "Vòng tròn",
+      "league": "Giải đấu"
+    },
+    "join": "Tham gia",
+    "view": "Xem",
+    "results": "Kết quả",
+    "loading": "Đang tải giải đấu...",
+    "empty": {
+      "title": "Chưa có giải đấu nào",
+      "subtitle": "Hãy tạo giải đấu đầu tiên"
+    },
+    "error": "Không thể tải giải đấu",
+    "create": "Tạo giải đấu",
+    "filter": {
+      "all": "Tất cả",
+      "upcoming": "Sắp diễn ra",
+      "ongoing": "Đang diễn ra",
+      "completed": "Đã kết thúc"
+    },
+    "prize": "Giải thưởng",
+    "noPrize": "Chưa công bố",
+    "developingTitle": "Đang phát triển",
+    "developingMessage": "Tính năng tạo giải đấu đang được phát triển."
+  },
+
+  "activity": {
+    "title": "Hoạt động",
+    "loading": "Đang tải hoạt động...",
+    "empty": {
+      "title": "Chưa có hoạt động nào",
+      "subtitle": "Hoạt động của bạn và bạn bè sẽ xuất hiện ở đây"
+    },
+    "filter": {
+      "all": "Tất cả",
+      "matches": "Trận đấu",
+      "tournaments": "Giải đấu",
+      "achievements": "Thành tích",
+      "social": "Xã hội"
+    },
+    "justNow": "Vừa xong",
+    "like": "Thích",
+    "comment": "Bình luận",
+    "share": "Chia sẻ",
+    "social": {
+      "like": "Thích",
+      "comment": "Bình luận",
+      "share": "Chia sẻ",
+      "reply": "Trả lời",
+      "replies": "phản hồi",
+      "share": {
+        "title": "Chia sẻ",
+        "message": "Chọn cách chia sẻ",
+        "copyLink": "Sao chép liên kết",
+        "shareApp": "Chia sẻ qua app"
+      },
+      "comment": {
+        "placeholder": "Viết bình luận...",
+        "post": "Đăng"
+      },
+      "comments": "Bình luận"
+    }
+  },
+
+  "achievements": {
+    "title": "Thành tích",
+    "loading": "Đang tải thành tích...",
+    "progress": "hoàn thành",
+    "unlocked": "Đã mở khóa",
+    "empty": "Chưa có thành tích nào",
+    "rarity": {
+      "common": "Thường",
+      "uncommon": "Không phổ biến",
+      "rare": "Hiếm",
+      "epic": "Huyền thoại",
+      "legendary": "Truyền thuyết"
+    },
+    "categories": {
+      "all": "Tất cả",
+      "matches": "Trận đấu",
+      "wins": "Chiến thắng",
+      "streak": "Chuỗi thắng",
+      "social": "Xã hội",
+      "skill": "Kỹ năng",
+      "loyalty": "Trung thành"
+    },
+    "stats": {
+      "matches": "Tổng trận",
+      "wins": "Thắng",
+      "streak": "Chuỗi thắng",
+      "groups": "Nhóm"
+    }
+  }
+}

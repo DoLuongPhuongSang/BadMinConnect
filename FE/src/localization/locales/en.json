@@ -1,0 +1,853 @@
+{
+  "common": {
+    "loading": "Loading...",
+    "notification": "Notification",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "close": "Close",
+    "save": "Save",
+    "success": "Success",
+    "error": "Error",
+    "ok": "OK"
+  },
+
+  "auth": {
+    "login": {
+      "title": "LOGIN",
+      "emailLabel": "Email address",
+      "emailPlaceholder": "Enter email...",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "Enter password",
+      "rememberMe": "Remember me",
+      "forgotPassword": "Forgot password?",
+      "loginButton": "Login",
+      "loginButtonLoading": "Logging in...",
+      "orLoginWith": "Or login with",
+      "google": "Google",
+      "noAccount": "Don't have an account?",
+      "register": "Register",
+      "testAPI": "Test API Connection",
+      "loginSuccess": "Login successful!",
+      "loginFailed": "Login failed. Please try again.",
+      "invalidCredentials": "Invalid email or password",
+      "apiConnectionError": "Cannot connect to API"
+    },
+    "register": {
+      "title": "REGISTER",
+      "usernameLabel": "Username",
+      "usernamePlaceholder": "Enter your username",
+      "emailLabel": "Email address",
+      "emailPlaceholder": "Enter email...",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "Enter password",
+      "phoneLabel": "Phone number",
+      "phonePlaceholder": "+84",
+      "dateOfBirthLabel": "Date of birth",
+      "genderLabel": "Gender",
+      "genderMale": "Male",
+      "genderFemale": "Female",
+      "genderOther": "Other",
+      "registerButton": "Register",
+      "registerButtonLoading": "Registering...",
+      "hasAccount": "Already have an account?",
+      "login": "Login",
+      "registerSuccess": "Registration successful!",
+      "registerFailed": "Registration failed"
+    },
+    "forgotPassword": {
+      "title": "FORGOT PASSWORD",
+      "description": "To continue the password reset process, please enter your email",
+      "emailPlaceholder": "Enter email...",
+      "continueButton": "Continue",
+      "continueButtonLoading": "Sending...",
+      "backToLogin": "Go back?",
+      "login": "Login",
+      "requestFailed": "Request failed. Please try again.",
+      "emailNotFound": "Email not found in system"
+    },
+    "otpVerification": {
+      "title": "OTP VERIFICATION",
+      "description": "We have sent a 6-digit OTP code to email:",
+      "otpPlaceholder": "Enter OTP code (6 digits)",
+      "timerText": "OTP code will expire in:",
+      "verifyButton": "Verify",
+      "verifyButtonLoading": "Verifying...",
+      "didNotReceive": "Didn't receive code?",
+      "resend": "Resend",
+      "waitToResend": "Please wait {{time}} to resend",
+      "backToLogin": "Go back?",
+      "login": "Login",
+      "verifySuccess": "OTP verification successful!",
+      "verifyFailed": "OTP verification failed. Please try again.",
+      "invalidOTP": "Invalid or expired OTP code",
+      "resendSuccess": "New OTP code has been sent to your email",
+      "resendFailed": "Cannot resend OTP. Please try again later."
+    },
+    "resetPassword": {
+      "title": "RESET PASSWORD",
+      "description": "Please enter a new password for your account",
+      "emailLabel": "Email:",
+      "newPasswordLabel": "New password",
+      "newPasswordPlaceholder": "Enter new password",
+      "confirmPasswordLabel": "Confirm password",
+      "confirmPasswordPlaceholder": "Re-enter new password",
+      "requirementsTitle": "Password must have:",
+      "requirement1": "At least 6 characters",
+      "requirement2": "Contains uppercase letter (A-Z)",
+      "requirement3": "Contains lowercase letter (a-z)",
+      "requirement4": "Contains number (0-9)",
+      "resetButton": "Reset password",
+      "resetButtonLoading": "Processing...",
+      "backToLogin": "Go back?",
+      "login": "Login",
+      "resetSuccess": "Password has been reset successfully! Please login again.",
+      "resetFailed": "Password reset failed. Please try again.",
+      "invalidToken": "Invalid or expired token"
+    },
+    "validation": {
+      "emailRequired": "Email is required",
+      "emailInvalid": "Invalid email",
+      "passwordRequired": "Password is required",
+      "passwordMinLength": "Password must be at least 6 characters",
+      "passwordMaxLength": "Password must not exceed 100 characters",
+      "passwordComplexity": "Password must contain uppercase, lowercase and numbers",
+      "usernameRequired": "Username is required",
+      "usernameMinLength": "Username must be at least 3 characters",
+      "usernameMaxLength": "Username must not exceed 50 characters",
+      "phoneRequired": "Phone number is required",
+      "phoneInvalid": "Invalid phone number",
+      "genderRequired": "Please select gender",
+      "newPasswordRequired": "New password is required",
+      "confirmPasswordRequired": "Please confirm password",
+      "confirmPasswordMismatch": "Passwords do not match",
+      "otpRequired": "Please enter OTP code",
+      "otpInvalid": "OTP code must be 6 digits"
+    }
+  },
+
+  "profile": {
+    "defaultUser": "User",
+
+    "stats": {
+      "bookedCourts": "Booked Courts",
+      "matches": "Matches",
+      "friends": "Friends"
+    },
+
+    "sections": {
+      "account": "Account",
+      "settings": "Settings",
+      "other": "Other"
+    },
+
+    "account": {
+      "editProfile": "Edit Profile",
+      "changePassword": "Change Password"
+    },
+
+    "settings": {
+      "darkMode": "Dark Mode",
+      "notifications": "Notifications",
+      "language": "Language",
+
+      "darkModeNotice": "{{mode}} mode will be applied after app restart",
+      "languageNotice": "Language will be applied after app restart"
+    },
+
+    "languages": {
+      "vi": "Vietnamese",
+      "en": "English"
+    },
+
+    "other": {
+      "security": "Security & Privacy",
+      "help": "Help & Support",
+      "about": "About BadminConnect",
+      "aboutContent": "Version 1.0.0\nE2EE Chat Application",
+      "achievements": "Achievements"
+    },
+
+    "logout": {
+      "title": "Logout",
+      "message": "Are you sure you want to logout?",
+      "button": "Logout"
+    },
+
+    "footer": {
+      "version": "BadminConnect v1.0.0",
+      "copyright": "© 2024 All rights reserved"
+    },
+
+    "languageModal": {
+      "title": "Select Language"
+    }
+  },
+
+  "home": {
+    "title": "BadMinConnect",
+    "categories": {
+      "walkinSlots": "Walk-in Slots",
+      "courts": "Badminton Courts",
+      "groups": "Badminton Groups",
+      "scoreTracking": "Score Tracking",
+      "tournaments": "Tournaments",
+      "activity": "Activity",
+      "achievements": "Achievements"
+    },
+    "sections": {
+      "nearbySlots": "Nearby Walk-in Slots",
+      "vipSlots": "VIP Posted Slots"
+    },
+    "buttons": {
+      "courtsList": "Courts List",
+      "groupsList": "Groups List"
+    }
+  },
+
+  "notifications": {
+    "title": "Notifications",
+    "empty": "No notifications yet"
+  },
+
+  "editProfile": {
+    "title": "Edit Profile",
+    "avatar": {
+      "tapToChange": "Tap to change avatar",
+      "uploadError": "Cannot upload image. Please try again.",
+      "permissionDenied": "You need to grant photo library access!"
+    },
+    "labels": {
+      "fullName": "Full name",
+      "username": "Username",
+      "phone": "Phone number",
+      "email": "Email",
+      "badmintonLevel": "Badminton level"
+    },
+    "placeholders": {
+      "fullName": "Enter your full name",
+      "username": "Enter your username",
+      "phone": "+84",
+      "email": "email@example.com",
+      "selectLevel": "Select badminton level"
+    },
+    "badmintonLevels": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "good": "Good",
+      "excellent": "Excellent",
+      "professional": "Professional"
+    },
+    "levelModal": {
+      "title": "Select Level"
+    },
+    "buttons": {
+      "save": "Save changes",
+      "saving": "Saving..."
+    },
+    "validation": {
+      "fullNameRequired": "Full name is required",
+      "fullNameMinLength": "Full name must be at least 3 characters",
+      "fullNameMaxLength": "Full name must not exceed 100 characters",
+      "usernameRequired": "Username is required",
+      "usernameMinLength": "Username must be at least 3 characters",
+      "usernameMaxLength": "Username must not exceed 50 characters",
+      "phoneInvalid": "Invalid phone number",
+      "levelRequired": "Please select badminton level"
+    },
+    "messages": {
+      "updateSuccess": "Profile updated successfully!",
+      "updateFailed": "Cannot update profile. Please try again.",
+      "loadFailed": "Cannot load user profile"
+    }
+  },
+
+  "courtList": {
+    "title": "Badminton Courts List",
+    "loading": "Loading courts list...",
+    "search": {
+      "placeholder": "Search by court name or address..."
+    },
+    "contact": "Contact",
+    "perHour": "/hour",
+    "courts": "courts",
+    "rating": "N/A",
+    "courtType": {
+      "indoor": "Indoor",
+      "outdoor": "Outdoor"
+    },
+    "filter": {
+      "button": "Filter",
+      "title": "Search Filters",
+      "priceRange": "Price Range",
+      "courtType": "Court Type",
+      "sortBy": "Sort By",
+      "all": "All",
+      "priceOptions": {
+        "all": "All",
+        "under100k": "Under 100,000đ",
+        "100kTo200k": "100,000đ - 200,000đ",
+        "over200k": "Over 200,000đ"
+      },
+      "typeOptions": {
+        "all": "All",
+        "indoor": "Indoor",
+        "outdoor": "Outdoor"
+      },
+      "sortOptions": {
+        "rating": "Highest Rating",
+        "priceLow": "Lowest Price",
+        "priceHigh": "Highest Price",
+        "nearest": "Nearest"
+      },
+      "reset": "Reset",
+      "apply": "Apply"
+    },
+    "empty": {
+      "title": "No badminton courts available",
+      "subtitle": "Please try again later"
+    },
+    "featured": {
+      "title": "Featured Courts"
+    },
+    "noResults": {
+      "title": "No matching courts found",
+      "subtitle": "Try adjusting filters"
+    },
+    "error": {
+      "load": "Cannot load courts list. Please try again.",
+      "loadWithNetwork": "Cannot load courts list. Please check network connection and try again.",
+      "retry": "Retry"
+    }
+  },
+
+  "courtDetail": {
+    "loading": "Loading court information...",
+    "contact": "Contact",
+    "perHour": "/hour",
+    "noInfo": "No information",
+    "closed": "Closed",
+    "rating": "N/A",
+    "reviews": "reviews",
+    "courts": "courts",
+    "weekDays": {
+      "sunday": "Sun",
+      "monday": "Mon",
+      "tuesday": "Tue",
+      "wednesday": "Wed",
+      "thursday": "Thu",
+      "friday": "Fri",
+      "saturday": "Sat"
+    },
+    "courtType": {
+      "indoor": "Indoor",
+      "outdoor": "Outdoor"
+    },
+    "labels": {
+      "price": "Price:",
+      "type": "Type:",
+      "courts": "Courts:",
+      "hours": "Opening Hours:",
+      "phone": "Phone:"
+    },
+    "sections": {
+      "amenities": "Amenities",
+      "description": "Description",
+      "owner": "Manager"
+    },
+    "bookButton": "Book Court",
+    "error": {
+      "load": "Cannot load court information",
+      "loadAlert": "Cannot load court information. Please try again.",
+      "notFound": "Court information not found",
+      "retry": "Retry",
+      "back": "Go Back"
+    }
+  },
+
+  "slotList": {
+    "title": "Slot List",
+    "loading": "Loading slots...",
+    "noName": "Unnamed Slot",
+    "noAddress": "Unknown",
+    "perPerson": "/person",
+    "empty": {
+      "title": "No slots available",
+      "subtitle": "Please try again later"
+    },
+    "error": {
+      "load": "Cannot load slots list. Please try again.",
+      "retry": "Retry"
+    }
+  },
+
+  "slotDetail": {
+    "title": "Slot Details",
+    "loading": "Loading slot information...",
+    "unknown": "Unknown",
+    "noPhone": "No phone number",
+    "noLocation": "No location",
+    "noDescription": "No description.",
+    "notFound": "Slot not found",
+    "perPerson": "/person",
+    "labels": {
+      "organizer": "Organizer",
+      "location": "Location",
+      "time": "Time",
+      "price": "Price",
+      "description": "Description"
+    },
+    "sections": {
+      "nearbySlots": "Nearby Slots",
+      "vipSlots": "Featured VIP Slots"
+    },
+    "buttons": {
+      "message": "Message",
+      "contact": "Contact",
+      "register": "Register"
+    },
+    "alerts": {
+      "noPhone": "Organizer has not provided phone number"
+    },
+    "error": {
+      "load": "Cannot load slot information",
+      "retry": "Retry",
+      "back": "Go Back"
+    }
+  },
+
+  "payment": {
+    "title": "Confirm Booking",
+    "subtitle": "Please review information before payment",
+    "defaultCourtName": "Badminton Court",
+    "labels": {
+      "courtName": "Court Name:",
+      "time": "Time:",
+      "duration": "Duration:",
+      "quantity": "Quantity:",
+      "unitPrice": "Unit Price:",
+      "total": "Total:",
+      "perPerson": "/ person"
+    },
+    "time": {
+      "placeholder": "Tap to select date & time",
+      "hours": "hours",
+      "minutes": "minutes",
+      "perHour": "/ hour"
+    },
+    "paymentMethods": {
+      "title": "Payment Method",
+      "momo": "Momo Wallet",
+      "zalopay": "ZaloPay",
+      "cash": "Pay at Court"
+    },
+    "buttons": {
+      "processing": "Processing...",
+      "confirm": "Confirm Payment",
+      "pay": "Pay"
+    },
+    "alerts": {
+      "missingInfo": {
+        "title": "Missing Information",
+        "message": "Please select date and time before payment!",
+        "button": "OK"
+      },
+      "missingCourtSlot": {
+        "title": "Error",
+        "message": "Missing court or slot information. Please try again.",
+        "button": "OK"
+      },
+      "success": {
+        "title": "Booking Successful!",
+        "pending": "Booking Pending Payment",
+        "courtLabel": "Court:",
+        "dateLabel": "Date:",
+        "timeLabel": "Time:",
+        "durationLabel": "Duration:",
+        "totalLabel": "Total:",
+        "methodLabel": "Method:",
+        "statusLabel": "Status:",
+        "paid": "Paid",
+        "pendingStatus": "Pending Payment",
+        "confirmed": "Confirmed",
+        "viewDetails": "View Details",
+        "close": "Close"
+      },
+      "error": {
+        "title": "Error",
+        "message": "An error occurred while creating booking. Please try again.",
+        "genericMessage": "An error occurred. Please try again.",
+        "retry": "Retry",
+        "close": "Close"
+      }
+    }
+  },
+  "groupList": {
+    "title": "Badminton Groups",
+    "tabs": {
+      "all": "All",
+      "my": "My Groups",
+      "pending": "Pending"
+    },
+    "card": {
+      "members": "members",
+      "join": "Join",
+      "joined": "Joined",
+      "pending": "Pending"
+    },
+    "modal": {
+      "location": "Location:",
+      "level": "Level:",
+      "members": "Members:",
+      "people": "people",
+      "description": "Description",
+      "admins": "Admins",
+      "joinRequest": "Request to Join",
+      "pendingMessage": "Waiting for admin approval...",
+      "cancelRequest": "Cancel Request",
+      "chatGroup": "Group Chat",
+      "viewMembers": "View Members",
+      "groupSettings": "Group Settings",
+      "leaveGroup": "Leave Group"
+    },
+    "search": {
+      "placeholder": "Search groups or locations..."
+    },
+    "levels": {
+      "all": "All",
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "good": "Good",
+      "excellent": "Excellent",
+      "professional": "Professional"
+    },
+    "sort": {
+      "members": "Most Members",
+      "newest": "Newest"
+    },
+    "loading": "Loading groups...",
+    "error": {
+      "load": "Failed to load groups",
+      "join": "Failed to join group",
+      "leave": "Failed to leave group",
+      "cancel": "Failed to cancel request",
+      "create": "Failed to create group",
+      "retry": "Retry"
+    },
+    "alerts": {
+      "joinSuccess": "You joined the group!",
+      "leaveTitle": "Leave Group",
+      "leaveMessage": "Are you sure you want to leave \"{groupName}\"?",
+      "leaveConfirm": "Leave",
+      "cancelRequestTitle": "Cancel Request",
+      "cancelRequestMessage": "Are you sure you want to cancel your request to join \"{groupName}\"?",
+      "cancelRequestConfirm": "Cancel Request",
+      "cancel": "Cancel",
+      "no": "No",
+      "createSuccess": "Group created successfully!"
+    },
+    "empty": {
+      "my": "You haven't joined any groups",
+      "mySubtext": "Explore groups in the \"All\" tab",
+      "pending": "No pending requests",
+      "pendingSubtext": "Send join requests to see them here",
+      "all": "No groups yet",
+      "allSubtext": "Create a group to get started"
+    }
+  },
+  "createGroup": {
+    "title": "Create New Group",
+    "labels": {
+      "groupName": "Group Name",
+      "location": "Location",
+      "level": "Level",
+      "description": "Description"
+    },
+    "placeholders": {
+      "groupName": "Enter group name",
+      "location": "Enter location",
+      "description": "Enter group description (optional)",
+      "addImage": "Add group image"
+    },
+    "buttons": {
+      "creating": "Creating...",
+      "create": "Create Group"
+    },
+    "charCount": "characters",
+    "validation": {
+      "nameRequired": "Please enter group name",
+      "nameMinLength": "Group name must be at least 3 characters",
+      "nameMaxLength": "Group name cannot exceed 100 characters",
+      "locationRequired": "Please enter location",
+      "descriptionMaxLength": "Description cannot exceed 500 characters"
+    },
+    "alerts": {
+      "permissionDenied": "You need to grant photo library access!",
+      "uploadError": "Failed to upload image. Please try again.",
+      "success": "Group created successfully!",
+      "error": "Failed to create group. Please try again."
+    }
+  },
+  "groupChat": {
+    "memberCount": "members",
+    "loading": "Loading messages...",
+    "empty": {
+      "title": "No messages yet",
+      "subtitle": "Send the first message!"
+    },
+    "typing": "Someone is typing...",
+    "input": {
+      "placeholder": "Type a message..."
+    },
+    "bookCourt": "Book Now",
+    "error": {
+      "noConversation": "Conversation not found for this group",
+      "noConversationSubtext": "Please try recreating the group or contact admin",
+      "back": "Go Back"
+    }
+  },
+  "groupMembers": {
+    "title": "Members",
+    "stats": {
+      "total": "Members",
+      "admins": "Admins",
+      "members": "Members"
+    },
+    "search": {
+      "placeholder": "Search members..."
+    },
+    "filters": {
+      "all": "All",
+      "admin": "Admins",
+      "member": "Members"
+    },
+    "badges": {
+      "owner": "Owner",
+      "admin": "Admin",
+      "you": "(You)"
+    },
+    "actions": {
+      "promote": "Promote",
+      "demote": "Demote",
+      "kick": "Kick"
+    },
+    "alerts": {
+      "kickTitle": "Kick Member",
+      "kickMessage": "Are you sure you want to kick {userName}?\n\nThey will be removed from the group and lose access to the chat.",
+      "kickConfirm": "Kick",
+      "kickSuccess": "Kicked {userName} from group",
+      "kickError": "Failed to kick member",
+      "promoteTitle": "Promote to Admin",
+      "promoteMessage": "Are you sure you want to promote {userName} to admin?\n\nAdmins can:\n• Edit group info\n• Kick members\n• Manage the group",
+      "promoteConfirm": "Promote",
+      "promoteSuccess": "{userName} promoted to admin",
+      "promoteError": "Failed to promote",
+      "demoteTitle": "Demote Admin",
+      "demoteMessage": "Are you sure you want to demote {userName}?\n\nThey will lose all admin privileges.",
+      "demoteConfirm": "Demote",
+      "demoteSuccess": "{userName} demoted to member",
+      "demoteError": "Failed to demote",
+      "chatError": "Failed to create conversation",
+      "cancel": "Cancel"
+    },
+    "loading": "Loading members...",
+    "loadError": "Failed to load members",
+    "creating": "Creating conversation...",
+    "empty": {
+      "search": "No members found",
+      "searchSubtext": "Try searching with different keywords",
+      "noMembers": "No members yet"
+    }
+  },
+  "groupSettings": {
+    "title": "Group Settings",
+    "labels": {
+      "groupName": "Group Name",
+      "location": "Location",
+      "level": "Level",
+      "description": "Description"
+    },
+    "placeholders": {
+      "groupName": "Enter group name",
+      "location": "Enter location",
+      "description": "Enter group description",
+      "addImage": "Add group image"
+    },
+    "buttons": {
+      "saving": "Saving...",
+      "save": "Save Changes",
+      "delete": "Delete Group"
+    },
+    "charCount": "characters",
+    "validation": {
+      "nameRequired": "Please enter group name",
+      "nameMinLength": "Group name must be at least 3 characters",
+      "nameMaxLength": "Group name cannot exceed 100 characters",
+      "locationRequired": "Please enter location",
+      "descriptionMaxLength": "Description cannot exceed 500 characters"
+    },
+    "alerts": {
+      "permissionDenied": "You need to grant photo library access!",
+      "uploadError": "Failed to upload image. Please try again.",
+      "updateSuccess": "Group updated successfully!",
+      "updateError": "Failed to update group. Please try again.",
+      "deleteTitle": "Delete Group",
+      "deleteMessage": "Are you sure you want to delete this group? This action cannot be undone!",
+      "deleteConfirm": "Delete",
+      "deleteSuccess": "Group deleted",
+      "deleteError": "Failed to delete group",
+      "cancel": "Cancel"
+    }
+  },
+  "playerList": {
+    "title": "Player List",
+    "search": {
+      "placeholder": "Search by name or email..."
+    },
+    "level": {
+      "unknown": "Unknown",
+      "unranked": "Unranked"
+    },
+    "loading": "Loading...",
+    "creating": "Creating conversation...",
+    "empty": {
+      "search": "No players found",
+      "searchSubtext": "Try searching with different keywords",
+      "noPlayers": "No players yet",
+      "noPlayersSubtext": "Invite your friends to join"
+    }
+  },
+
+  "scoreTracking": {
+    "title": "Score Tracking",
+    "set": "Set",
+    "points": "Points",
+    "setScores": "Set Scores",
+    "wins": "wins",
+    "reset": {
+      "title": "Reset Match",
+      "message": "Are you sure you want to reset the entire match?"
+    },
+    "finish": {
+      "title": "Finish Match",
+      "message": "Are you sure you want to end the match early?"
+    },
+    "resetButton": "Reset",
+    "finishButton": "Finish",
+    "switchServer": "Switch Server",
+    "done": "Done",
+    "justNow": "Just now",
+    "time": {
+      "minutes": "m",
+      "hours": "h",
+      "days": "d"
+    },
+    "activity": {
+      "justNow": "Just now"
+    }
+  },
+
+  "tournament": {
+    "title": "Tournaments",
+    "organizer": "Organized by",
+    "players": "players",
+    "status": {
+      "upcoming": "Upcoming",
+      "ongoing": "Ongoing",
+      "completed": "Completed",
+      "unknown": "Unknown"
+    },
+    "type": {
+      "singleElimination": "Single Elimination",
+      "roundRobin": "Round Robin",
+      "league": "League"
+    },
+    "join": "Join",
+    "view": "View",
+    "results": "Results",
+    "loading": "Loading tournaments...",
+    "empty": {
+      "title": "No tournaments yet",
+      "subtitle": "Create the first tournament"
+    },
+    "error": "Cannot load tournaments",
+    "create": "Create Tournament",
+    "filter": {
+      "all": "All",
+      "upcoming": "Upcoming",
+      "ongoing": "Ongoing",
+      "completed": "Completed"
+    },
+    "prize": "Prize",
+    "noPrize": "Not announced",
+    "developingTitle": "Feature in Development",
+    "developingMessage": "This feature is currently under development. Stay tuned for updates!"
+  },
+
+  "activity": {
+    "title": "Activity",
+    "loading": "Loading activities...",
+    "empty": {
+      "title": "No activities yet",
+      "subtitle": "Your activities and friends' activities will appear here"
+    },
+    "filter": {
+      "all": "All",
+      "matches": "Matches",
+      "tournaments": "Tournaments",
+      "achievements": "Achievements",
+      "social": "Social"
+    },
+    "justNow": "Just now",
+    "like": "Like",
+    "comment": "Comment",
+    "share": "Share",
+    "social": {
+      "like": "Like",
+      "comment": "Comment",
+      "share": "Share",
+      "reply": "Reply",
+      "replies": "replies",
+      "share": {
+        "title": "Share",
+        "message": "Choose how to share",
+        "copyLink": "Copy link",
+        "shareApp": "Share via app"
+      },
+      "comment": {
+        "placeholder": "Write a comment...",
+        "post": "Post"
+      },
+      "comments": "Comments"
+    }
+  },
+
+  "achievements": {
+    "title": "Achievements",
+    "loading": "Loading achievements...",
+    "progress": "completed",
+    "unlocked": "Unlocked",
+    "empty": "No achievements yet",
+    "rarity": {
+      "common": "Common",
+      "uncommon": "Uncommon",
+      "rare": "Rare",
+      "epic": "Epic",
+      "legendary": "Legendary"
+    },
+    "categories": {
+      "all": "All",
+      "matches": "Matches",
+      "wins": "Wins",
+      "streak": "Streak",
+      "social": "Social",
+      "skill": "Skill",
+      "loyalty": "Loyalty"
+    },
+    "stats": {
+      "matches": "Total Matches",
+      "wins": "Wins",
+      "streak": "Win Streak",
+      "groups": "Groups"
+    }
+  }
+}
